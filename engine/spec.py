@@ -7,29 +7,34 @@ so you normally only describe the INPUTS here.
 
     def tests():
         return [
-            fn("Example 1", "two_sum", [2, 7, 11, 15], 9),
-            cls("Basic ops", "LRUCache", [2], [["put", [1, 1]], ["get", [1]]]),
+            fn("Fair die, two in a row", "expected_rolls", 6, 2, float=True),
+            fn("Known value", "expected_rolls", 6, 2, float=True, expected=42),
+            cls("Streaming", "RunningStats", [], [["add", [1.5]], ["variance", []]], rtol=1e-9),
         ]
 
     def scale(n):                      # optional: enables the Complexity button
-        return fn(f"n={n}", "two_sum", list(range(n)), n)
+        return fn(f"n={n}", "max_drawdown", [0.01] * n)
 
-    SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000], "label": "n = len(nums)"}
+    SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000], "label": "n = len(returns)"}
 
 Options (keyword args on fn/cls):
     tag      "Part 1" | "Follow-up" | "Part 2" | "Stretch" ...  (Stretch only runs on Submit)
     hidden   True -> input is hidden in the UI and only runs on Submit
-    float    True -> numbers compared with 1e-6 tolerance
+    float    True -> numbers (also inside lists/dicts) match within 1e-6, relative or absolute
+    rtol     relative tolerance; atol  absolute tolerance. Use these instead of float= for tiny
+             probabilities (rtol=1e-9) or simulation answers (rtol=0.02). A missing one defaults to
+             rtol 1e-6 / atol 1e-12.
     compare  "unordered" -> top-level list order doesn't matter
              "unordered_deep" -> also sorts nested lists' order at the top level
-    expected give the answer yourself (skips running the reference; use for very slow cases)
+    expected give the answer yourself instead of recording it from the reference. Pin textbook values
+             this way: validation then fails if the reference solution disagrees with the known answer.
 """
 
 
 def _opts(d, kw):
     d["tag"] = kw.pop("tag", "Part 1")
     d["hidden"] = kw.pop("hidden", False)
-    for k in ("float", "compare", "expected", "n"):
+    for k in ("float", "rtol", "atol", "compare", "expected", "n"):
         if k in kw:
             d[k] = kw.pop(k)
     if kw:

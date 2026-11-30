@@ -1,0 +1,255 @@
+[
+ {
+  "id": "expectation-def",
+  "level": 1,
+  "q": "Define the expected value of a discrete random variable. What is it for one roll of a fair die?",
+  "a": "\\(E[X] = \\sum_x x\\,P(X = x)\\): the probability-weighted average, which is also the long-run average over many repetitions. For a die it is \\(\\tfrac16(1 + \\dots + 6) = 3.5\\).",
+  "tags": [
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "linearity",
+  "level": 1,
+  "q": "State linearity of expectation. What does it **not** require?",
+  "a": "\\(E[aX + bY] = a\\,E[X] + b\\,E[Y]\\) for any random variables \\(X, Y\\). It does not require independence, which is why it works on counts built from dependent pieces.",
+  "tags": [
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "indicator-mean",
+  "level": 1,
+  "q": "What is an indicator variable, and what is its expectation?",
+  "a": "\\(I_A\\) is 1 if the event \\(A\\) happens and 0 otherwise, so \\(E[I_A] = P(A)\\). Any count is a sum of indicators, so its mean is a sum of probabilities.",
+  "tags": [
+   "indicators"
+  ]
+ },
+ {
+  "id": "geometric-trials-failures",
+  "level": 1,
+  "q": "A trial succeeds with probability \\(p\\). Expected number of trials up to and including the first success? Expected number of failures before it?",
+  "a": "\\(1/p\\) trials, from \\(E = 1 + (1-p)E\\). The failures are one fewer: \\(1/p - 1 = (1-p)/p\\). For a six on a die: 6 rolls, 5 of them failures.",
+  "tags": [
+   "geometric waits"
+  ]
+ },
+ {
+  "id": "total-expectation",
+  "level": 1,
+  "q": "State the law of total expectation. Use it: roll a die, then flip that many fair coins. Expected number of heads?",
+  "a": "\\(E[X] = \\sum_i P(A_i)\\,E[X \\mid A_i]\\): average the case answers, weighted by the cases. Given a roll of \\(n\\) the heads average \\(n/2\\), so the answer is \\(E[n]/2 = 1.75\\).",
+  "tags": [
+   "conditional probability"
+  ]
+ },
+ {
+  "id": "tail-sum",
+  "level": 1,
+  "q": "What is the tail-sum formula for the mean of a count \\(T \\ge 0\\)?",
+  "a": "\\(E[T] = \\sum_{t \\ge 0} P(T > t)\\), because \\(T\\) is the sum of the indicators of \\(\\{T > t\\}\\). For a geometric wait, \\(P(T > t) = (1-p)^t\\), which sums to \\(1/p\\).",
+  "tags": [
+   "geometric waits",
+   "indicators"
+  ]
+ },
+ {
+  "id": "two-dice-ways",
+  "level": 1,
+  "q": "How many of the 36 outcomes of two dice give a sum of \\(k\\)?",
+  "a": "\\(6 - |k - 7|\\): the counts run 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 for sums 2 to 12. Seven is the most likely sum, with probability \\(\\tfrac{6}{36}\\).",
+  "tags": [
+   "dice"
+  ]
+ },
+ {
+  "id": "value-of-a-position",
+  "level": 1,
+  "q": "In an optimal stopping problem, what is the *value* of a position and what equation does it satisfy?",
+  "a": "The expected payoff under the best possible play from that position. It satisfies \\(V = \\max(\\text{stop payoff},\\ E[V(\\text{next position})])\\), solved backwards from the last decision.",
+  "tags": [
+   "optimal stopping",
+   "backward induction"
+  ]
+ },
+ {
+  "id": "coupon-d6",
+  "level": 2,
+  "q": "Expected number of rolls to see all six faces of a die? Derive it.",
+  "a": "\\(6\\,(1 + \\tfrac12 + \\tfrac13 + \\tfrac14 + \\tfrac15 + \\tfrac16) = 14.7\\). With \\(k\\) faces seen, the wait for a new one is geometric with mean \\(\\tfrac{6}{6-k}\\); add the six stages.",
+  "tags": [
+   "coupon collector",
+   "geometric waits"
+  ]
+ },
+ {
+  "id": "distinct-faces",
+  "level": 2,
+  "q": "Roll a die 6 times. Expected number of distinct faces seen?",
+  "a": "\\(6\\,(1 - (\\tfrac56)^6) \\approx 3.99\\). One indicator per face: a given face is missed by all six rolls with probability \\((\\tfrac56)^6\\).",
+  "tags": [
+   "indicators",
+   "coupon collector"
+  ]
+ },
+ {
+  "id": "hat-matches",
+  "level": 2,
+  "q": "\\(n\\) people each take a hat at random from the pile of their \\(n\\) hats. Expected number who get their own?",
+  "a": "Exactly 1, for every \\(n\\): \\(n\\) indicators, each with probability \\(\\tfrac1n\\). They are dependent, and it does not matter.",
+  "tags": [
+   "indicators",
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "first-head-wins",
+  "level": 2,
+  "q": "Two players take turns flipping a fair coin; the first head wins. Probability that the player who goes first wins?",
+  "a": "\\(\\tfrac23\\). Let \\(x\\) be the answer: \\(x = \\tfrac12 + \\tfrac14 x\\), because after two tails the game restarts.",
+  "tags": [
+   "first-step analysis",
+   "geometric series"
+  ]
+ },
+ {
+  "id": "race-of-two-events",
+  "level": 2,
+  "q": "Each independent trial ends in \\(A\\) with probability \\(a\\), in \\(B\\) with probability \\(c\\), and otherwise settles nothing. Probability that \\(A\\) happens before \\(B\\)? Apply it: a sum of 4 before a sum of 7 with two dice.",
+  "a": "\\(\\dfrac{a}{a+c}\\): the unsettled trials are do-overs. A 4 can be made 3 ways and a 7 in 6 ways, so the 4 comes first with probability \\(\\tfrac{3}{3+6} = \\tfrac13\\).",
+  "tags": [
+   "conditional probability",
+   "dice"
+  ]
+ },
+ {
+  "id": "two-roll-game",
+  "level": 2,
+  "q": "You roll a die and may either keep it or re-roll once and keep that. What is the game worth?",
+  "a": "4.25. The re-roll is worth 3.5, so keep a 4, 5 or 6: \\(\\tfrac16(4 + 5 + 6) + \\tfrac12 \\cdot 3.5 = 4.25\\).",
+  "tags": [
+   "optimal stopping",
+   "backward induction"
+  ]
+ },
+ {
+  "id": "noodle-tie",
+  "level": 2,
+  "q": "A bowl has \\(k\\) noodles (\\(2k\\) loose ends). You tie two random ends together. Probability that this closes a loop?",
+  "a": "\\(\\dfrac{1}{2k-1}\\): pick one end; exactly one of the other \\(2k - 1\\) ends belongs to the same noodle. So the expected number of loops from \\(n\\) noodles is \\(1 + \\tfrac13 + \\dots + \\tfrac{1}{2n-1}\\).",
+  "tags": [
+   "indicators",
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "wald-first-six",
+  "level": 2,
+  "q": "State Wald's identity. Use it for the expected total of all rolls when you roll a die until the first six (six included).",
+  "a": "For i.i.d. draws and a stopping time \\(T\\) with finite mean, \\(E[X_1 + \\dots + X_T] = E[X]\\,E[T]\\). Here \\(3.5 \\times 6 = 21\\).",
+  "tags": [
+   "renewal",
+   "dice"
+  ]
+ },
+ {
+  "id": "best-of-three-hedge",
+  "level": 2,
+  "q": "You want +100 if team A wins a best-of-three and -100 if it loses, using only even-money bets on single games. How much do you bet on game 1?",
+  "a": "50. At 1-1 you must bet 100. At 1-0 you must end at +100 or fall to 0, so you hold +50 and bet 50; by symmetry you hold -50 at 0-1. So game 1 must move you from 0 to +50 or -50.",
+  "tags": [
+   "replication",
+   "dynamic programming"
+  ]
+ },
+ {
+  "id": "dependence-mean-vs-variance",
+  "level": 3,
+  "q": "Ten boys and ten girls line up at random. The 19 indicators 'this adjacent pair is mixed' are dependent. Does that change the expected number of mixed pairs? Its variance?",
+  "a": "The mean, no: \\(19 \\times \\tfrac{10}{19} = 10\\) by linearity. The variance, yes: it needs every covariance between indicators, so the independent-binomial formula is wrong.",
+  "tags": [
+   "linearity of expectation",
+   "indicators"
+  ]
+ },
+ {
+  "id": "nonlinear-trap",
+  "level": 3,
+  "q": "Is \\(E[1/X] = 1/E[X]\\)? Is \\(E[XY] = E[X]\\,E[Y]\\)?",
+  "a": "No and not in general. For a die \\(E[1/X] \\approx 0.41\\) but \\(1/E[X] \\approx 0.29\\) (Jensen: \\(1/x\\) is convex). \\(E[XY] = E[X]E[Y]\\) needs \\(X\\) and \\(Y\\) uncorrelated. Linearity is for sums only.",
+  "tags": [
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "fee-reroll-trap",
+  "level": 3,
+  "q": "A d6 game: first roll free, each re-roll costs 1 dollar, unlimited re-rolls. Someone argues 'a fresh roll is worth 3.5 and costs 1, so never re-roll; the game is worth 3.5'. What is wrong?",
+  "a": "The roll you keep is not a typical roll, because you only keep high faces. Re-rolling 1s and 2s gives \\(V = \\tfrac16(3+4+5+6) + \\tfrac26(V - 1)\\), so \\(V = 4\\). Even one re-roll of a 1 is worth \\(2.5 > 1\\).",
+  "tags": [
+   "optimal stopping",
+   "fixed point"
+  ]
+ },
+ {
+  "id": "hedge-ignores-p",
+  "level": 3,
+  "q": "When you replicate a bet on a series using even-money bets on single games, why do the bet sizes not depend on the true probability that A wins a game?",
+  "a": "The plan has to deliver the right amount on **every** path, so each bet is fixed by two equations (what you must hold after a win and after a loss), not by expectations. The \\(\\tfrac12\\) in the recursion is the price of an even-money bet, not a belief.",
+  "tags": [
+   "replication",
+   "binomial tree"
+  ]
+ },
+ {
+  "id": "running-sum-limit",
+  "level": 3,
+  "q": "Roll a die repeatedly and keep a running total. For a large number \\(x\\), what is the probability that the total ever equals \\(x\\) exactly? Why is it not \\(\\tfrac16\\)?",
+  "a": "\\(\\tfrac27\\), which is \\(1/E[\\text{roll}]\\). The total moves forward 3.5 per roll on average, so it lands on a fraction \\(1/3.5\\) of all integers.",
+  "tags": [
+   "renewal",
+   "dice"
+  ]
+ },
+ {
+  "id": "zero-sum-deck",
+  "level": 3,
+  "q": "A deck has 26 red cards (+1 each) and 26 black cards (-1 each), turned one at a time; you may stop whenever you like. The deck sums to zero. Why is the game worth more than zero?",
+  "a": "You can always play to the end and finish at exactly 0, so you never have to lock in a loss, and you may stop when ahead. The option is worth about 2.62.",
+  "tags": [
+   "optimal stopping",
+   "cards"
+  ]
+ },
+ {
+  "id": "unequal-coupons-trap",
+  "level": 3,
+  "q": "Coupons arrive with unequal probabilities \\(p_i\\). Is the expected time to collect all of them \\(\\sum_i 1/p_i\\)?",
+  "a": "No. That adds the individual waits, but they run at the same time: you need the expected **maximum**, \\(\\sum_i \\tfrac{1}{p_i} - \\sum_{i<j} \\tfrac{1}{p_i + p_j} + \\dots\\) For a fair coin: \\(2 + 2 - 1 = 3\\), not 4.",
+  "tags": [
+   "coupon collector",
+   "inclusion-exclusion"
+  ]
+ },
+ {
+  "id": "selection-bias",
+  "level": 3,
+  "q": "You run 10 independent backtests of strategies with no edge and report the best one. Roughly how good does it look, and what is the link to optimal stopping games?",
+  "a": "The maximum of 10 standard normal scores averages about 1.54 standard deviations. What you choose to keep is not a typical draw, for the same reason the die face you keep averages more than 3.5.",
+  "tags": [
+   "optimal stopping",
+   "linearity of expectation"
+  ]
+ },
+ {
+  "id": "bust-look-ahead",
+  "level": 3,
+  "q": "You add up die rolls and may stop at any time, but a total above 10 pays nothing. At a total of 5 a six would bust you. Stop or roll?",
+  "a": "Roll. One more roll is worth \\(\\tfrac16(6 + 7 + 8 + 9 + 10) = 6.67 > 5\\). At 6 it is worth \\(\\tfrac16(7 + 8 + 9 + 10) = 5.67 < 6\\), so stop from 6 on. 'Stop as soon as you can bust' is too timid.",
+  "tags": [
+   "optimal stopping",
+   "backward induction"
+  ]
+ }
+]

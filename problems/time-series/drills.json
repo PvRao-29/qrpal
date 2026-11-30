@@ -1,0 +1,251 @@
+[
+ {
+  "id": "stationary-def",
+  "level": 1,
+  "q": "What does it mean for a time series to be (weakly) stationary?",
+  "a": "Its mean, its variance and the covariance between values \\(h\\) steps apart are the same at every date; they depend on the gap \\(h\\) only. That is what lets you estimate them from one history.",
+  "tags": [
+   "stationarity"
+  ]
+ },
+ {
+  "id": "white-noise-vs-random-walk",
+  "level": 1,
+  "q": "White noise versus a random walk: what is the difference, and which one is stationary?",
+  "a": "White noise is a sequence of independent shocks with constant variance: stationary, no memory. A random walk is the running sum of white noise: \\(\\mathrm{Var}(S_t) = t\\sigma^2\\) grows with time and every shock is permanent, so it is not stationary. (1% a day becomes 10% after 100 days.)",
+  "tags": [
+   "stationarity",
+   "unit root"
+  ]
+ },
+ {
+  "id": "ar1-stationarity-condition",
+  "level": 1,
+  "q": "For \\(Y_t = c + \\phi Y_{t-1} + \\varepsilon_t\\), when is the process stationary? What are \\(\\phi = 0\\) and \\(\\phi = 1\\)?",
+  "a": "When \\(|\\phi| < 1\\), because a shock \\(k\\) steps old carries weight \\(\\phi^k\\), which must die out. \\(\\phi = 0\\) is white noise around \\(c\\); \\(\\phi = 1\\) is a random walk with drift \\(c\\).",
+  "tags": [
+   "ar(1)",
+   "stationarity"
+  ]
+ },
+ {
+  "id": "autocorrelation-def",
+  "level": 1,
+  "q": "Define the lag-\\(h\\) autocorrelation of a stationary series. What is it for white noise?",
+  "a": "\\(\\rho_h = \\mathrm{Cov}(Y_t, Y_{t+h}) / \\mathrm{Var}(Y_t)\\): the correlation of the series with itself \\(h\\) steps later. \\(\\rho_0 = 1\\) always; for white noise \\(\\rho_h = 0\\) for every \\(h \\ge 1\\).",
+  "tags": [
+   "autocorrelation"
+  ]
+ },
+ {
+  "id": "ema-recursion",
+  "level": 1,
+  "q": "Write the EMA update. What do \\(\\alpha = 1\\) and a small \\(\\alpha\\) do?",
+  "a": "\\(e_t = e_{t-1} + \\alpha\\,(x_t - e_{t-1})\\): move a fraction \\(\\alpha\\) of the way to the new value. \\(\\alpha = 1\\) copies the input (no smoothing); a small \\(\\alpha\\) gives a long memory: less noise, more lag.",
+  "tags": [
+   "ema",
+   "smoothing"
+  ]
+ },
+ {
+  "id": "zscore-def",
+  "level": 1,
+  "q": "What is a rolling z-score, and where must its window end? What is it for the last point of the window \\([1, 2, 3]\\) (sample sd)?",
+  "a": "\\((x_t - \\text{mean})/\\text{sd}\\) over a window of recent values: how unusual today is in units of recent volatility. The window must end at \\(t\\), otherwise it uses the future. For \\([1, 2, 3]\\): mean 2, sample sd 1, so \\(z = 1\\).",
+  "tags": [
+   "normalisation",
+   "rolling window"
+  ]
+ },
+ {
+  "id": "ic-def",
+  "level": 1,
+  "q": "What is an information coefficient (IC)?",
+  "a": "The correlation between a signal and the return over the period that **follows** it. It is the standard unit of signal quality; values of a few percent are normal for tradable signals, so sample size matters.",
+  "tags": [
+   "signal evaluation",
+   "correlation"
+  ]
+ },
+ {
+  "id": "online-def",
+  "level": 1,
+  "q": "What makes an estimator \\\"online\\\", and why does research code favour it?",
+  "a": "It updates from its previous state and the newest observation alone, in \\(O(1)\\) time and memory, with no stored history. It is cheap to run live, and it cannot look ahead because it never sees later data.",
+  "tags": [
+   "online algorithms"
+  ]
+ },
+ {
+  "id": "ar1-mean",
+  "level": 2,
+  "q": "Derive the mean of a stationary AR(1) in one line. What is it for \\(c = 1\\), \\(\\phi = 0.8\\)?",
+  "a": "Take expectations of both sides: \\(\\mu = c + \\phi\\mu\\), so \\(\\mu = c/(1-\\phi)\\). Here \\(1/0.2 = 5\\). The intercept is not the mean.",
+  "tags": [
+   "ar(1)",
+   "stationarity"
+  ]
+ },
+ {
+  "id": "ar1-variance",
+  "level": 2,
+  "q": "Derive the variance of a stationary AR(1). What is it for \\(\\phi = 0.6\\), \\(\\sigma = 1\\)?",
+  "a": "The shock is independent of the past, so \\(v = \\phi^2 v + \\sigma^2\\) and \\(v = \\sigma^2/(1-\\phi^2)\\). Here \\(1/0.64 = 1.5625\\). Note \\(\\phi\\) is squared.",
+  "tags": [
+   "ar(1)",
+   "stationarity"
+  ]
+ },
+ {
+  "id": "ar1-acf-half-life",
+  "level": 2,
+  "q": "What is the lag-\\(h\\) autocorrelation of an AR(1), and its half-life? Give the half-life for \\(\\phi = 0.5\\) and \\(\\phi = 0.9\\).",
+  "a": "\\(\\rho_h = \\phi^h\\), because each step keeps a fraction \\(\\phi\\) of a deviation from the mean. Half-life solves \\(\\phi^h = \\tfrac12\\): \\(h = \\ln 2 / (-\\ln\\phi)\\), which is 1 step for \\(\\phi = 0.5\\) and about 6.6 steps for \\(\\phi = 0.9\\).",
+  "tags": [
+   "ar(1)",
+   "mean reversion"
+  ]
+ },
+ {
+  "id": "ema-weights",
+  "level": 2,
+  "q": "What weight does an EMA put on the observation \\(k\\) steps back, and why do the weights sum to 1?",
+  "a": "\\(\\alpha(1-\\alpha)^k\\), from substituting the recursion into itself. It is a geometric series: \\(\\alpha / (1 - (1-\\alpha)) = 1\\). With \\(\\alpha = 0.5\\) the weights are \\(\\tfrac12, \\tfrac14, \\tfrac18, \\dots\\)",
+  "tags": [
+   "ema",
+   "smoothing"
+  ]
+ },
+ {
+  "id": "ema-half-life",
+  "level": 2,
+  "q": "Which \\(\\alpha\\) gives an EMA a half-life of \\(h\\) steps? What is it for \\(h = 1\\), and roughly for large \\(h\\)?",
+  "a": "A weight shrinks by \\(1-\\alpha\\) per step, so \\((1-\\alpha)^h = \\tfrac12\\) and \\(\\alpha = 1 - 2^{-1/h}\\). For \\(h = 1\\) it is 0.5; for large \\(h\\) it is about \\(\\ln 2 / h \\approx 0.69/h\\) (for \\(h = 10\\): 0.067).",
+  "tags": [
+   "ema",
+   "smoothing"
+  ]
+ },
+ {
+  "id": "variance-two-periods",
+  "level": 2,
+  "q": "One-period returns have variance \\(v\\) and lag-1 autocorrelation \\(\\rho\\). What is the variance of the two-period return?",
+  "a": "\\(\\mathrm{Var}(r_1 + r_2) = v + v + 2\\rho v = 2v(1+\\rho)\\). With \\(\\rho = 0.1\\) that is 10% more variance than the \\(2v\\) the root-time rule assumes; with \\(\\rho < 0\\) it is less.",
+  "tags": [
+   "variance ratio",
+   "autocorrelation"
+  ]
+ },
+ {
+  "id": "slope-through-origin",
+  "level": 2,
+  "q": "What slope minimises the mean of \\((y - \\beta x)^2\\) (no intercept)? How does that become an online regression?",
+  "a": "Setting the derivative to zero gives \\(\\beta = \\overline{xy}/\\overline{x^2}\\). Replace both averages by EMAs of \\(xy\\) and \\(x^2\\) and the slope updates in \\(O(1)\\). Example with weight 0.5 and pairs \\((1,2)\\), \\((3,2)\\): moments 5 and 4, slope 0.8.",
+  "tags": [
+   "regression",
+   "online algorithms"
+  ]
+ },
+ {
+  "id": "ic-standard-error",
+  "level": 2,
+  "q": "Roughly, what is the standard error of a sample correlation when the true correlation is zero? How many observations make an IC of 0.05 two standard errors?",
+  "a": "About \\(1/\\sqrt{n}\\). Two standard errors needs \\(0.05\\sqrt{n} = 2\\), so \\(n = 1600\\) independent observations. Small ICs need large samples.",
+  "tags": [
+   "signal evaluation",
+   "correlation"
+  ]
+ },
+ {
+  "id": "root-time-trap",
+  "level": 3,
+  "q": "Daily returns are positively autocorrelated. Does \\(\\sigma_{\\text{daily}}\\sqrt{252}\\) overstate or understate annual volatility, and what does that do to the annualised Sharpe ratio?",
+  "a": "It understates volatility: the positive covariances between days add to the variance of the sum. The annualised Sharpe is therefore overstated. A lag-1 autocorrelation of just 0.1 (decaying geometrically) raises annual volatility by about 10%. Negative autocorrelation does the reverse.",
+  "tags": [
+   "volatility scaling",
+   "autocorrelation"
+  ]
+ },
+ {
+  "id": "smoothing-makes-autocorrelation",
+  "level": 3,
+  "q": "You smooth a white-noise signal with an EMA, \\(\\alpha = 0.1\\). What is the lag-1 autocorrelation of the output, and why should that worry you?",
+  "a": "0.9: the EMA of white noise is an AR(1) with coefficient \\(1-\\alpha\\). The persistence is manufactured by the filter, so consecutive values are not independent evidence, and any t-statistic that treats them as such is inflated.",
+  "tags": [
+   "ema",
+   "autocorrelation"
+  ]
+ },
+ {
+  "id": "full-sample-zscore-trap",
+  "level": 3,
+  "q": "A backtest z-scores a signal with the mean and standard deviation of the whole sample. What is wrong?",
+  "a": "Look-ahead: every value is normalised with data from its own future, so the signal \\\"knows\\\" the range it will later trade in. Use a trailing (or expanding) window that ends at \\(t\\).",
+  "tags": [
+   "normalisation",
+   "rolling window"
+  ]
+ },
+ {
+  "id": "phi-hat-bias",
+  "level": 3,
+  "q": "You fit \\(\\hat\\phi = 0.9\\) by OLS on 50 points. Is the true \\(\\phi\\) more likely above or below 0.9? Can you compare \\((\\hat\\phi - 1)/\\mathrm{se}\\) with \\(-1.65\\)?",
+  "a": "Above: OLS is biased downward by roughly \\((1 + 3\\phi)/n \\approx 0.07\\), so short samples look more mean-reverting than they are. And no: under a random walk that statistic follows the Dickey-Fuller distribution, whose 5% critical value (with intercept) is about \\(-2.86\\).",
+  "tags": [
+   "ar(1)",
+   "unit root",
+   "mean reversion"
+  ]
+ },
+ {
+  "id": "rank-ic-vs-ic",
+  "level": 3,
+  "q": "A signal has Pearson IC 0.08 but rank IC 0.01. What is going on?",
+  "a": "A few extreme observations carry the Pearson number, because it sums products of deviations. Ranks cap each point's influence, and the rank IC says the ordering is barely informative. The edge lives in outliers and is fragile.",
+  "tags": [
+   "rank correlation",
+   "signal evaluation"
+  ]
+ },
+ {
+  "id": "running-sums-precision",
+  "level": 3,
+  "q": "You compute a rolling variance from running sums as \\(\\sum x^2 - (\\sum x)^2/w\\). When does this go wrong, and what do you do?",
+  "a": "When the level is large compared with the spread (prices near 5000 moving by 0.01), the two terms are huge and nearly equal, so their difference is mostly rounding error; errors also build up over many updates. Subtract a constant near the data first, update deviations instead of raw squares, or recompute the window periodically.",
+  "tags": [
+   "running sums",
+   "rolling window"
+  ]
+ },
+ {
+  "id": "overlapping-returns",
+  "level": 3,
+  "q": "Daily returns are independent. You compute 5-day returns every day. What is the lag-1 autocorrelation of that series?",
+  "a": "0.8. Adjacent 5-day windows share 4 of their 5 days, so the covariance is \\(4v\\) against a variance of \\(5v\\). In general \\((k-1)/k\\): overlapping windows are autocorrelated by construction, and tests must account for it.",
+  "tags": [
+   "autocorrelation",
+   "variance ratio"
+  ]
+ },
+ {
+  "id": "irregular-ema-trap",
+  "level": 3,
+  "q": "Ticks arrive at irregular times and you update an EMA with weight \\(\\Delta t/\\tau\\). What breaks after a long gap, and what is the right weight?",
+  "a": "For \\(\\Delta t > \\tau\\) the weight exceeds 1 and the average overshoots the new value. Weights should decay continuously, so the new point gets \\(1 - e^{-\\Delta t/\\tau}\\), which never exceeds 1. After a gap of \\(2\\tau\\) that is 0.86, where the shortcut says 2.",
+  "tags": [
+   "ema",
+   "smoothing"
+  ]
+ },
+ {
+  "id": "ema-is-a-kalman-filter",
+  "level": 3,
+  "q": "Why is an EMA the natural filter for a random-walk level observed with noise, and what should decide its \\(\\alpha\\)?",
+  "a": "The optimal (Kalman) filter for that model weights each new observation by a gain that converges to a constant, and a constant gain is exactly an EMA. The gain depends only on the signal-to-noise ratio \\(q/r\\) (step variance over observation noise): near 0 when the level barely moves, toward 1 when observations are clean, and 0.618 when \\(q = r\\).",
+  "tags": [
+   "kalman filter",
+   "ema",
+   "signal extraction"
+  ]
+ }
+]

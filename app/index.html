@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SeedCode</title>
+<title>QRPal</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -12,6 +12,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
 :root{
   --bg:#1a1a1a;--panel:#262626;--panel2:#303030;--panel3:#3a3a3a;--border:#3a3a3a;--text:#e6e6e6;--muted:#9a9a9a;
@@ -46,25 +48,35 @@ header{height:50px;display:flex;align-items:center;gap:8px;padding:0 12px;backgr
 
 /* ---------- layout ---------- */
 main{display:flex;height:calc(100% - 50px)}
-#side{width:250px;flex:none;overflow:auto;background:var(--panel);border-right:1px solid var(--border)}
-#side.hide{display:none}
-#left{width:42%;min-width:300px;overflow:auto;border-right:1px solid var(--border);background:var(--panel)}
+#side{width:250px;flex:none;overflow:auto;background:var(--panel)}
+#side.hide,#side.hide + .gutter{display:none}
+#left{width:42%;flex:none;min-width:0;overflow:auto;background:var(--panel)}
 #right{flex:1;display:flex;flex-direction:column;min-width:0}
+/* draggable dividers: drag to resize, double-click to reset */
+.gutter{flex:none;background:var(--border);z-index:3;touch-action:none}
+.gutter.v{width:5px;cursor:col-resize}
+.gutter.h{height:5px;cursor:row-resize}
+.gutter:hover,.gutter.drag{background:var(--accent)}
+body.dragging{user-select:none;-webkit-user-select:none}
+main.focus #side,main.focus #left,main.focus #gSide,main.focus #gLeft{display:none}
+#focusBtn.on{color:var(--accent)}
 #search{width:calc(100% - 16px);margin:8px;background:var(--code);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font:inherit}
-.co{border-bottom:1px solid var(--border)}
-.co-h{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;font-weight:600}
-.co-h:hover{background:var(--panel2)}
-.co-h .cnt{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px}
-.co-h .caret{color:var(--muted);width:10px}
-.co ul{list-style:none;margin:0;padding:0 0 6px}
-.co.closed ul{display:none}
-.co li{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 26px;cursor:pointer;font-size:13px}
-.co li:hover{background:var(--panel2)}
-.co li.on{background:var(--panel3)}
-.co li .dd{width:7px;height:7px;border-radius:50%;flex:none}
+.tp{border-bottom:1px solid var(--border)}
+.tp-h{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;font-weight:600}
+.tp-h:hover{background:var(--panel2)}
+.tp-h .cnt{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px;flex:none}
+.tp-h .caret{color:var(--muted);width:10px;flex:none}
+.tp ul{list-style:none;margin:0;padding:0 0 6px}
+.tp.closed ul{display:none}
+.tp li{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 26px;cursor:pointer;font-size:13px}
+.tp li:hover{background:var(--panel2)}
+.tp li.on{background:var(--panel3)}
+.tp li .dd{width:7px;height:7px;border-radius:50%;flex:none}
 .dd.Easy{background:#00b8a3}.dd.Medium{background:var(--yellow)}.dd.Hard{background:var(--red)}
-.co li .sty{font-size:10px;color:var(--purple);border:1px solid var(--purple);border-radius:6px;padding:0 4px;opacity:.8}
-.co li .ok{margin-left:auto;color:var(--green);font-size:12px}
+.tp li .ok{margin-left:auto;color:var(--green);font-size:12px}
+.tp li .ok.help{color:var(--yellow)}.tp li .ok.due{color:var(--accent)}
+.tp li.aux{color:var(--muted)}.tp li.aux .ic{width:14px;margin-left:-5px;font-size:11px;flex:none}
+.tp li .cnt2{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
 
 .tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
 .tab{background:none;border-radius:6px 6px 0 0;color:var(--muted);padding:6px 12px}
@@ -77,10 +89,15 @@ main{display:flex;height:calc(100% - 50px)}
 .pill{font-weight:600;padding:2px 8px;border-radius:10px;background:var(--panel2);font-size:12px}
 .pill.Easy{color:#00b8a3}.pill.Medium{color:var(--yellow)}.pill.Hard{color:var(--red)}
 .pill.tag{font-weight:400;color:var(--muted)}
+.md .katex{font-size:1.08em}
+.md .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.md blockquote{margin:10px 0;padding:2px 12px;border-left:3px solid var(--accent);color:var(--muted)}
+.spoiler{background:var(--panel2);border:1px dashed var(--border);border-radius:8px;padding:16px;max-width:560px}
+.spoiler button{background:var(--accent);color:#1a1a1a;font-weight:700}
 
 #editorWrap{flex:1;min-height:0;position:relative}
 .CodeMirror{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px}
-#bottom{height:40%;border-top:1px solid var(--border);overflow:auto;background:var(--panel)}
+#bottom{height:40%;flex:none;overflow:auto;background:var(--panel)}
 #bottom .pane{padding:12px 16px}
 
 .summary{font-size:17px;font-weight:600;margin-bottom:10px}
@@ -132,7 +149,26 @@ textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);bor
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-.home{max-width:720px}
+.home{max-width:900px}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:14px 0}
+.today .chip .v2{font-size:15px;font-weight:600;margin:2px 0 8px}
+.today button{background:var(--accent);color:#1a1a1a;font-weight:700}
+.md table.path{width:100%;font-size:13px}
+.md table.path td,.md table.path th{border:0;border-bottom:1px solid var(--border);padding:7px 6px;text-align:left;vertical-align:top}
+.md table.path th{color:var(--muted);font-weight:500;font-size:12px}
+table.path .num{color:var(--muted);width:18px}
+table.path .tier{white-space:nowrap;width:52px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+table.path .tier .full{color:var(--green)}
+table.path .acts{text-align:right}
+table.path .acts button{padding:3px 8px;font-size:12px;margin-left:4px}
+.gaps{padding-left:18px}.gaps li{margin:4px 0}
+.banner{background:rgba(255,161,22,.12);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner button{background:var(--accent);color:#1a1a1a;font-weight:700;margin-left:auto}
+.card.drill{width:min(700px,100%)}
+.dq{font-size:16px;margin:14px 0}
+.da{background:var(--panel2);border-radius:8px;padding:2px 14px;margin:10px 0;border-left:3px solid var(--green)}
+.grade button{flex:1;font-weight:600}
+.g0{background:rgba(239,71,67,.25)}.g1{background:rgba(255,192,30,.25)}.g2{background:rgba(44,187,93,.3)}
 .home .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
 .home .tile{background:var(--panel2);border-radius:8px;padding:12px;cursor:pointer;border:1px solid transparent}
 .home .tile:hover{border-color:var(--accent)}
@@ -141,8 +177,9 @@ textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);bor
 
 @media (max-width:900px){
   main{flex-direction:column;height:auto}
-  #side{width:100%;max-height:35vh}
-  #left{width:100%;max-height:55vh;min-width:0}
+  #side{width:100% !important;max-height:35vh}
+  #left{width:100% !important;max-height:55vh;min-width:0}
+  .gutter.v{display:none}
   #right{height:85vh}
   header{flex-wrap:wrap;height:auto;padding:8px}
   .charts,.cx-chips{grid-template-columns:1fr}
@@ -152,39 +189,46 @@ textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);bor
 <body>
 <header>
   <button class="iconbtn" id="sideBtn" title="Toggle problem list">☰</button>
-  <span class="brand" id="brand">🌱 SeedCode</span>
+  <button class="iconbtn" id="focusBtn" title="Focus the editor: hide the problem and the list (Alt+F). Drag any divider to resize a pane.">⤢</button>
+  <span class="brand" id="brand">∑ QRPal</span>
   <span class="spacer"></span>
-  <div class="timer" title="Interview timer">
-    <span class="clock" id="clock">45:00</span>
+  <div class="timer" title="Problem timer">
+    <span class="clock" id="clock">20:00</span>
     <button id="pauseBtn" title="Pause / resume (Alt+P)">⏸</button>
     <button id="resetTimer" title="Reset timer">↺</button>
     <button id="modeBtn" title="Switch countdown / stopwatch">⏱</button>
-    <button id="lenBtn" title="Set interview length">⚙</button>
+    <button id="lenBtn" title="Set the time limit">⚙</button>
   </div>
-  <button id="mockBtn" title="Random unsolved problem from this company, fresh timer">🎲 Interview mode</button>
+  <button id="drillBtn" title="Concept drills: cards that are due first, then new ones">⚡ Drills</button>
+  <button id="mockBtn" title="Random unsolved problem from any topic, fresh timer">🎲 Mock interview</button>
   <button id="resetBtn" title="Reset to starter code">Reset code</button>
   <button id="runBtn" title="Cmd/Ctrl+Enter">▶ Run</button>
-  <button id="submitBtn" title="Cmd/Ctrl+Shift+Enter: runs hidden + stretch tests too">Submit</button>
+  <button id="submitBtn" title="Cmd/Ctrl+Shift+Enter: also runs the hidden parameter sets">Submit</button>
   <button id="cxBtn" title="Measure time & space complexity">📈 Complexity</button>
   <button id="probeBtn" title="Ask Claude for help (Cmd/Ctrl+I)">Probe</button>
 </header>
 <main>
   <nav id="side">
-    <input id="search" placeholder="Search problems or tags…">
+    <input id="search" placeholder="Search problems, topics or tags…">
     <div id="tree"></div>
   </nav>
+  <div class="gutter v" id="gSide" title="Drag to resize · double-click to reset"></div>
   <section id="left">
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="desc">Description</button>
       <button class="tab" data-t="cases">Test cases</button>
-      <button class="tab" data-t="company">Company</button>
+      <button class="tab" data-t="notes">Notes</button>
+      <button class="tab" data-t="topic">Topic</button>
     </div>
     <div class="pane md" id="desc"></div>
     <div class="pane" id="cases" style="display:none"></div>
-    <div class="pane md" id="company" style="display:none"></div>
+    <div class="pane md" id="notes" style="display:none"></div>
+    <div class="pane md" id="topic" style="display:none"></div>
   </section>
+  <div class="gutter v" id="gLeft" title="Drag to resize · double-click to reset"></div>
   <section id="right">
     <div id="editorWrap"><textarea id="code"></textarea></div>
+    <div class="gutter h" id="gBottom" title="Drag to resize · double-click to reset"></div>
     <div id="bottom"><div class="pane" id="out"></div></div>
   </section>
 </main>
@@ -192,18 +236,26 @@ textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);bor
 <div class="modal" id="probeModal">
   <div class="card">
     <h3>Probe the interviewer</h3>
-    <div class="hint">Sends your code, last test results and note to Claude Code running in this repo. The prompt is also copied to your clipboard, so you can paste it into any AI chat.</div>
+    <div class="hint">Sends your code, last test results and note to Claude Code running in this repo. Put your reasoning so far in the note: that's what gets coached. The prompt is also copied to your clipboard, so you can paste it into any AI chat.</div>
     <div class="levels">
       <label><input type="radio" name="lvl" value="nudge" checked><span>Nudge<small>One line, no spoilers</small></span></label>
+      <label><input type="radio" name="lvl" value="concept"><span>Concept<small>Teach me the theory, not the answer</small></span></label>
       <label><input type="radio" name="lvl" value="hint"><span>Hint<small>A concrete idea to try</small></span></label>
-      <label><input type="radio" name="lvl" value="debug"><span>Debug my code<small>Why is it failing?</small></span></label>
+      <label><input type="radio" name="lvl" value="debug"><span>Debug<small>Is it my math or my code?</small></span></label>
+      <label><input type="radio" name="lvl" value="approach"><span>Approach<small>Outline the derivation</small></span></label>
       <label><input type="radio" name="lvl" value="complexity"><span>Complexity<small>Explain my Big-O</small></span></label>
-      <label><input type="radio" name="lvl" value="review"><span>Review<small>Interviewer-style feedback</small></span></label>
-      <label><input type="radio" name="lvl" value="approach"><span>Approach<small>Outline the algorithm</small></span></label>
-      <label><input type="radio" name="lvl" value="solution"><span>Full solution<small>Show me the answer</small></span></label>
+      <label><input type="radio" name="lvl" value="review"><span>Review<small>Interviewer feedback and follow-ups</small></span></label>
+      <label><input type="radio" name="lvl" value="solution"><span>Full solution<small>Derivation and code</small></span></label>
     </div>
-    <textarea id="note" placeholder="Optional: what are you stuck on? (Cmd/Ctrl+Enter to send)"></textarea>
+    <textarea id="note" placeholder="Optional: your reasoning so far, or where you are stuck (Cmd/Ctrl+Enter to send)"></textarea>
     <div class="row"><button id="cancelProbe">Cancel</button><button id="sendProbe" style="background:var(--accent);color:#1a1a1a;font-weight:700">Send probe</button></div>
+  </div>
+</div>
+
+<div class="modal" id="drillModal">
+  <div class="card drill">
+    <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1" id="drillTitle">Concept drills</h3><button id="drillClose">Close</button></div>
+    <div id="drillBody"></div>
   </div>
 </div>
 
@@ -230,8 +282,22 @@ const api = (path, body) => fetch(path, body ? {method:'POST', body: JSON.string
   const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
 });
 
-let companies = [], cur = null, lastRun = {}, lastCx = {};
-const key = () => cur ? `${cur.company}/${cur.slug}` : '';
+let topics = [], cur = null, curLesson = null, lastRun = {}, lastCx = {};
+const key = () => cur ? `${cur.topic}/${cur.slug}` : '';
+
+// Markdown with math: \( inline \) and $$ display $$, rendered by KaTeX. A single $ is always a dollar sign.
+function md(src){
+  const math = [];
+  const stash = (tex, display) => { math.push([tex, display]); return `@@M${math.length - 1}@@`; };
+  const text = String(src ?? '').split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((seg, i) => i % 2 ? seg : seg
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => stash(t, true))
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => stash(t, false))).join('');
+  return marked.parse(text).replace(/@@M(\d+)@@/g, (_, i) => {
+    const [tex, display] = math[+i];
+    try { return katex.renderToString(tex, {displayMode: display, throwOnError: false}); }
+    catch(e) { return `<code>${esc(tex)}</code>`; }
+  });
+}
 
 // ---------------------------------------------------------------- editor
 const cm = CodeMirror.fromTextArea($('#code'), {
@@ -246,13 +312,13 @@ const cm = CodeMirror.fromTextArea($('#code'), {
     'Cmd-I': () => openProbe(), 'Ctrl-I': () => openProbe(),
   }
 });
-cm.on('change', () => cur && store.set('code:' + key(), cm.getValue()));
+cm.on('change', () => store.set(cur ? 'code:' + key() : 'scratch', cm.getValue()));
 
 function toast(msg, ms=4000){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
 
 // ---------------------------------------------------------------- timer
 // per problem: {mode:'down'|'up', limit:minutes, acc:ms counted, since:timestamp|null (running)}
-function T(){ return store.get('timer:' + key(), null) || {mode:'down', limit: cur?.minutes || 45, acc:0, since:Date.now()}; }
+function T(){ return store.get('timer:' + key(), null) || {mode:'down', limit: cur?.minutes || 20, acc:0, since:Date.now()}; }
 function saveT(t){ store.set('timer:' + key(), t); renderClock(); }
 function elapsedMs(t=T()){ return t.acc + (t.since ? Date.now() - t.since : 0); }
 function fmt(ms){ const s = Math.floor(Math.abs(ms)/1000); const h = Math.floor(s/3600), m = Math.floor(s/60)%60, ss = s%60;
@@ -270,84 +336,251 @@ function renderClock(){
   $('#modeBtn').textContent = t.mode === 'down' ? '⏱' : '⏳';
 }
 function togglePause(){ const t = T(); if (t.since){ t.acc += Date.now() - t.since; t.since = null; } else t.since = Date.now(); saveT(t); }
-setInterval(renderClock, 250);
+setInterval(() => { if (!document.hidden) renderClock(); }, 1000);
 $('#pauseBtn').onclick = togglePause;
 $('#resetTimer').onclick = () => { const t = T(); saveT({...t, acc:0, since:Date.now()}); };
 $('#modeBtn').onclick = () => { const t = T(); t.mode = t.mode === 'down' ? 'up' : 'down'; saveT(t); toast(t.mode === 'down' ? 'Countdown mode' : 'Stopwatch mode', 1500); };
-$('#lenBtn').onclick = () => { const t = T(); const v = prompt('Interview length in minutes', t.limit); if (v && +v > 0) { t.limit = +v; saveT(t); } };
+$('#lenBtn').onclick = () => { const t = T(); const v = prompt('Time limit in minutes', t.limit); if (v && +v > 0) { t.limit = +v; saveT(t); } };
 document.addEventListener('visibilitychange', renderClock);
 
 // ---------------------------------------------------------------- sidebar
 function solved(k){ return store.get('solved:' + k, false); }
+
+// ---- learning state. solved:<k> = {at, first, time, assisted, box, due}: a solved problem comes back for review at
+// growing intervals, and sooner if you needed help (revealed the notes first, or probed at approach/solution level).
+const DAY = 86400000;
+const P_DAYS = [2, 7, 21, 60, 120];        // problem review interval by box
+const D_DAYS = [0, 1, 3, 7, 16, 35];       // drill card interval by box
+const HELP = {nudge:1, concept:1, complexity:1, review:1, hint:2, debug:2, approach:3, solution:4};
+const allProblems = () => topics.flatMap(t => t.problems.map(p => ({t, p, k: t.slug + '/' + p.slug})));
+const isDue = k => { const s = solved(k); return !!(s && s.due && s.due <= Date.now()); };
+const reviewing = k => !!store.get('reviewing:' + k, false);
+const inDays = ms => { const d = Math.round(ms / DAY); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; };
+function markSolved(k){
+  const prev = solved(k) || {}, help = store.get('help:' + k, 0) || 0;
+  const assisted = !!store.get('notes:' + k, false) || help >= 3;
+  const box = assisted ? 0 : Math.min((prev.box ?? -1) + 1, P_DAYS.length - 1);
+  const rec = {at: Date.now(), first: prev.first || prev.at || Date.now(), time: fmt(elapsedMs()), assisted, box, due: Date.now() + P_DAYS[box] * DAY};
+  store.set('solved:' + k, rec);
+  ['reviewing:', 'notes:', 'help:'].forEach(x => store.set(x + k, null));
+  return rec;
+}
+function bumpStat(k, passed){ const st = store.get('stat:' + k, null) || {submits:0, fails:0}; st.submits++; if (!passed) st.fails++; store.set('stat:' + k, st); }
+function startReview(k){
+  const [t, sl] = k.split('/'), code = store.get('code:' + k);
+  if (code != null) store.set('stash:' + k, code);
+  ['code:', 'timer:', 'notes:', 'help:'].forEach(x => store.set(x + k, null));
+  store.set('reviewing:' + k, true); delete lastRun[k];
+  load(t, sl).then(() => toast('Review: blank page, clock running. Re-derive it before you look at anything.'));
+}
+function nextUp(){   // the path: each topic's lesson, then its Easy and Medium problems; Hard ones once the rest is done
+  for (const hard of [false, true]) for (const t of topics) {
+    if (!hard && t.has_lesson && !store.get('lesson:' + t.slug)) return {kind:'lesson', t};
+    const p = t.problems.find(p => (p.difficulty === 'Hard') === hard && !solved(t.slug + '/' + p.slug));
+    if (p) return {kind:'problem', t, p};
+  }
+  return null;
+}
+function goNext(){ const n = nextUp(); if (!n) return; n.kind === 'lesson' ? openLesson(n.t.slug) : load(n.t.slug, n.p.slug); }
+
 function renderTree(){
   const q = $('#search').value.trim().toLowerCase();
   const open = store.get('open', {});
-  $('#tree').innerHTML = companies.map(c => {
-    const probs = c.problems.filter(p => !q || (c.name + ' ' + p.title + ' ' + p.tags.join(' ') + ' ' + p.difficulty).toLowerCase().includes(q));
-    if (!probs.length) return '';
-    const done = c.problems.filter(p => solved(c.slug + '/' + p.slug)).length;
-    const isOpen = q || open[c.slug] !== false;
-    return `<div class="co ${isOpen ? '' : 'closed'}" data-c="${c.slug}">
-      <div class="co-h"><span class="caret">${isOpen ? '▾' : '▸'}</span>${esc(c.name)}<span class="cnt">${done}/${c.problems.length}</span></div>
-      <ul>${probs.map(p => `<li data-k="${c.slug}/${p.slug}" class="${key() === c.slug + '/' + p.slug ? 'on' : ''}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${p.style ? '<span class="sty" title="Practice in the company\'s style, not a reported question">style</span>' : ''}${solved(c.slug + '/' + p.slug) ? '<span class="ok">✓</span>' : ''}</li>`).join('')}</ul></div>`;
+  $('#tree').innerHTML = topics.map(t => {
+    const probs = t.problems.filter(p => !q || (t.name + ' ' + p.title + ' ' + p.tags.join(' ') + ' ' + p.difficulty).toLowerCase().includes(q));
+    if (q && !probs.length) return '';
+    const done = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length;
+    const isOpen = q || open[t.slug] !== false;
+    const dc = t.drills && drills ? drillCounts(t.slug) : null;
+    const aux = q ? '' : (t.has_lesson ? `<li class="aux ${curLesson === t.slug ? 'on' : ''}" data-lesson="${t.slug}"><span class="ic">📖</span>Lesson${store.get('lesson:' + t.slug) ? '<span class="ok">✓</span>' : ''}</li>` : '')
+      + (t.drills ? `<li class="aux" data-drills="${t.slug}"><span class="ic">⚡</span>Drills<span class="cnt2">${dc ? (dc.due ? dc.due + ' due · ' : '') + dc.mastered + '/' + dc.total : t.drills}</span></li>` : '');
+    return `<div class="tp ${isOpen ? '' : 'closed'}" data-c="${t.slug}">
+      <div class="tp-h"><span class="caret">${isOpen ? '▾' : '▸'}</span>${esc(t.name)}<span class="cnt">${done}/${t.problems.length}</span></div>
+      <ul>${aux}${probs.map(p => { const k = t.slug + '/' + p.slug, sv = solved(k);
+        const mark = isDue(k) ? '<span class="ok due" title="Due for review">↻</span>' : sv ? `<span class="ok ${sv.assisted ? 'help' : ''}" title="${sv.assisted ? 'Solved with help' : 'Solved'}">✓</span>` : '';
+        return `<li data-k="${k}" class="${key() === k ? 'on' : ''}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${mark}</li>`; }).join('')}</ul></div>`;
   }).join('') || '<div class="pane hint">No matches.</div>';
-  $$('.co-h').forEach(h => h.onclick = () => { const s = h.parentNode.dataset.c; const o = store.get('open', {}); o[s] = h.parentNode.classList.contains('closed'); store.set('open', o); renderTree(); });
-  $$('#tree li').forEach(li => li.onclick = () => { const [c, p] = li.dataset.k.split('/'); load(c, p); });
+  $$('.tp-h').forEach(h => h.onclick = () => { const c = h.parentNode.dataset.c; const o = store.get('open', {}); o[c] = h.parentNode.classList.contains('closed'); store.set('open', o); renderTree(); });
+  wireLinks($('#tree'));
 }
 $('#search').oninput = renderTree;
 $('#sideBtn').onclick = () => { $('#side').classList.toggle('hide'); store.set('sideHidden', $('#side').classList.contains('hide')); cm.refresh(); };
 if (store.get('sideHidden')) $('#side').classList.add('hide');
 
+// ---------------------------------------------------------------- resizable panes + focus mode
+// Sizes are kept in pixels in localStorage: {side, left, bottom}. A missing key means "use the CSS default".
+const layout = store.get('layout', null) || {};
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
+function applyLayout(){
+  $('#side').style.width = layout.side ? layout.side + 'px' : '';
+  $('#left').style.width = layout.left ? layout.left + 'px' : '';
+  $('#bottom').style.height = layout.bottom ? layout.bottom + 'px' : '';
+  cm.refresh();
+}
+function gutter(id, k, measure){
+  const g = $(id);
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch(err) {}
+    g.classList.add('drag'); document.body.classList.add('dragging');
+    const move = ev => { layout[k] = Math.round(measure(ev)); applyLayout(); };
+    const up = () => {
+      g.classList.remove('drag'); document.body.classList.remove('dragging');
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      store.set('layout', layout); cm.refresh();
+    };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  g.addEventListener('dblclick', () => { delete layout[k]; store.set('layout', layout); applyLayout(); });
+}
+gutter('#gSide', 'side', e => clamp(e.clientX - $('#side').getBoundingClientRect().left, 140, 520));
+gutter('#gLeft', 'left', e => { const r = $('#left').getBoundingClientRect(); return clamp(e.clientX - r.left, 200, $('main').getBoundingClientRect().right - r.left - 240); });
+gutter('#gBottom', 'bottom', e => { const r = $('#right').getBoundingClientRect(); return clamp(r.bottom - e.clientY, 40, r.height - 90); });
+applyLayout();
+function setFocus(on){
+  $('main').classList.toggle('focus', on); $('#focusBtn').classList.toggle('on', on);
+  $('#focusBtn').textContent = on ? '⤡' : '⤢';
+  cm.refresh(); if (on) cm.focus();
+}
+$('#focusBtn').onclick = () => setFocus(!$('main').classList.contains('focus'));
+
 // ---------------------------------------------------------------- views
 function showTab(t){
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  ['desc','cases','company'].forEach(id => $('#' + id).style.display = id === t ? '' : 'none');
+  ['desc','cases','notes','topic'].forEach(id => $('#' + id).style.display = id === t ? '' : 'none');
 }
 $$('.tab').forEach(b => b.onclick = () => showTab(b.dataset.t));
-
-function companyHTML(c){
-  return `<h1>${esc(c.name)}</h1><p>${esc(c.tagline)}</p>${c.notes ? `<h3>What they ask</h3><p>${esc(c.notes)}</p>` : ''}
-    <h3>Problems</h3><ul>${c.problems.map(p => `<li><a href="#" data-k="${c.slug}/${p.slug}">${esc(p.title)}</a> <span class="pill ${p.difficulty}">${p.difficulty}</span>${solved(c.slug+'/'+p.slug) ? ' ✓' : ''}</li>`).join('')}</ul>
-    ${c.sources?.length ? `<h3>Sources</h3><ul>${c.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}
-    <p class="hint">Questions are reconstructed from public interview reports and written in our own words. Real interviews vary.</p>`;
+function setTabs(mode){   // 'problem' | 'lesson' | 'home'
+  $('.tab[data-t="desc"]').textContent = {problem:'Description', lesson:'Lesson', home:'Path'}[mode];
+  $('.tab[data-t="cases"]').style.display = $('.tab[data-t="notes"]').style.display = mode === 'problem' ? '' : 'none';
+  $('.tab[data-t="topic"]').style.display = mode === 'home' ? 'none' : '';
 }
-function wireLinks(el){ el.querySelectorAll('a[data-k]').forEach(a => a.onclick = e => { e.preventDefault(); const [c,p] = a.dataset.k.split('/'); load(c,p); }); }
+
+function topicHTML(t){
+  const ref = r => typeof r === 'string' ? esc(r) : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+  return `<h1>${esc(t.name)}</h1><p>${esc(t.tagline)}</p>
+    <p>${t.has_lesson ? `<a href="#" data-lesson="${t.slug}">📖 Lesson: from zero</a>` : ''}${t.has_lesson && t.drills ? ' · ' : ''}${t.drills ? `<a href="#" data-drills="${t.slug}">⚡ Concept drills (${t.drills})</a>` : ''}</p>
+    ${t.notes ? `<h3>What to know cold</h3>${md(t.notes)}` : ''}
+    <h3>Problems</h3><ul>${t.problems.map(p => `<li><a href="#" data-k="${t.slug}/${p.slug}">${esc(p.title)}</a> <span class="pill ${p.difficulty}">${p.difficulty}</span>${solved(t.slug+'/'+p.slug) ? ' ✓' : ''}</li>`).join('')}</ul>
+    ${t.refs?.length ? `<h3>Read more</h3><ul>${t.refs.map(r => `<li>${ref(r)}</li>`).join('')}</ul>` : ''}`;
+}
+function wireLinks(el){
+  const on = (attr, fn) => el.querySelectorAll('[' + attr + ']').forEach(a => a.onclick = e => { e.preventDefault(); fn(a.getAttribute(attr)); });
+  on('data-k', v => { const [c, pr] = v.split('/'); load(c, pr); });
+  on('data-lesson', v => openLesson(v));
+  on('data-drills', v => openDrills(v));
+  on('data-open', v => { const t = topics.find(x => x.slug === v), pr = t && (t.problems.find(q => !solved(v + '/' + q.slug)) || t.problems[0]); if (pr) load(v, pr.slug); });
+}
+function scratch(){
+  cm.setValue(store.get('scratch') ?? '# Scratchpad. Nothing here is graded.\n'); cm.clearHistory();
+  $('#out').innerHTML = '<span class="hint">Open a problem to run and submit code. This editor is a scratchpad until then.</span>';
+  $('#cxBtn').disabled = true;
+}
+
+// Weak spots, by tag: problems you needed help on or keep failing, and drill cards you have missed and not yet mastered.
+function gapsHTML(){
+  const w = {}, add = (tag, f) => f(w[tag] = w[tag] || {p: [], d: 0, dt: null});
+  allProblems().forEach(({p, k}) => { const sv = solved(k), st = store.get('stat:' + k, null);
+    if ((sv && sv.assisted) || (!sv && st && st.fails >= 2)) p.tags.forEach(tag => add(tag, g => g.p.push(k))); });
+  (drills || []).forEach(c => { const ds = dstate(c); if (ds && ds.misses && ds.box < 3) c.tags.forEach(tag => add(tag, g => { g.d++; g.dt = g.dt || c.topic; })); });
+  const rows = Object.entries(w).map(([tag, g]) => ({tag, ...g, score: 2 * g.p.length + g.d})).sort((a, b) => b.score - a.score).slice(0, 6);
+  if (!rows.length) return '<p class="hint">Nothing recorded yet. Gaps show up here as you work: problems you needed help on or keep failing, and drill cards you miss.</p>';
+  const pl = (n, w1) => n + ' ' + w1 + (n > 1 ? 's' : '');
+  return '<ul class="gaps">' + rows.map(r => `<li><b>${esc(r.tag)}</b> <span class="hint">${[r.p.length ? pl(r.p.length, 'problem') + ' not yet solved cleanly' : '', r.d ? pl(r.d, 'shaky drill card') : ''].filter(Boolean).join(' · ')}</span>${r.p.length ? ` · <a href="#" data-k="${r.p[0]}">retry a problem</a>` : ''}${r.dt ? ` · <a href="#" data-drills="${r.dt}">drill it</a>` : ''}</li>`).join('') + '</ul>';
+}
 
 function home(){
-  cur = null; location.hash = '';
-  const total = companies.reduce((a,c) => a + c.problems.length, 0);
-  const done = companies.reduce((a,c) => a + c.problems.filter(p => solved(c.slug+'/'+p.slug)).length, 0);
-  $('#desc').innerHTML = `<div class="home"><h1>🌱 SeedCode</h1><p><i>LeetCode is for FAANG. SeedCode is for the startups.</i></p>
-    <p>Reported coding questions from top startups, with real test suites, an interview timer, a complexity profiler and an AI interviewer you can probe for hints.</p>
-    <p class="hint">${done}/${total} solved · Cmd+Enter run · Cmd+Shift+Enter submit · Cmd+I probe · Alt+P pause timer</p>
-    <div class="grid">${companies.map(c => { const d = c.problems.filter(p => solved(c.slug+'/'+p.slug)).length;
-      return `<div class="tile" data-c="${c.slug}"><b>${esc(c.name)}</b><span class="hint">${c.problems.length} problems</span><div class="bar"><i style="width:${c.problems.length ? 100*d/c.problems.length : 0}%"></i></div></div>`; }).join('')}</div></div>`;
-  $$('.tile').forEach(t => t.onclick = () => { const c = companies.find(x => x.slug === t.dataset.c); if (c.problems[0]) load(c.slug, c.problems[0].slug); });
+  cur = null; curLesson = null; location.hash = '';
+  setFocus(false); setTabs('home');
+  const all = allProblems(), done = all.filter(x => solved(x.k)).length, dueP = all.filter(x => isDue(x.k));
+  const dc = drillCounts(), nx = nextUp();
+  const tier = (t, d) => { const ps = t.problems.filter(p => p.difficulty === d); if (!ps.length) return '<td class="tier">—</td>';
+    const n = ps.filter(p => solved(t.slug + '/' + p.slug)).length;
+    return `<td class="tier"><span class="${n === ps.length ? 'full' : ''}">${n}/${ps.length}</span><div class="bar"><i style="width:${100*n/ps.length}%"></i></div></td>`; };
+  $('#desc').innerHTML = `<div class="home"><h1>∑ QRPal</h1><p><i>Derive it on paper. Prove it in code.</i></p>
+    <p>Quant research training from the ground up: probability, statistics, regression, linear algebra, time series, backtesting and market making, built around what a quant researcher at a firm like Jump Trading is expected to know cold. Each topic has a lesson that starts from zero, concept drills on a spaced-repetition schedule, and problems from warm-up to hard. Problems ask for the <b>general</b> answer as a function and grade it against hidden parameters, so a memorised number doesn't pass.</p>
+    <div class="today">
+      <div class="chip"><div class="k">Next on the path</div><div class="v2">${nx ? esc(nx.kind === 'lesson' ? 'Lesson: ' + nx.t.name : nx.p.title) : 'Everything is solved'}</div>${nx ? '<button id="goNext">Continue</button>' : ''}</div>
+      <div class="chip"><div class="k">Problems due for review</div><div class="v2">${dueP.length}</div>${dueP.length ? '<button id="goReview">Start review</button>' : '<span class="hint">Solved problems come back on a schedule, sooner if you needed help.</span>'}</div>
+      <div class="chip"><div class="k">Concept drills</div><div class="v2">${dc.due} due · ${dc.fresh} new</div>${dc.total ? '<button id="goDrill">Drill</button>' : '<span class="hint">No cards yet.</span>'}</div>
+    </div>
+    <h3>The path</h3>
+    <table class="path"><tr><th></th><th>Topic</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Drills</th><th></th></tr>
+    ${topics.map((t, i) => { const d = t.drills ? drillCounts(t.slug) : null;
+      return `<tr title="${esc(t.tagline)}"><td class="num">${i + 1}</td><td><b>${esc(t.name)}</b></td>${tier(t,'Easy')}${tier(t,'Medium')}${tier(t,'Hard')}<td class="tier">${d ? `<span class="${d.total && d.mastered === d.total ? 'full' : ''}">${d.mastered}/${d.total}</span>` : '—'}</td><td class="acts">${t.has_lesson ? `<button data-lesson="${t.slug}">Lesson</button>` : ''}${t.drills ? `<button data-drills="${t.slug}">Drill</button>` : ''}<button data-open="${t.slug}">Problems</button></td></tr>`; }).join('')}</table>
+    <h3>Your gaps</h3>${gapsHTML()}
+    <p class="hint">${done}/${all.length} solved · Cmd+Enter run · Cmd+Shift+Enter submit · Cmd+I probe · Alt+P pause timer · Alt+F focus the editor · drag the dividers to resize</p></div>`;
+  wireLinks($('#desc'));
+  $('#goNext') && ($('#goNext').onclick = goNext);
+  $('#goReview') && ($('#goReview').onclick = () => startReview(dueP.sort((a, b) => solved(a.k).due - solved(b.k).due)[0].k));
+  $('#goDrill') && ($('#goDrill').onclick = () => openDrills(null));
   showTab('desc');
-  $('#company').innerHTML = ''; $('#cases').innerHTML = '';
-  cm.setValue('# Pick a problem from the left.\n'); $('#out').innerHTML = '';
-  renderTree();
+  $('#topic').innerHTML = ''; $('#cases').innerHTML = ''; $('#notes').innerHTML = '';
+  scratch(); renderTree();
 }
 $('#brand').onclick = home;
 
-async function load(company, slug){
+async function openLesson(slug){
+  const t = topics.find(x => x.slug === slug);
+  if (!t) return home();
+  cur = null; curLesson = slug; location.hash = slug + '/_lesson'; store.set('last', slug + '/_lesson');
+  setFocus(false); setTabs('lesson'); showTab('desc');
+  $('#desc').innerHTML = '<span class="spin"></span>Loading…';
+  let r;
+  try { r = await api('/api/lesson/' + slug); }
+  catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
+  if (curLesson !== slug) return;
+  store.set('lesson:' + slug, true);
+  const first = t.problems.find(p => !solved(slug + '/' + p.slug)) || t.problems[0];
+  $('#desc').innerHTML = `<h1>${esc(t.name)}</h1><div class="meta"><span class="pill tag">Lesson · from zero</span><span>${esc(t.tagline)}</span></div>` + md(r.lesson)
+    + `<div class="row" style="justify-content:flex-start;margin-bottom:24px">${t.drills ? `<button data-drills="${slug}">⚡ Drill this topic</button>` : ''}${first ? `<button data-k="${slug}/${first.slug}" style="background:var(--green);color:#fff;font-weight:600">▶ Start the problems</button>` : ''}</div>`;
+  wireLinks($('#desc'));
+  $('#topic').innerHTML = topicHTML(t); wireLinks($('#topic'));
+  $('#cases').innerHTML = ''; $('#notes').innerHTML = '';
+  scratch(); $('#left').scrollTop = 0; renderTree();
+}
+
+function renderDesc(){
+  const p = cur, k = key(), sv = solved(k);
+  const banner = reviewing(k) ? '<div class="banner">↻ Review in progress. The notes are locked again until you re-solve it from a blank page.</div>'
+    : isDue(k) ? '<div class="banner">↻ Due for review. Re-derive it from a blank page before you look at your old solution.<button id="startReview">Start review</button></div>' : '';
+  const pill = !sv ? '' : `<span class="pill" style="color:var(--${sv.assisted ? 'yellow' : 'green'})" title="${sv.due ? 'Next review ' + inDays(sv.due - Date.now()) : ''}">✓ Solved${sv.assisted ? ' with help' : ''}</span>`;
+  $('#desc').innerHTML = banner + `<h1>${esc(p.title)}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span><span class="pill tag">~${p.minutes} min</span>${p.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}${pill}</div>` + md(p.description)
+    + (p.refs ? `<p class="hint">Read more: ${esc(p.refs)}</p>` : '');
+  $('#startReview') && ($('#startReview').onclick = () => startReview(k));
+}
+async function load(topic, slug){
   let p;
   $('#desc').innerHTML = '<span class="spin"></span>Loading… (first load generates the expected outputs)';
-  try { p = await api(`/api/problem/${company}/${slug}`); }
+  try { p = await api(`/api/problem/${topic}/${slug}`); }
   catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
-  cur = p; location.hash = `${company}/${slug}`; store.set('last', `${company}/${slug}`);
-  const c = companies.find(x => x.slug === company);
-  $('#desc').innerHTML = `<h1>${esc(p.title)}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span>${p.style ? '<span class="pill" style="color:var(--purple)" title="Not a reported question: written in the style of what candidates describe">Practice · in their style</span>' : '<span class="pill" style="color:var(--blue)" title="Based on a question candidates reported">Reported question</span>'}${p.tags.map(t => `<span class="pill tag">${esc(t)}</span>`).join('')}<span>${esc(p.source)}</span>${solved(key()) ? '<span class="pill" style="color:var(--green)">✓ Solved</span>' : ''}</div>` + marked.parse(p.description);
-  $('#company').innerHTML = c ? companyHTML(c) : ''; wireLinks($('#company'));
-  renderCases();
-  let saved = store.get('code:' + key());
-  if (saved == null && company === 'decagon') { try { saved = localStorage.getItem('code:' + slug); } catch(e) {} }  // code from the old single-company app
+  cur = p; curLesson = null; location.hash = `${topic}/${slug}`; store.set('last', `${topic}/${slug}`);
+  setTabs('problem');
+  const t = topics.find(x => x.slug === topic);
+  renderDesc();
+  $('#topic').innerHTML = t ? topicHTML(t) : ''; wireLinks($('#topic'));
+  renderCases(); renderNotes();
+  const saved = store.get('code:' + key());
   cm.setValue(saved ?? p.starter); cm.clearHistory();
-  if (!store.get('timer:' + key())) saveT({mode:'down', limit:p.minutes || 45, acc:0, since:Date.now()});
+  if (!store.get('timer:' + key())) saveT({mode:'down', limit:p.minutes || 20, acc:0, since:Date.now()});
   renderClock();
-  lastRun[key()] ? renderResults(lastRun[key()]) : ($('#out').innerHTML = `<span class="hint">▶ Run (Cmd+Enter) runs the visible tests. Submit also runs hidden and stretch tests. 📈 Complexity measures your Big-O. Probe asks Claude for help.</span>`);
+  lastRun[key()] ? renderResults(lastRun[key()]) : ($('#out').innerHTML = `<span class="hint">▶ Run (Cmd+Enter) runs the visible tests. Submit also runs the hidden parameter sets. 📈 Complexity measures your Big-O. Probe asks Claude for help.</span>`);
   $('#cxBtn').disabled = !p.has_scale; $('#cxBtn').title = p.has_scale ? 'Measure time & space complexity' : 'No benchmark for this problem (fixed-size input)';
-  showTab('desc'); renderTree();
+  setFocus(false); showTab('desc'); $('#left').scrollTop = 0; renderTree();
+}
+
+// Concept notes give the derivation away, so they stay hidden until the problem is solved (or re-solved, in a review) or you ask.
+async function renderNotes(){
+  const el = $('#notes'), k = key();
+  if (!cur) { el.innerHTML = ''; return; }
+  if (!cur.has_notes) { el.innerHTML = '<p class="hint">No concept notes for this problem yet. Probe with "Concept" to get the theory from Claude.</p>'; return; }
+  if ((!solved(k) || reviewing(k)) && !store.get('notes:' + k)) {
+    el.innerHTML = `<div class="spoiler"><b>Concept notes</b><p class="hint">The idea, the full derivation, the usual mistakes and the follow-ups an interviewer asks next. They give the answer away: try the problem, or a Nudge or Hint probe, first. They unlock on their own once you solve it. If you reveal them first, the problem counts as solved with help and comes back for review sooner.</p><button id="revealNotes">Reveal notes</button></div>`;
+    $('#revealNotes').onclick = () => { store.set('notes:' + k, true); renderNotes(); };
+    return;
+  }
+  el.innerHTML = '<span class="spin"></span>Loading…';
+  try { const r = await api(`/api/notes/${cur.topic}/${cur.slug}`); if (key() === k) el.innerHTML = md(r.notes); }
+  catch(e) { if (key() === k) el.innerHTML = `<pre class="err">${esc(e.message)}</pre>`; }
 }
 
 function callStr(call, args){ return `${call}(${(args||[]).map(a => JSON.stringify(a)).join(', ')})`; }
@@ -362,11 +595,13 @@ function opsTable(t, got, offset=0){
   });
   return h + '</table>';
 }
+const tolStr = t => t.rtol !== undefined || t.atol !== undefined ? `Numbers match within ${t.rtol ?? 1e-6} relative or ${t.atol ?? 1e-12} absolute.`
+  : t.float ? 'Numbers match within 1e-6 (relative or absolute).' : '';
 function renderCases(){
   $('#cases').innerHTML = cur.tests.map(t => `<div class="trow open"><div class="thead"><b>${esc(t.name)}</b><span class="tg">${t.tag}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}</div><div class="tbody">` +
     (t.hidden ? '<span class="hint">Hidden test. Runs on Submit.</span>'
-      : t.kind === 'function' ? `<div class="lbl">input</div><pre>${esc(callStr(t.call, t.args))}</pre><div class="lbl">expected</div><pre>${esc(J(t.expected))}</pre>`
-      : opsTable(t)) + '</div></div>').join('');
+      : (t.kind === 'function' ? `<div class="lbl">input</div><pre>${esc(callStr(t.call, t.args))}</pre><div class="lbl">expected</div><pre>${esc(J(t.expected))}</pre>`
+      : opsTable(t)) + (tolStr(t) ? `<div class="hint">${tolStr(t)}</div>` : '')) + '</div></div>').join('');
 }
 
 function renderResults(r){
@@ -377,7 +612,7 @@ function renderResults(r){
   const n = r.results.length, ok = r.results.filter(x => x.status === 'pass').length;
   let firstOpen = false;
   let h = `<div class="summary ${ok === n ? 'ok' : 'bad'}">${ok === n ? (r.mode === 'submit' ? 'Accepted 🎉' : 'All visible tests pass') : r.timed_out ? 'Time limit exceeded' : 'Wrong answer'} · ${ok}/${n} passed <span class="hint">(${r.mode}, ${r.elapsed}s)</span></div>`;
-  if (ok === n && r.mode === 'run') h += '<div class="hint" style="margin:-6px 0 10px">Hit Submit to run the hidden tests too.</div>';
+  if (ok === n && r.mode === 'run') h += '<div class="hint" style="margin:-6px 0 10px">Hit Submit to run the hidden parameter sets too.</div>';
   r.results.forEach(t => {
     const open = t.status !== 'pass' && !firstOpen; if (open) firstOpen = true;
     h += `<div class="trow ${t.status}${open ? ' open' : ''}"><div class="thead" onclick="this.parentNode.classList.toggle('open')"><span class="dot"></span><b>${esc(t.name)}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}<span class="ms">${t.status === 'tle' ? 'TLE' : (t.ms ?? '') + ' ms'}</span></div><div class="tbody">`;
@@ -401,12 +636,19 @@ async function run(mode){
   ['#runBtn','#submitBtn'].forEach(s => $(s).disabled = true);
   $('#out').innerHTML = `<div class="summary"><span class="spin"></span>${mode === 'submit' ? 'Submitting' : 'Running'}…</div>` + (mode === 'submit' && p.timeout > 60 ? `<div class="hint">This problem has slow stretch tests (up to ${Math.round(p.timeout/60)} min).</div>` : '');
   try {
-    const res = await api('/api/run', {company:p.company, slug:p.slug, code:cm.getValue(), mode});
+    const res = await api('/api/run', {topic:p.topic, slug:p.slug, code:cm.getValue(), mode});
     lastRun[k] = res;
-    if (mode === 'submit' && res.results && res.results.every(x => x.status === 'pass')) {
-      const first = !solved(k); store.set('solved:' + k, {at: Date.now(), time: fmt(elapsedMs())});
-      if (first) toast(`Solved in ${fmt(elapsedMs())} 🎉`);
-      renderTree();
+    const passed = !!res.results && res.results.every(x => x.status === 'pass');
+    if (mode === 'submit') bumpStat(k, passed);
+    if (mode === 'submit' && passed) {
+      const was = solved(k), rev = reviewing(k) || isDue(k);
+      if (!was || rev) {
+        const rec = markSolved(k), when = inDays(rec.due - Date.now());
+        toast(rev ? `Review passed${rec.assisted ? ' (with help)' : ''}. It comes back ${when}.`
+          : rec.assisted ? `Solved in ${rec.time}, with help. It comes back for a clean attempt ${when}.`
+          : `Solved in ${rec.time} 🎉 Notes unlocked. It comes back for review ${when}.`, 6000);
+      }
+      renderTree(); if (key() === k) { renderDesc(); renderNotes(); }
     }
     if (key() === k) renderResults(res);
   } catch(e) { $('#out').innerHTML = `<pre class="err">Server error: ${esc(e.message)}. Is server.py running?</pre>`; }
@@ -460,7 +702,7 @@ async function complexity(){
   $('#cxModal').classList.add('on');
   $('#cxBody').innerHTML = '<p><span class="spin"></span>Benchmarking your code on growing inputs… (up to ~30s)</p>';
   let r;
-  try { r = await api('/api/complexity', {company:p.company, slug:p.slug, code:cm.getValue()}); }
+  try { r = await api('/api/complexity', {topic:p.topic, slug:p.slug, code:cm.getValue()}); }
   catch(e) { $('#cxBody').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
   lastCx[k] = r;
   if (r.compile_error) { $('#cxBody').innerHTML = `<pre class="err">${esc(r.compile_error)}</pre>`; return; }
@@ -495,13 +737,14 @@ $('#cxClose').onclick = () => $('#cxModal').classList.remove('on');
 function openProbe(){ if (!cur) return; $('#probeModal').classList.add('on'); setTimeout(() => $('#note').focus(), 0); }
 async function probe(){
   const level = document.querySelector('input[name=lvl]:checked').value;
-  const body = {company:cur.company, slug:cur.slug, code:cm.getValue(), note:$('#note').value, level,
+  const body = {topic:cur.topic, slug:cur.slug, code:cm.getValue(), note:$('#note').value, level,
                 elapsed: fmt(elapsedMs()), last_run: lastRun[key()] || null, complexity: lastCx[key()] || null};
   try {
     const r = await api('/api/probe', body);
     $('#probeModal').classList.remove('on'); $('#note').value = '';
     let copied = false;
     try { await navigator.clipboard.writeText(r.prompt); copied = true; } catch(e) {}
+    store.set('help:' + key(), Math.max(store.get('help:' + key(), 0) || 0, HELP[level] || 0));
     toast(`Probe #${r.probe} sent to Claude Code${copied ? ' · prompt also copied to clipboard' : ''}`);
   } catch(e) { toast('Could not send probe: ' + e.message); }
 }
@@ -510,32 +753,99 @@ $('#cancelProbe').onclick = () => $('#probeModal').classList.remove('on');
 $('#sendProbe').onclick = probe;
 $('#note').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') probe(); };
 
+// ---------------------------------------------------------------- concept drills (spaced repetition)
+// drill:<topic>/<id> = {box, due, seen, misses}. Missed cards return within the session; solid ones after days, then weeks.
+let drills = [], dq = [], dcur = null, dshown = false, dscope = null, dsess = null;
+const dkey = c => 'drill:' + c.topic + '/' + c.id;
+const dstate = c => store.get(dkey(c), null);
+function drillCounts(topic){
+  const now = Date.now(), n = {total:0, due:0, fresh:0, mastered:0};
+  drills.forEach(c => { if (topic && c.topic !== topic) return; n.total++; const ds = dstate(c);
+    if (!ds) n.fresh++; else { if (ds.due <= now) n.due++; if (ds.box >= 3) n.mastered++; } });
+  return n;
+}
+function openDrills(topic, everything){
+  const cs = drills.filter(c => !topic || c.topic === topic), now = Date.now();
+  if (!cs.length) return toast('No drill cards here yet.');
+  const due = cs.filter(c => { const ds = dstate(c); return ds && ds.due <= now; }).sort((a, b) => dstate(a).due - dstate(b).due);
+  const fresh = cs.filter(c => !dstate(c)).sort((a, b) => a.level - b.level);   // stable sort: syllabus order within a level
+  dq = everything ? [...cs].sort((a, b) => (dstate(a)?.box ?? -1) - (dstate(b)?.box ?? -1)) : [...due, ...fresh.slice(0, 10)];
+  dscope = topic || null; dsess = {n:0, got:0, shaky:0, missed:0};
+  $('#drillModal').classList.add('on'); nextDrill();
+}
+function closeDrills(){ $('#drillModal').classList.remove('on'); dcur = null; renderTree(); if (!cur && !curLesson) home(); }
+function nextDrill(){ dcur = dq.shift() || null; dshown = false; renderDrill(); }
+function renderDrill(){
+  const t = dscope ? topics.find(x => x.slug === dscope) : null;
+  $('#drillTitle').textContent = 'Concept drills' + (t ? ' · ' + t.name : '');
+  if (!dcur) {
+    const c = drillCounts(dscope), seen = drills.filter(x => !dscope || x.topic === dscope).map(dstate).filter(Boolean);
+    const next = seen.length ? Math.min(...seen.map(x => x.due)) : null;
+    $('#drillBody').innerHTML = `<p class="summary ${dsess.n ? 'ok' : ''}">${dsess.n ? `Session done: ${dsess.got} solid · ${dsess.shaky} shaky · ${dsess.missed} missed` : 'Nothing due right now.'}</p>
+      <p class="hint">${c.mastered}/${c.total} cards mastered${c.fresh ? ` · ${c.fresh} not seen yet` : ''}${next && !c.due && !c.fresh ? ` · next card due ${inDays(next - Date.now())}` : ''}</p>
+      <div class="row">${c.fresh || c.due ? '<button id="drillMore">More cards</button>' : ''}<button id="drillAll">Practise every card anyway</button></div>`;
+    $('#drillMore') && ($('#drillMore').onclick = () => openDrills(dscope));
+    $('#drillAll').onclick = () => openDrills(dscope, true);
+    return;
+  }
+  const c = dcur;
+  $('#drillBody').innerHTML = `<div class="meta" style="margin-top:8px"><span class="pill tag">${esc(c.topic_name)}</span><span class="pill tag">level ${c.level}</span>${c.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}<span style="margin-left:auto">${dq.length + 1} left</span></div>
+    <div class="md dq">${md(c.q)}</div>` + (dshown ? `<div class="md da">${md(c.a)}</div>
+    <div class="row grade"><button data-g="0" class="g0">1 · Missed</button><button data-g="1" class="g1">2 · Shaky</button><button data-g="2" class="g2">3 · Got it</button></div>
+    <p class="hint">Say the answer out loud before you reveal it, then grade yourself honestly. Missed cards come back this session; solid ones come back after days, then weeks.</p>`
+    : `<div class="row"><button id="drillShow" style="background:var(--accent);color:#1a1a1a;font-weight:700">Show answer (Space)</button></div>`);
+  if (dshown) $$('#drillBody [data-g]').forEach(b => b.onclick = () => gradeDrill(+b.dataset.g));
+  else $('#drillShow').onclick = () => { dshown = true; renderDrill(); };
+}
+function gradeDrill(g){
+  const c = dcur, ds = dstate(c) || {box:0, misses:0, seen:0};
+  ds.seen++; dsess.n++;
+  if (g === 0) { ds.box = 0; ds.misses++; ds.due = Date.now() + 10 * 60000; dsess.missed++; dq.push(c); }
+  else if (g === 1) { ds.box = Math.max(1, Math.min(ds.box, 2)); ds.due = Date.now() + DAY; dsess.shaky++; }
+  else { ds.box = Math.min(ds.box + 1, D_DAYS.length - 1); ds.due = Date.now() + D_DAYS[ds.box] * DAY; dsess.got++; }
+  store.set(dkey(c), ds); nextDrill();
+}
+$('#drillBtn').onclick = () => openDrills(cur ? cur.topic : curLesson);
+$('#drillClose').onclick = closeDrills;
+
 // ---------------------------------------------------------------- misc buttons
 $('#runBtn').onclick = () => run('run');
 $('#submitBtn').onclick = () => run('submit');
 $('#resetBtn').onclick = () => { if (cur && confirm('Reset to starter code? Your current code will be lost.')) cm.setValue(cur.starter); };
 $('#mockBtn').onclick = () => {
-  const c = companies.find(x => x.slug === (cur?.company || store.get('last', '').split('/')[0])) || companies[0];
-  const pool = c.problems.filter(p => !solved(c.slug + '/' + p.slug));
-  const pick = (pool.length ? pool : c.problems)[Math.floor(Math.random() * (pool.length || c.problems.length))];
-  store.set('timer:' + c.slug + '/' + pick.slug, null);
-  store.set('code:' + c.slug + '/' + pick.slug, null);
-  load(c.slug, pick.slug).then(() => toast(`Interview mode: ${c.name}. Clock's running. Talk through your approach first.`));
+  const all = topics.flatMap(t => t.problems.map(p => ({t, p})));
+  if (!all.length) return;
+  const pool = all.filter(x => !solved(x.t.slug + '/' + x.p.slug));
+  const from = pool.length ? pool : all;
+  const {t, p} = from[Math.floor(Math.random() * from.length)];
+  store.set('timer:' + t.slug + '/' + p.slug, null);
+  store.set('code:' + t.slug + '/' + p.slug, null);
+  load(t.slug, p.slug).then(() => toast(`Mock interview: ${t.name}. Clock's running. Say your approach out loud before you write anything.`));
 };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') $$('.modal').forEach(m => m.classList.remove('on'));
+  const drilling = $('#drillModal').classList.contains('on');
+  if (drilling && dcur && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (!dshown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); dshown = true; renderDrill(); return; }
+    if (dshown && ['1','2','3'].includes(e.key)) { e.preventDefault(); gradeDrill(+e.key - 1); return; }
+  }
+  if (e.key === 'Escape') { $$('.modal').forEach(m => m.classList.remove('on')); if (drilling) closeDrills(); }
   if (e.altKey && (e.key === 'p' || e.key === 'π')) { e.preventDefault(); togglePause(); }
+  if (e.altKey && e.code === 'KeyF') { e.preventDefault(); setFocus(!$('main').classList.contains('focus')); }
 });
-$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
+$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.id === 'drillModal' ? closeDrills() : m.classList.remove('on'); });
 
 // ---------------------------------------------------------------- boot
-api('/api/companies').then(cs => {
-  companies = cs;
+const fetchContent = () => Promise.all([api('/api/topics'), api('/api/drills').catch(() => [])]).then(([ts, ds]) => { topics = ts; drills = ds; });
+fetchContent().then(() => {
   const want = (location.hash.slice(1) || store.get('last', '') || '').split('/');
-  const c = cs.find(x => x.slug === want[0]);
-  if (c && c.problems.some(p => p.slug === want[1])) load(want[0], want[1]); else home();
+  const t = topics.find(x => x.slug === want[0]);
+  if (t && want[1] === '_lesson' && t.has_lesson) openLesson(t.slug);
+  else if (t && t.problems.some(p => p.slug === want[1])) load(want[0], want[1]);
+  else home();
   renderTree();
 }).catch(e => { $('#desc').innerHTML = `<pre class="err">Could not reach the server: ${esc(e.message)}</pre>`; });
+// New problems, lessons and drills are picked up when you come back to the tab: no restart, no reload.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchContent().then(() => { renderTree(); if (!cur && !curLesson && !$('#drillModal').classList.contains('on')) home(); }).catch(() => {}); });
 </script>
 </body>
 </html>

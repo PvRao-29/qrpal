@@ -1,11 +1,30 @@
-# Coderpal
+# QRPal
+
+*Derive it on paper. Prove it in code.*
+
+A local LeetCode-style training app for **quant research**, from the ground up, built around what a quant researcher
+at a firm like Jump Trading is expected to know cold. It is a curriculum rather than a question bank:
+
+- **A path from zero.** Each topic (probability, statistics, regression, linear algebra, time series, backtesting,
+  market making, ...) starts with a lesson and a reading plan, then problems in three tiers: Easy (foundations),
+  Medium (core) and Hard (challenge).
+- **Derive it, then prove it.** Every problem asks for the **general** answer as a function and grades it against
+  hidden parameters with numeric tolerances, so a memorised number doesn't pass.
+- **Gap sealing.** Rapid-fire concept drills on a spaced-repetition schedule; solved problems come back for review,
+  sooner if you needed help; a "Your gaps" view shows the concepts you keep missing.
+- **Concept notes** for each problem (the derivation, the usual mistakes, the follow-ups an interviewer asks next),
+  hidden until you solve it or choose to reveal them.
+- A problem timer, a mock-interview button, a complexity profiler and resizable panes.
+- **An AI coach.** Click **Probe** and Claude Code coaches you at the level you pick, from a one-line nudge to the
+  full derivation.
 
 ## Quick start
 ```bash
-git clone <this repo> && cd coderpal
+git clone <this repo> && cd qrpal
 python3 server.py
 # open http://localhost:8765
 ```
+Python 3.9+ and nothing else. Solutions use the standard library only.
 
 ### With Claude Code (recommended)
 ```bash
@@ -20,56 +39,67 @@ to your clipboard.
 | | |
 |---|---|
 | Cmd/Ctrl + Enter | Run visible tests |
-| Cmd/Ctrl + Shift + Enter | Submit (hidden + stretch tests) |
+| Cmd/Ctrl + Shift + Enter | Submit (hidden parameter sets too) |
 | Cmd/Ctrl + I | Probe |
 | Alt + P | Pause / resume timer |
+| Alt + F | Focus the editor (hide the problem and the list) |
 | Esc | Close dialogs |
 
-## Companies
-66 problems across 16 companies. 57 are based on questions candidates reported; the 9 marked * are practice problems written in a company's reported style, for companies with little public data (labeled "Practice · in their style" in the app).
+Every pane is resizable: drag the dividers between the list, the problem, the editor and the output (double-click a
+divider to reset it). Sizes are remembered.
 
-Want another company? In Claude Code, just say **"add <company>"** (see [SEARCH.md](SEARCH.md)).
+## What Jump's QR interviews test
+Jump Trading doesn't publish its interview format. Candidate reports on
+[Glassdoor](https://www.glassdoor.com/Interview/Jump-Trading-Interview-E251744-RVW95153125.htm) and
+[1point3acres](https://www.1point3acres.com/interview/company/jumptrading/quant) are anonymous and vary by office and
+year, but they keep describing the same mix: probability and brainteasers (conditional probability, expected values,
+dice), statistics and OLS (regression properties, correlation bounds, confidence intervals), ML fundamentals (ridge,
+lasso, gradient descent), coding, and for some desks microstructure and backtesting. QRPal's topics follow that mix
+and go deeper, since doing the job well needs more than passing the screen. The problems themselves are practice
+problems on standard material, not reported Jump questions.
 
-| Company | Problems |
+## Topics
+1 problems across 1 topics.
+
+| Topic | Problems |
 |---|---|
-| **Anthropic** | Stack Samples to Trace Events, In-Memory Banking System (4 Levels), Same-Host Web Crawler, Greedy Longest-Match Tokenizer |
-| **Cognition** | Agent File Editor Tool *, Apply a Model-Generated Patch *, Code Search Index *, Directory Sync Plan * |
-| **Coinbase** | Range & Interleaving Iterators, Crypto Order Manager, Limit Order Book, In-Memory Banking System |
-| **Cursor (Anysphere)** | Merkle Tree Repo Diff, Streaming Code Fence Parser, Hierarchical Notification Rate Limiter, Transactional Key-Value Store |
-| **Databricks** | KV Store Load Monitor, CIDR Firewall, Snapshot Set Iterator, Fastest Commute Mode |
-| **Decagon** | Versioned Recipe Cart, Count Legal Tic-Tac-Toe Games, Count Game Completions From a Board, N×N, K-in-a-Row Game Count, CSAT Sliding Window Tracker, Exclusive CPU Time From Nested Logs |
-| **Glean** | Parallel Document Indexers, Department-Scoped Typeahead, BPE Tokenizer, Synonyms From Shared Context |
-| **Harvey** | Source Highlighting with Citations, Document Vault with Duplicate Names, Eager Spreadsheet, Cosine Retrieval and Recall@k |
-| **Mercor** | One-Way Street Parking, Referral Network, Merge Duplicate Candidate Profiles *, Contractor Payouts with Referral Bonuses * |
-| **Modal** | Sort a Hundred Million Digits, Replayable Shuffle, Image Chunk Cache with Pinning *, GPU Task Placement * |
-| **OpenAI** | cd With Symbolic Links, GPU Credit Ledger, Spreadsheet With Formulas, Leftmost-Fit Memory Allocator |
-| **Perplexity** | Task Dependencies and Failure, Time-Versioned KV Store with Restore, In-Memory File System, Credit Tracker with Expirations |
-| **Ramp** | Flight Tracker, URL Maze, Recurring Transactions, Concatenation Spreadsheet |
-| **Rippling** | Delivery Cost Tracker, Expense Rules Engine, Flatten the Org Chart, Article Vote Tracker |
-| **Scale AI** | Dependency-Aware Task Scheduler, Party Hours by Town, Update a Neuron Grid, Four-Player Trick-Taking Game |
-| **Sierra** | Fetch All Pages, Then Compact to a Token Budget, Conversation History Compaction, Header-Aware Markdown Chunker, Flaky Catalog Product Resolver * |
+| **Markov Chains & Martingales** | Waiting for a Streak |
+
+## Reading list
+The syllabus draws on these. The problems are written from scratch; the books are where to read more.
+
+- Xinfeng Zhou, *A Practical Guide to Quantitative Finance Interviews* (the "green book")
+- Frederick Mosteller, *Fifty Challenging Problems in Probability*
+- Matthew Conroy, *A Collection of Dice Problems*
+- Max Dama, *Max Dama on Automated Trading*
+- MIT Sloan Business Club, *Quant Bible*
+- Dirk Bester, *An Interview Primer for Quantitative Finance*
+- Daniel Palomar, *Backtesting Portfolios* (HKUST MAFS5310 slides)
+- Zico Kolter and Chuong Do, *Linear Algebra Review and Reference*
 
 ## How it works
 ```
-app/index.html     single-page UI (CodeMirror editor, Markdown problems)
+app/index.html     single-page UI (CodeMirror editor, Markdown + KaTeX problems)
 server.py          tiny HTTP API
 engine/harness.py  runs your code in an isolated subprocess (tests / record / benchmark modes)
 engine/core.py     discovers problems, generates + caches expected outputs, fits complexity curves
-problems/          one folder per company, one folder per problem
+problems/          one folder per topic, one folder per problem
 ```
-Your code is saved in the browser and to `work/` on every run. Solved problems are marked in the sidebar.
+Your code is saved in the browser and to `work/` on every run. Progress (solved problems, review dates, drill
+history) lives in the browser's local storage for the address you use, so keep using the same one
+(`http://localhost:8765`).
+
+Solutions run in a separate low-priority process with a time limit and a 2 GB memory guard (`QRPAL_MEM_MB`), at most
+two at a time. The server idles at 0% CPU and a submit adds about 20 ms of overhead on top of your own code.
 
 ## Contributing
-Easiest way: open Claude Code in the repo and say **"add <company>"**. It follows [SEARCH.md](SEARCH.md) to research
-reported questions, write problems with test suites, and validate them.
-
-By hand: New companies and problems are just folders. See [CONTRIBUTING.md](CONTRIBUTING.md), then run
-`python3 tools/validate.py <company>`. Questions are written in our own words from public reports. Please don't paste
-paywalled content.
+New topics and problems are just folders. See [CONTRIBUTING.md](CONTRIBUTING.md), then run
+`python3 tools/validate.py <topic>`. Easiest way: open Claude Code in the repo and describe the topic or problem you
+want. Write problems in your own words and cross-check every reference solution against an independent method.
 
 ## Disclaimer
-Not affiliated with any company listed. Problems are reconstructions of publicly reported interview questions and may
-differ from what you'll see. Use them for practice, not as leaks.
+Not affiliated with Jump Trading or any other firm. Problems are original practice problems on standard material and
+may differ from what you'll see in an interview.
 
 ## License
 MIT

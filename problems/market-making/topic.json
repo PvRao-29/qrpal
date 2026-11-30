@@ -1,0 +1,13 @@
+{
+  "name": "Market Making & Microstructure",
+  "order": 10,
+  "tagline": "Fair value, quoting under adverse selection, order books and execution costs: the trading intuition a research role at a market-making firm still expects.",
+  "notes": "- **A market is fair value plus and minus your uncertainty.** Quote \\(\\text{mean} \\pm z\\,\\sigma\\). For \\(n\\) independent terms \\(\\sigma\\) grows like \\(\\sqrt n\\); for a random number of terms \\(\\mathrm{Var}(S) = E[N]\\,\\mathrm{Var}(X) + \\mathrm{Var}(N)\\,E[X]^2\\); dealing \\(n\\) of \\(M\\) cards without replacement multiplies the variance by \\((M-n)/(M-1)\\).\n- **Adverse selection.** You trade only when someone else wants to. Quote conditional expectations: ask \\(= E[V \\mid \\text{buy}]\\), bid \\(= E[V \\mid \\text{sell}]\\). Two values, even prior, a fraction \\(\\mu\\) of informed traders: spread \\(= \\mu\\,(V_H - V_L)\\).\n- **Winner's curse.** Condition on your bid being accepted. If the seller knows \\(V \\sim U[0,1]\\) and sells when \\(b \\ge V\\), then \\(E[V \\mid \\text{sold}] = b/2\\): you need the asset to be worth twice as much to you just to break even.\n- **Inventory.** P&L \\(=\\) cash \\(+\\) position \\(\\times\\) value, so breakeven \\(= -\\)cash \\(/\\) position. Lean against your position: centre the quote at theo \\(- k \\times\\) position, and move toward the last trade.\n- **Microprice.** \\(\\dfrac{P_b Q_a + P_a Q_b}{Q_a + Q_b} = \\text{mid} + \\dfrac{s}{2}\\cdot\\dfrac{Q_b - Q_a}{Q_b + Q_a}\\): each price is weighted by the size on the opposite side.\n- **Costs.** Every order pays the half-spread; big orders also pay for depth, and impact is concave in size (roughly a square root). Shortfall \\(a/T + bT\\) is smallest at \\(T^* = \\sqrt{a/b}\\), where it equals \\(2\\sqrt{ab}\\).\n- **Bid-ask bounce.** Trades at mid \\(\\pm s/2\\) make successive price changes negatively correlated: \\(\\mathrm{Cov}(\\Delta p_t, \\Delta p_{t-1}) = -s^2/4\\), so \\(s = 2\\sqrt{-\\mathrm{Cov}}\\) (Roll).",
+  "refs": [
+    "Max Dama on Automated Trading, §3.1 (Market Making and Betting), §4.7 (Weighted Midpoint) and §4.8 (Toolbox: normalising the bid/ask size signal)",
+    "Max Dama on Automated Trading, §7 (Execution: liquidity impact, alpha loss, shortfall, capacity, measuring impact) and §9 (Fix-it Game)",
+    "MIT Quant Bible, §6.1-6.3 (what market making is, theory, and three worked cases)",
+    "Glosten & Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders, Journal of Financial Economics 14",
+    "Roll (1984), A simple implicit measure of the effective bid-ask spread in an efficient market, Journal of Finance 39"
+  ]
+}

@@ -3,7 +3,6 @@ import hashlib
 import json
 import math
 import os
-import re
 import runpy
 import subprocess
 import sys
@@ -20,6 +19,7 @@ if ROOT not in sys.path:
 
 _lock = threading.Lock()
 _problem_cache = {}
+_run_slots = threading.BoundedSemaphore(2)   # at most two solution processes at a time, however fast Run is clicked
 
 
 # ----------------------------------------------------------------------------- discovery
@@ -37,40 +37,75 @@ def parse_frontmatter(text):
     return meta, body
 
 
-STYLE_RE = re.compile(r"^\s*(in the style of|loosely)", re.I)
+def _tags(meta):
+    return [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
 
 
-def is_style(source):
-    """Problems whose source line starts with "In the style of" / "Loosely" are practice problems, not reported questions."""
-    return bool(STYLE_RE.match(source or ""))
+def topic_dir(topic):
+    d = os.path.realpath(os.path.join(PROBLEMS_DIR, topic))
+    if os.path.dirname(d) != os.path.realpath(PROBLEMS_DIR) or not os.path.isfile(os.path.join(d, "topic.json")):
+        raise KeyError(f"no topic {topic}")
+    return d
 
 
-def list_companies():
+def load_lesson(topic):
+    """The topic's from-zero lesson (lesson.md), or "" if it has none."""
+    path = os.path.join(topic_dir(topic), "lesson.md")
+    return open(path).read() if os.path.isfile(path) else ""
+
+
+def read_drills(tdir):
+    """Concept drill cards for one topic folder: [{"id", "level", "q", "a", "tags"}], or [] if it has none."""
+    path = os.path.join(tdir, "drills.json")
+    if not os.path.isfile(path):
+        return []
+    cards = json.load(open(path))
+    return [{"id": str(c["id"]), "level": int(c.get("level", 2)), "q": c["q"], "a": c["a"],
+             "tags": list(c.get("tags", []))} for c in cards]
+
+
+def load_drills():
+    """Every drill card in syllabus order, each labelled with its topic."""
     out = []
-    for slug in sorted(os.listdir(PROBLEMS_DIR)):
-        cdir = os.path.join(PROBLEMS_DIR, slug)
-        cfile = os.path.join(cdir, "company.json")
-        if not os.path.isfile(cfile):
-            continue
-        info = json.load(open(cfile))
-        probs = []
-        for p in sorted(os.listdir(cdir)):
-            pdir = os.path.join(cdir, p)
-            if os.path.isfile(os.path.join(pdir, "problem.md")):
-                meta, _ = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
-                probs.append({"slug": p, "title": meta.get("title", p), "difficulty": meta.get("difficulty", "Medium"),
-                              "order": int(meta.get("order", 99)), "style": is_style(meta.get("source")), "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]})
-        probs.sort(key=lambda x: (x["order"], x["title"]))
-        out.append({"slug": slug, "name": info.get("name", slug), "tagline": info.get("tagline", ""),
-                    "sources": info.get("sources", []), "notes": info.get("notes", ""), "problems": probs})
-    out.sort(key=lambda c: c["name"].lower())
+    for t in list_topics():
+        for c in read_drills(os.path.join(PROBLEMS_DIR, t["slug"])):
+            out.append(c | {"topic": t["slug"], "topic_name": t["name"]})
     return out
 
 
-def problem_dir(company, slug):
-    d = os.path.realpath(os.path.join(PROBLEMS_DIR, company, slug))
+def list_topics():
+    """Every folder in problems/ with a topic.json, in syllabus order, with its problems."""
+    out = []
+    for slug in sorted(os.listdir(PROBLEMS_DIR)):
+        tdir = os.path.join(PROBLEMS_DIR, slug)
+        tfile = os.path.join(tdir, "topic.json")
+        if not os.path.isfile(tfile):
+            continue
+        info = json.load(open(tfile))
+        probs = []
+        for p in sorted(os.listdir(tdir)):
+            pdir = os.path.join(tdir, p)
+            if os.path.isfile(os.path.join(pdir, "problem.md")):
+                meta, _ = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
+                probs.append({"slug": p, "title": meta.get("title", p), "difficulty": meta.get("difficulty", "Medium"),
+                              "order": int(meta.get("order", 99)), "tags": _tags(meta)})
+        probs.sort(key=lambda x: (x["order"], x["title"]))
+        try:
+            n_drills = len(read_drills(tdir))
+        except (ValueError, KeyError, TypeError):
+            n_drills = 0
+        out.append({"slug": slug, "name": info.get("name", slug), "order": info.get("order", 99),
+                    "tagline": info.get("tagline", ""), "notes": info.get("notes", ""),
+                    "refs": info.get("refs", []), "problems": probs,
+                    "has_lesson": os.path.isfile(os.path.join(tdir, "lesson.md")), "drills": n_drills})
+    out.sort(key=lambda t: (t["order"], t["name"].lower()))
+    return out
+
+
+def problem_dir(topic, slug):
+    d = os.path.realpath(os.path.join(PROBLEMS_DIR, topic, slug))
     if not d.startswith(os.path.realpath(PROBLEMS_DIR) + os.sep) or not os.path.isfile(os.path.join(d, "problem.md")):
-        raise KeyError(f"no problem {company}/{slug}")
+        raise KeyError(f"no problem {topic}/{slug}")
     return d
 
 
@@ -87,17 +122,23 @@ def load_tests_module(pdir):
     return runpy.run_path(os.path.join(pdir, "tests.py"), run_name="tests")
 
 
-def load_problem(company, slug, force=False):
+def load_notes(topic, slug):
+    """The concept notes (derivation, pitfalls, follow-ups) for a problem, or "" if it has none."""
+    path = os.path.join(problem_dir(topic, slug), "notes.md")
+    return open(path).read() if os.path.isfile(path) else ""
+
+
+def load_problem(topic, slug, force=False):
     """Returns the full problem dict, including tests with expected values (generated + cached)."""
-    pdir = problem_dir(company, slug)
-    files = [os.path.join(pdir, f) for f in ("problem.md", "starter.py", "solution.py", "tests.py")] + [HARNESS, os.path.join(ROOT, "engine", "spec.py")]
+    pdir = problem_dir(topic, slug)
+    files = [os.path.join(pdir, f) for f in ("problem.md", "starter.py", "solution.py", "tests.py", "notes.md")] + [HARNESS, os.path.join(ROOT, "engine", "spec.py")]
     key = _file_hash(*files)
-    ck = f"{company}/{slug}"
+    ck = f"{topic}/{slug}"
     with _lock:
         if not force and ck in _problem_cache and _problem_cache[ck]["_key"] == key:
             return _problem_cache[ck]
     os.makedirs(CACHE_DIR, exist_ok=True)
-    cache_file = os.path.join(CACHE_DIR, f"{company}__{slug}.json")
+    cache_file = os.path.join(CACHE_DIR, f"{topic}__{slug}.json")
     if not force and os.path.exists(cache_file):
         data = json.load(open(cache_file))
         if data.get("_key") == key:
@@ -122,10 +163,10 @@ def load_problem(company, slug, force=False):
     for i, t in enumerate(tests):
         t["i"] = i
     data = {
-        "_key": key, "company": company, "slug": slug,
+        "_key": key, "topic": topic, "slug": slug,
         "title": meta.get("title", slug), "difficulty": meta.get("difficulty", "Medium"),
-        "source": meta.get("source", ""), "style": is_style(meta.get("source")), "minutes": int(meta.get("minutes", 45)), "timeout": timeout,
-        "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
+        "refs": meta.get("refs", ""), "minutes": int(meta.get("minutes", 20)), "timeout": timeout,
+        "tags": _tags(meta), "has_notes": os.path.isfile(os.path.join(pdir, "notes.md")),
         "description": body, "starter": open(os.path.join(pdir, "starter.py")).read(),
         "tests": tests, "has_scale": "scale" in mod,
         "scale_label": (mod.get("SCALE") or {}).get("label", "n"),
@@ -141,7 +182,7 @@ def public_problem(p):
     for t in p["tests"]:
         d = {k: t[k] for k in ("i", "name", "tag", "hidden", "kind")}
         if not t["hidden"]:
-            d.update({k: t[k] for k in ("call", "args", "cls", "init", "ops", "expected") if k in t})
+            d.update({k: t[k] for k in ("call", "args", "cls", "init", "ops", "expected", "float", "rtol", "atol", "compare") if k in t})
         tests.append(d)
     return {k: v for k, v in p.items() if k not in ("tests", "_key")} | {"tests": tests}
 
@@ -154,14 +195,15 @@ def execute(code, tests, mode, timeout=20, extra=None):
         sol, jp, out = (os.path.join(d, x) for x in ("solution.py", "job.json", "out.jsonl"))
         open(sol, "w").write(code)
         json.dump(job, open(jp, "w"))
-        t0 = time.time()
         timed_out, stderr = False, ""
-        try:
-            proc = subprocess.run([sys.executable, "-I", HARNESS, sol, jp, out], cwd=d,
-                                  capture_output=True, text=True, timeout=timeout)
-            stderr = proc.stderr[-3000:]
-        except subprocess.TimeoutExpired:
-            timed_out = True
+        with _run_slots:
+            t0 = time.time()
+            try:
+                proc = subprocess.run([sys.executable, "-I", HARNESS, sol, jp, out], cwd=d,
+                                      capture_output=True, text=True, timeout=timeout)
+                stderr = proc.stderr[-3000:]
+            except subprocess.TimeoutExpired:
+                timed_out = True
         lines = []
         if os.path.exists(out):
             for l in open(out):
@@ -211,8 +253,8 @@ def _trim(r, t):
     return r
 
 
-def run_user(company, slug, code, mode):
-    p = load_problem(company, slug)
+def run_user(topic, slug, code, mode):
+    p = load_problem(topic, slug)
     tests = [t for t in p["tests"] if mode == "submit" or (not t["hidden"] and t["tag"] != "Stretch")]
     r = execute(code, tests, "test", timeout=p["timeout"])
     if "results" in r:
@@ -264,8 +306,8 @@ def fit(points, key, floor):
     return {"label": best[0], "err": round(best[1], 4), "c": best[2], "slope": round(slope, 2) if slope is not None else None}
 
 
-def complexity(company, slug, code):
-    pdir = problem_dir(company, slug)
+def complexity(topic, slug, code):
+    pdir = problem_dir(topic, slug)
     mod = load_tests_module(pdir)
     if "scale" not in mod:
         return {"error": "This problem has no scaling benchmark yet."}
@@ -279,7 +321,7 @@ def complexity(company, slug, code):
     extra = {"budget": cfg.get("budget", 20), "max_single": cfg.get("max_single", 1.5)}
 
     ref_key = _file_hash(os.path.join(pdir, "solution.py"), os.path.join(pdir, "tests.py"), HARNESS)
-    ref_file = os.path.join(CACHE_DIR, f"{company}__{slug}__bench.json")
+    ref_file = os.path.join(CACHE_DIR, f"{topic}__{slug}__bench.json")
     ref = None
     if os.path.exists(ref_file):
         d = json.load(open(ref_file))

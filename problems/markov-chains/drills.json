@@ -1,0 +1,247 @@
+[
+ {
+  "id": "markov-property",
+  "level": 1,
+  "q": "State the Markov property in one sentence.",
+  "a": "The next step depends on the past only through the current state: \\(P(X_{n+1}=j \\mid X_n=i, \\text{history}) = P_{ij}\\).",
+  "tags": [
+   "definitions"
+  ]
+ },
+ {
+  "id": "transition-matrix",
+  "level": 1,
+  "q": "What makes a matrix a valid transition matrix, and what does \\((P^n)_{ij}\\) mean?",
+  "a": "Entries are non-negative and each **row** sums to 1. \\((P^n)_{ij}\\) is the probability of being in \\(j\\) exactly \\(n\\) steps after being in \\(i\\).",
+  "tags": [
+   "definitions"
+  ]
+ },
+ {
+  "id": "geometric-wait",
+  "level": 1,
+  "q": "Each trial succeeds with probability \\(p\\). Expected number of trials until the first success? Derive it with one first-step equation.",
+  "a": "\\(E = 1 + (1-p)E\\), so \\(E = 1/p\\). (A fair coin: 2 flips to the first head; a die: 6 rolls to the first six.)",
+  "tags": [
+   "first-step analysis"
+  ]
+ },
+ {
+  "id": "absorbing-state",
+  "level": 1,
+  "q": "What is an absorbing state, and what are the two standard questions about an absorbing chain?",
+  "a": "A state you never leave (\\(P_{ii}=1\\)). The questions: **where** do you get absorbed (absorption probabilities) and **how long** does it take (expected time to absorption).",
+  "tags": [
+   "definitions",
+   "absorption"
+  ]
+ },
+ {
+  "id": "stationary-def",
+  "level": 1,
+  "q": "Define a stationary distribution.",
+  "a": "A probability row vector \\(\\pi\\) with \\(\\pi P = \\pi\\): if you start distributed as \\(\\pi\\), you stay distributed as \\(\\pi\\). For an irreducible chain it is unique and equals the long-run fraction of time in each state.",
+  "tags": [
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "martingale-def",
+  "level": 1,
+  "q": "What is a martingale?",
+  "a": "A process with \\(E[M_{n+1} \\mid \\text{history}] = M_n\\): a fair game, whose expected future value is its current value.",
+  "tags": [
+   "martingales"
+  ]
+ },
+ {
+  "id": "ruin-fair-prob",
+  "level": 1,
+  "q": "A fair \\(\\pm1\\) walk starts at \\(i\\) and stops at 0 or \\(N\\). Probability it reaches \\(N\\) first?",
+  "a": "\\(i/N\\). The walk is a martingale, so \\(i = E[S_\\tau] = N \\cdot P(\\text{hit } N)\\).",
+  "tags": [
+   "gambler's ruin",
+   "martingales"
+  ]
+ },
+ {
+  "id": "two-heads",
+  "level": 1,
+  "q": "Expected flips of a fair coin until two heads in a row?",
+  "a": "6. With \\(E_0\\) from scratch and \\(E_H\\) after one head: \\(E_0 = 1 + \\tfrac12E_H + \\tfrac12E_0\\), \\(E_H = 1 + \\tfrac12E_0\\). In general \\(k\\) heads in a row takes \\(2^{k+1}-2\\).",
+  "tags": [
+   "first-step analysis",
+   "patterns"
+  ]
+ },
+ {
+  "id": "double-six",
+  "level": 2,
+  "q": "Expected rolls until two sixes in a row is 42, yet '66' has probability 1/36. Why isn't the answer 36?",
+  "a": "36 is the mean gap between occurrences. Occurrences of 66 overlap (666 contains two), so they arrive in clumps with longer gaps between clumps, and the *first* one takes longer: \\(6 + 36 = 42\\). A non-overlapping pattern such as 65 takes exactly 36.",
+  "tags": [
+   "patterns"
+  ]
+ },
+ {
+  "id": "hh-vs-ht",
+  "level": 2,
+  "q": "Fair coin: expected flips until HH versus until HT?",
+  "a": "HH takes 6, HT takes 4. After the first H, a wrong flip for HT (another H) keeps your progress; a wrong flip for HH (a T) destroys it.",
+  "tags": [
+   "patterns",
+   "first-step analysis"
+  ]
+ },
+ {
+  "id": "ruin-fair-duration",
+  "level": 2,
+  "q": "Fair walk from \\(i\\), stopped at 0 or \\(N\\): expected number of steps?",
+  "a": "\\(i(N-i)\\). Use the martingale \\(S_n^2 - n\\): \\(i^2 = E[S_\\tau^2] - E[\\tau] = N^2\\cdot\\tfrac{i}{N} - E[\\tau]\\).",
+  "tags": [
+   "gambler's ruin",
+   "martingales"
+  ]
+ },
+ {
+  "id": "ruin-biased",
+  "level": 2,
+  "q": "Walk goes up with probability \\(p \\ne \\tfrac12\\), down with \\(q = 1-p\\), from \\(i\\), stopping at 0 or \\(N\\). Probability of reaching \\(N\\) first?",
+  "a": "\\(\\dfrac{1-(q/p)^i}{1-(q/p)^N}\\). \\((q/p)^{S_n}\\) is a martingale; apply optional stopping.",
+  "tags": [
+   "gambler's ruin",
+   "martingales"
+  ]
+ },
+ {
+  "id": "fundamental-matrix",
+  "level": 2,
+  "q": "For an absorbing chain with transient block \\(Q\\), what are the entries and row sums of \\(N = (I-Q)^{-1}\\)?",
+  "a": "\\(N_{ij}\\) is the expected number of visits to transient state \\(j\\) starting from \\(i\\). Row sums are expected times to absorption. \\(NR\\) gives the absorption probabilities.",
+  "tags": [
+   "absorption"
+  ]
+ },
+ {
+  "id": "return-time",
+  "level": 2,
+  "q": "In an irreducible chain with stationary distribution \\(\\pi\\), what is the mean time to return to state \\(i\\)?",
+  "a": "\\(1/\\pi_i\\). You spend a fraction \\(\\pi_i\\) of the time in \\(i\\), so visits are \\(1/\\pi_i\\) apart on average.",
+  "tags": [
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "graph-walk",
+  "level": 2,
+  "q": "Stationary distribution of a random walk on a connected undirected graph?",
+  "a": "Proportional to degree: \\(\\pi_i = \\deg(i) / (2\\,|E|)\\). Check with detailed balance: \\(\\pi_i P_{ij} = \\tfrac{1}{2|E|} = \\pi_j P_{ji}\\).",
+  "tags": [
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "two-martingales",
+  "level": 2,
+  "q": "Name two martingales of a fair \\(\\pm1\\) walk and what each one buys you.",
+  "a": "\\(S_n\\) gives hitting **probabilities**; \\(S_n^2 - n\\) gives expected **durations**. (For a biased walk: \\((q/p)^{S_n}\\) for probabilities and \\(S_n - (p-q)n\\) for durations.)",
+  "tags": [
+   "martingales"
+  ]
+ },
+ {
+  "id": "thh-vs-hhh",
+  "level": 2,
+  "q": "Fair coin: probability that THH appears before HHH?",
+  "a": "\\(7/8\\). HHH can only come first if the first three flips are HHH; once any T has appeared, THH must complete before HHH can.",
+  "tags": [
+   "patterns"
+  ]
+ },
+ {
+  "id": "two-state",
+  "level": 2,
+  "q": "Two-state chain: \\(P(0\\to1) = a\\), \\(P(1\\to0) = b\\). Stationary distribution?",
+  "a": "\\(\\pi = \\left(\\tfrac{b}{a+b}, \\tfrac{a}{a+b}\\right)\\): balance the flow, \\(\\pi_0 a = \\pi_1 b\\).",
+  "tags": [
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "optional-stopping-fail",
+  "level": 3,
+  "q": "A fair walk from 0 is stopped the first time it hits \\(+1\\). Then \\(E[S_\\tau] = 1 \\ne 0\\). Which condition of optional stopping fails?",
+  "a": "The stopped walk is not bounded (it can wander arbitrarily far below 0 first) and \\(E[\\tau] = \\infty\\). It hits \\(+1\\) with probability 1, but the expected time to do so is infinite.",
+  "tags": [
+   "martingales",
+   "traps"
+  ]
+ },
+ {
+  "id": "pattern-overlap",
+  "level": 3,
+  "q": "Fair coin: expected flips until HTHT first appears? Use the overlap rule.",
+  "a": "20. Add \\(2^j\\) for every \\(j\\) where the length-\\(j\\) prefix equals the length-\\(j\\) suffix: \\(j=4\\) (the whole pattern) and \\(j=2\\) (HT), giving \\(16+4\\).",
+  "tags": [
+   "patterns"
+  ]
+ },
+ {
+  "id": "periodic",
+  "level": 3,
+  "q": "A chain alternates deterministically between two states. Does it have a stationary distribution? Does \\(P^n\\) converge?",
+  "a": "Stationary distribution: yes, \\((\\tfrac12,\\tfrac12)\\). \\(P^n\\) does not converge (it alternates), because the chain is periodic. Time averages still converge to \\(\\pi\\).",
+  "tags": [
+   "stationary distribution",
+   "traps"
+  ]
+ },
+ {
+  "id": "sum-divisible",
+  "level": 3,
+  "q": "Roll a die and keep a running sum. Expected rolls until the sum is a multiple of \\(n\\)? Why?",
+  "a": "Exactly \\(n\\) (when every residue is reachable). The residue chain is doubly stochastic, so its stationary distribution is uniform, \\(\\pi_0 = 1/n\\), and the mean return time to residue 0 is \\(1/\\pi_0 = n\\).",
+  "tags": [
+   "stationary distribution",
+   "first-step analysis"
+  ]
+ },
+ {
+  "id": "biased-hitting-time",
+  "level": 3,
+  "q": "A walk goes up with probability \\(p > \\tfrac12\\). Expected steps to first reach \\(+a\\) from 0?",
+  "a": "\\(\\dfrac{a}{2p-1}\\). \\(S_n - (2p-1)n\\) is a martingale, so \\(a = E[S_\\tau] = (2p-1)E[\\tau]\\) (Wald's identity).",
+  "tags": [
+   "martingales",
+   "random walk"
+  ]
+ },
+ {
+  "id": "detailed-balance",
+  "level": 3,
+  "q": "What is detailed balance and why is it useful?",
+  "a": "\\(\\pi_i P_{ij} = \\pi_j P_{ji}\\) for all \\(i,j\\). If you can find a \\(\\pi\\) satisfying it, that \\(\\pi\\) is stationary, with no linear system to solve. It holds for random walks on undirected graphs and birth-death chains.",
+  "tags": [
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "ballot",
+  "level": 3,
+  "q": "A gets \\(a\\) votes and B gets \\(b < a\\), counted in random order. Probability that A is strictly ahead throughout the count?",
+  "a": "\\(\\dfrac{a-b}{a+b}\\) (the ballot theorem, by the reflection principle).",
+  "tags": [
+   "random walk"
+  ]
+ },
+ {
+  "id": "state-choice",
+  "level": 3,
+  "q": "You roll a die until the last six rolls are all different. What is the smallest state that makes this a Markov chain?",
+  "a": "The length of the current run of distinct rolls (1 to 6). A new roll either extends the run or repeats one of the last \\(r\\) faces; if it repeats the face \\(j\\) rolls back, the run resets to length \\(j\\). Expected wait: \\(83.2\\) rolls.",
+  "tags": [
+   "first-step analysis",
+   "patterns"
+  ]
+ }
+]

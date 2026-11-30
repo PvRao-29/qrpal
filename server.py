@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SeedCode — local LeetCode-style practice server.
+"""QRPal — local practice server for quant research interviews.
 
     python3 server.py            # then open http://localhost:8765
     PORT=9000 python3 server.py
@@ -26,13 +26,14 @@ os.makedirs(WORK, exist_ok=True)
 probe_lock = threading.Lock()
 
 LEVELS = {
-    "nudge": "One-line nudge. No spoilers, no code.",
-    "hint": "A concrete hint: point at the idea or the line, don't write the fix.",
-    "debug": "Find why the code fails. Point to the smallest bug first; explain, but don't rewrite the solution.",
+    "nudge": "One-line nudge. No spoilers, no formulas, no code.",
+    "concept": "Teach the concept this problem tests (definition, key theorem, intuition) without solving the problem.",
+    "hint": "A concrete hint: the idea to try or the step that's wrong. Don't give the derivation or the fix.",
+    "debug": "Find why the answer is wrong. Say whether it's the math or the code, and point to the smallest error first.",
     "complexity": "Explain the time and space complexity of the candidate's code and whether it can be improved.",
-    "review": "Act like the interviewer: give feedback on correctness, edge cases, clarity, complexity and what they'd ask next.",
-    "approach": "Outline the algorithm in steps. Short pseudo-code is fine; no full solution.",
-    "solution": "Show a full clean solution with explanation and complexity.",
+    "review": "Act like the interviewer: feedback on the reasoning, correctness, edge cases, clarity, and the follow-ups they'd ask next.",
+    "approach": "Outline the derivation or algorithm in steps. No final formula, no full solution.",
+    "solution": "Show the full derivation and a clean solution, with the intuition and complexity.",
 }
 
 
@@ -42,11 +43,11 @@ def short(x, n=300):
 
 
 def write_probe(body):
-    p = core.load_problem(body["company"], body["slug"])
+    p = core.load_problem(body["topic"], body["slug"])
     level = body.get("level", "hint")
     res = body.get("last_run") or {}
-    lines = [f"# Probe: {p['title']} ({body['company']})", "",
-             f"- problem: problems/{body['company']}/{body['slug']}/problem.md",
+    lines = [f"# Probe: {p['title']} ({body['topic']})", "",
+             f"- problem: problems/{body['topic']}/{body['slug']}/problem.md",
              f"- time on clock: {body.get('elapsed', '?')}",
              f"- help level: **{level}** — {LEVELS.get(level, '')}", "",
              "## Candidate's note", body.get("note") or "(none)", "",
@@ -79,8 +80,8 @@ def write_probe(body):
         path = os.path.join(PROBES, f"probe_{n:03d}.md")
         open(path, "w").write(text)
         with open(os.path.join(PROBES, "probe.log"), "a") as f:
-            f.write(f"PROBE {n} [{body['company']}/{body['slug']}] level={level} -> {os.path.relpath(path, ROOT)}\n")
-    prompt = ("I'm practicing a coding interview problem. Please help at this level: "
+            f.write(f"PROBE {n} [{body['topic']}/{body['slug']}] level={level} -> {os.path.relpath(path, ROOT)}\n")
+    prompt = ("I'm practicing a quant research interview problem. Please help at this level: "
               f"{level} — {LEVELS.get(level, '')}\n\n## Problem\n{p['description']}\n\n" + text)
     return n, prompt
 
@@ -111,12 +112,22 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(self.path.split("?")[0])
         if path in ("/", "/index.html"):
             return self.send(200, open(os.path.join(ROOT, "app", "index.html"), "rb").read(), "text/html; charset=utf-8")
-        if path == "/api/companies":
-            return self.guard(lambda: self.send(200, core.list_companies()))
+        if path == "/api/topics":
+            return self.guard(lambda: self.send(200, core.list_topics()))
         if path.startswith("/api/problem/"):
             parts = path.split("/")[3:]
             if len(parts) == 2:
                 return self.guard(lambda: self.send(200, core.public_problem(core.load_problem(*parts))))
+        if path == "/api/drills":
+            return self.guard(lambda: self.send(200, core.load_drills()))
+        if path.startswith("/api/lesson/"):
+            parts = path.split("/")[3:]
+            if len(parts) == 1:
+                return self.guard(lambda: self.send(200, {"lesson": core.load_lesson(parts[0])}))
+        if path.startswith("/api/notes/"):
+            parts = path.split("/")[3:]
+            if len(parts) == 2:
+                return self.guard(lambda: self.send(200, {"notes": core.load_notes(*parts)}))
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -124,28 +135,28 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         except ValueError:
             return self.send(400, {"error": "bad json"})
-        company, slug = body.get("company", ""), body.get("slug", "")
+        topic, slug = body.get("topic", ""), body.get("slug", "")
 
-        def save():
-            d = os.path.join(WORK, company)
+        def save():  # only called after problem_dir() has checked that topic/slug is a real problem
+            d = os.path.join(WORK, topic)
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, slug + ".py"), "w").write(body.get("code", ""))
 
         if self.path == "/api/run":
             def go():
-                core.problem_dir(company, slug)
+                core.problem_dir(topic, slug)
                 save()
-                return self.send(200, core.run_user(company, slug, body.get("code", ""), body.get("mode", "run")))
+                return self.send(200, core.run_user(topic, slug, body.get("code", ""), body.get("mode", "run")))
             return self.guard(go)
         if self.path == "/api/complexity":
             def go():
-                core.problem_dir(company, slug)
+                core.problem_dir(topic, slug)
                 save()
-                return self.send(200, core.complexity(company, slug, body.get("code", "")))
+                return self.send(200, core.complexity(topic, slug, body.get("code", "")))
             return self.guard(go)
         if self.path == "/api/probe":
             def go():
-                core.problem_dir(company, slug)
+                core.problem_dir(topic, slug)
                 save()
                 n, prompt = write_probe(body)
                 return self.send(200, {"probe": n, "prompt": prompt})
@@ -158,7 +169,7 @@ if __name__ == "__main__":
         sys.exit("Python 3.9+ required")
     open(os.path.join(PROBES, "probe.log"), "a").close()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"SeedCode running at http://localhost:{PORT}  (Ctrl+C to stop)")
+    print(f"QRPal running at http://localhost:{PORT}  (Ctrl+C to stop)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

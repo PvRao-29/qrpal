@@ -1,0 +1,13 @@
+{
+  "name": "Statistics & Inference",
+  "order": 4,
+  "tagline": "Estimators and their sampling distributions, confidence intervals, tests, and the normal-distribution manipulations QR interviews lean on.",
+  "notes": "- **Standard error.** The mean of \\(n\\) independent observations has standard deviation \\(\\sigma/\\sqrt n\\); estimate \\(\\sigma\\) with the \\(n-1\\) sample sd. Interval: \\(\\bar x \\pm z\\,s/\\sqrt n\\). Resolving an edge of \\(\\epsilon\\) per trial takes about \\((z\\sigma/\\epsilon)^2\\) trials.\n- **Bias, variance, MSE.** MSE = bias\\(^2\\) + variance, and unbiased is not the same as best. For \\(U(0,\\theta)\\): the MLE \\(\\max\\) is biased low, \\(\\tfrac{n+1}{n}\\max\\) is unbiased, \\(\\tfrac{n+2}{n+1}\\max\\) has the smallest MSE.\n- **Combining estimators.** Independent unbiased estimates get weights \\(\\propto 1/\\sigma_i^2\\), and the result has variance \\(1/\\sum_i \\sigma_i^{-2}\\). With correlation \\(\\rho\\): \\(w_1 = (\\sigma_2^2 - \\rho\\sigma_1\\sigma_2)/(\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2)\\), which can leave \\([0,1]\\).\n- **p-values.** The probability, under the null, of a result at least as extreme as the one observed. \\(z = 2\\) is about 5% two-sided; test a hundred true nulls and about five will pass.\n- **Normal facts.** \\(E[Z^{2k}] = (2k-1)!!\\), so \\(E[Z^4] = 3\\); \\(E|Z| = \\sqrt{2/\\pi}\\); sums and differences of jointly normal variables are normal; \\(E[\\max(X,Y)] = \\tfrac12\\big(E[X] + E[Y] + E|X-Y|\\big)\\).\n- **Correlation noise.** A sample correlation from \\(n\\) unrelated pairs has standard deviation about \\(1/\\sqrt n\\). Fisher: \\(\\operatorname{atanh}(r) \\approx N\\big(\\operatorname{atanh}\\rho,\\ 1/(n-3)\\big)\\).\n- **Beta-binomial.** Beta\\((a,b)\\) prior plus \\(k\\) heads in \\(n\\) flips gives Beta\\((a+k,\\ b+n-k)\\), with mean \\((a+k)/(a+b+n)\\). Uniform prior and all heads: \\((n+1)/(n+2)\\).",
+  "refs": [
+    "MIT Quant Bible, §3.1-3.2 (LLN and CLT; Confidence Intervals) and §4.5 (The Econometrics Perspective: standard errors and t-statistics)",
+    "Max Dama on Automated Trading, §4.8 (Toolbox: fast online algorithms) and §6.2 (Multiple Strategies: combining strategies, spurious correlation)",
+    "Bester, An Interview Primer for Quantitative Finance, questions 2, 6, 8, 10 and 29",
+    "Zhou, A Practical Guide to Quantitative Finance Interviews, ch. 4.4 (Moments of normal distribution), 4.5 (Optimal hedge ratio) and 4.6 (Order statistics)",
+    "Mosteller, Fifty Challenging Problems in Probability, problem 41 (The locomotive problem)"
+  ]
+}

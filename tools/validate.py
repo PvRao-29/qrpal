@@ -2,10 +2,10 @@
 """Validate problems: generates expected outputs from each reference solution, then checks
 that the reference passes its own tests, the starter compiles, and the scaling benchmark runs.
 
-    python3 tools/validate.py                 # everything
-    python3 tools/validate.py openai          # one company
-    python3 tools/validate.py openai/gpu-credits
-    python3 tools/validate.py --no-bench      # skip complexity benchmarks
+    python3 tools/validate.py                      # everything
+    python3 tools/validate.py regression           # one topic
+    python3 tools/validate.py regression/ols-fit   # one problem
+    python3 tools/validate.py --no-bench           # skip complexity benchmarks
 """
 import os, sys, json, ast
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,26 +15,38 @@ from engine import core
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 bench = "--no-bench" not in sys.argv
 targets = []
-for c in core.list_companies():
-    for p in c["problems"]:
-        key = f"{c['slug']}/{p['slug']}"
-        if not args or any(key == a or c["slug"] == a for a in args):
-            targets.append((c["slug"], p["slug"]))
+for t in core.list_topics():
+    for p in t["problems"]:
+        key = f"{t['slug']}/{p['slug']}"
+        if not args or any(key == a or t["slug"] == a for a in args):
+            targets.append((t["slug"], p["slug"]))
 if not targets:
     sys.exit(f"nothing matched {args}")
 
+def has_float(x):
+    if isinstance(x, float):
+        return True
+    if isinstance(x, list):
+        return any(has_float(v) for v in x)
+    if isinstance(x, dict):
+        return any(has_float(v) for v in x.values())
+    return False
+
+
 bad = 0
-for company, slug in targets:
-    key = f"{company}/{slug}"
+for topic, slug in targets:
+    key = f"{topic}/{slug}"
     issues, notes = [], []
     try:
-        p = core.load_problem(company, slug, force=True)
+        p = core.load_problem(topic, slug, force=True)
     except Exception as e:
         print(f"FAIL {key}\n     {e}"); bad += 1; continue
-    pdir = core.problem_dir(company, slug)
-    for f in ("title", "difficulty", "source"):
+    pdir = core.problem_dir(topic, slug)
+    for f in ("title", "difficulty", "tags"):
         if not p.get(f) or p.get(f) == slug:
             issues.append(f"problem.md frontmatter missing '{f}'")
+    if not p["has_notes"]:
+        notes.append("no notes.md (concept notes)")
     if p["difficulty"] not in ("Easy", "Medium", "Hard"):
         issues.append("difficulty must be Easy, Medium or Hard")
     try:
@@ -48,7 +60,10 @@ for company, slug in targets:
     if sum(1 for t in tests if not t["hidden"] and t["tag"] != "Stretch") < 2:
         issues.append("need at least 2 visible tests")
     if not any(t["hidden"] for t in tests):
-        notes.append("no hidden tests")
+        issues.append("no hidden tests: without hidden parameter sets the visible answers can be hard-coded")
+    exact = [t["name"] for t in tests if has_float(t["expected"]) and not (t.get("float") or "rtol" in t or "atol" in t)]
+    if exact:
+        issues.append(f"float answers compared exactly (add float=True or rtol=): {exact}")
     entries = {t.get("call") or t.get("cls") for t in tests}
     for e in entries:
         if e and e not in p["starter"]:
@@ -66,7 +81,7 @@ for company, slug in targets:
         issues.append("starter.py raises on import:\n" + starter["compile_error"])
     cx = ""
     if bench and p["has_scale"]:
-        c = core.complexity(company, slug, sol)
+        c = core.complexity(topic, slug, sol)
         if c.get("error") or c.get("compile_error") or c["ref"].get("error"):
             issues.append(f"benchmark failed: {c.get('error') or c.get('compile_error') or c['ref'].get('error')}")
         else:
@@ -75,12 +90,36 @@ for company, slug in targets:
             cx = f"  ref time {t.get('label')} space {s.get('label')} ({len(pts)} sizes)"
             if len(pts) < 4:
                 notes.append(f"benchmark only measured {len(pts)} sizes; use smaller/more sizes")
-    elif bench:
-        notes.append("no scale() benchmark")
     status = "FAIL" if issues else "ok  "
     bad += bool(issues)
     print(f"{status} {key}: {len(tests)} tests ({sum(t['hidden'] for t in tests)} hidden){cx}")
     for i in issues: print(f"     ✗ {i}")
     for n in notes: print(f"     · {n}")
-print(f"\n{len(targets) - bad}/{len(targets)} problems valid")
+# ---- topic content: lesson.md and drills.json
+for t in core.list_topics():
+    if args and not any(a == t["slug"] or a.startswith(t["slug"] + "/") for a in args):
+        continue
+    tdir, issues, notes = core.topic_dir(t["slug"]), [], []
+    if not t["has_lesson"]:
+        notes.append("no lesson.md")
+    if not os.path.isfile(os.path.join(tdir, "drills.json")):
+        notes.append("no drills.json")
+    else:
+        try:
+            cards = core.read_drills(tdir)
+            ids = [c["id"] for c in cards]
+            if len(set(ids)) != len(ids):
+                issues.append("drills.json has duplicate ids")
+            for c in cards:
+                if c["level"] not in (1, 2, 3):
+                    issues.append(f"drill '{c['id']}': level must be 1, 2 or 3")
+                if not str(c["q"]).strip() or not str(c["a"]).strip():
+                    issues.append(f"drill '{c['id']}': empty question or answer")
+        except Exception as e:
+            issues.append(f"drills.json is invalid: {type(e).__name__}: {e}")
+    bad += bool(issues)
+    print(f"{'FAIL' if issues else 'ok  '} {t['slug']} (topic): lesson {'yes' if t['has_lesson'] else 'no'}, {t['drills']} drills")
+    for i in issues: print(f"     ✗ {i}")
+    for n in notes: print(f"     · {n}")
+print("\nall valid" if not bad else f"\n{bad} with issues")
 sys.exit(1 if bad else 0)

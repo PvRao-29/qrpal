@@ -1,0 +1,14 @@
+{
+  "name": "Probability & Bayes",
+  "order": 1,
+  "tagline": "Conditional probability, Bayes updates, counting, geometric probability and order statistics: the first-round staples, asked here for general parameters so the famous number is not enough.",
+  "notes": "- **Bayes in odds form.** Posterior odds = prior odds \\(\\times\\) likelihood ratio. Independent pieces of evidence multiply, so ten heads from a suspect coin is a factor \\(2^{10}\\), and two positives on a test are \\(LR_+^2\\).\n- **Go through the complement.** \"At least one\" is \\(1 - P(\\text{none})\\), built one item at a time: \\(\\prod_i (1 - i/d)\\) for birthdays, \\((1 - 1/d)^n\\) for a birthmate.\n- **Uniform points are pictures.** Two uniform times are a point in the unit square and probabilities are areas; \\(n\\) uniform cuts give exchangeable pieces, and a corner simplex of side \\(x\\) has volume \\(x^n/n!\\).\n- **Max and min via the CDF.** \\(P(\\max \\le m) = F(m)^k\\), then \\(E[X] = \\sum_{m \\ge 1} P(X \\ge m)\\). The \\(j\\)-th smallest of \\(n\\) uniforms has mean \\(j/(n+1)\\).\n- **Indicators and symmetry before algebra.** Expected counts are sums of probabilities; the drunk-passenger answer is \"which of these equally likely seats is picked first\".\n- **Binomial tails.** Mean \\(np\\), standard deviation \\(\\sqrt{np(1-p)}\\), and a half-step continuity correction when you swap in the normal. When the trials are not identical, a DP over the running count replaces the formula.",
+  "refs": [
+    "Zhou, A Practical Guide to Quantitative Finance Interviews, ch. 4.1 (Basic probability definitions and set operations), 4.2 (Combinatorial analysis), 4.3 (Conditional probability and Bayes' formula), 4.4 (Discrete and continuous distributions) and 4.6 (Order statistics)",
+    "Mosteller, Fifty Challenging Problems in Probability, problems 31-33 (birthday pairings and birthmates) and 43 (the broken bar)",
+    "Bester, An Interview Primer for Quantitative Finance, questions 10, 13, 15, 24 and 41, and §2.1-2.2 (Air Force One, Stick breaking)",
+    "MIT Quant Bible, §2.1 (Conditional probability and Bayes' theorem)",
+    "Max Dama on Automated Trading, §3.2 (Probability)",
+    "Conroy, A Collection of Dice Problems, problem 13"
+  ]
+}

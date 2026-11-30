@@ -1,0 +1,13 @@
+{
+  "name": "Markov Chains & Martingales",
+  "order": 3,
+  "tagline": "First-step analysis, absorption, stopping times and random walks: the machinery behind most 'how long until' and 'who gets there first' questions.",
+  "notes": "- **First-step analysis.** Name the states, write one linear equation per state by conditioning on the next step, solve.\n- **Absorption.** For a chain with transient block \\(Q\\) and exit block \\(R\\), expected visits are \\(N = (I - Q)^{-1}\\); the time to absorption is the row sum \\(N\\mathbf{1}\\) and the exit probabilities are \\(NR\\).\n- **Stationary distribution.** Solve \\(\\pi P = \\pi\\) with \\(\\sum_i \\pi_i = 1\\). The mean return time to \\(i\\) is \\(1/\\pi_i\\); for a random walk on a graph \\(\\pi_i \\propto \\deg(i)\\).\n- **Martingales.** If \\(M_n\\) is a martingale and \\(\\tau\\) a bounded-enough stopping time, \\(E[M_\\tau] = M_0\\). For a fair \\(\\pm 1\\) walk, both \\(S_n\\) and \\(S_n^2 - n\\) are martingales.\n- **Gambler's ruin.** From \\(i\\) on \\([0, N]\\) with \\(r = q/p\\): win with probability \\((1 - r^i)/(1 - r^N)\\). Fair walk: \\(i/N\\), in \\(i(N-i)\\) expected steps. Brownian twin: \\(r^k \\to e^{-2\\mu x/\\sigma^2}\\), driftless \\(b/(a+b)\\) and \\(ab/\\sigma^2\\).\n- **Pattern waits.** \\(E[\\text{wait}] = \\sum 1/P(\\text{prefix}_j)\\) over every \\(j\\) where the length-\\(j\\) prefix equals the length-\\(j\\) suffix. So 66 takes 42 rolls and 65 takes 36.\n- **Reflection.** Paths that cross a level and come back mirror paths that end beyond it: ballot \\((a-b)/(a+b)\\), ticket line \\((n+1-m)/(n+1)\\), Brownian maximum \\(P(\\max_{s \\le t} W_s \\ge x) = 2P(W_t \\ge x)\\).",
+  "refs": [
+    "Zhou, A Practical Guide to Quantitative Finance Interviews, ch. 5.1 (Markov chain), 5.2 (Martingale and random walk) and 5.4 (Brownian motion and stochastic calculus)",
+    "Conroy, A Collection of Dice Problems, problems 2, 3, 7, 35 and 60, and Appendix D (Markov Chain Facts)",
+    "Mosteller, Fifty Challenging Problems in Probability, problems 22 (the ballot box) and 35-37 (the cliff-hanger, gambler's ruin, bold play vs. cautious play)",
+    "Bester, An Interview Primer for Quantitative Finance, question 38 (random walk hitting probability)",
+    "MIT Quant Bible, §7.5 (a two-ants-on-an-octahedron chain solved with state probabilities)"
+  ]
+}

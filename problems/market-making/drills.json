@@ -1,0 +1,285 @@
+[
+ {
+  "id": "bid-ask-mid",
+  "level": 1,
+  "q": "Define best bid, best ask, mid and spread. A book shows 99.98 bid, offered at 100.02: what are the mid and the spread in basis points?",
+  "a": "Best bid: the highest resting buy price. Best ask: the lowest resting sell price. Mid: their average. Spread: ask minus bid. Here the mid is 100.00 and the spread is 0.04, which is 4 bp of the mid.",
+  "tags": [
+   "order book",
+   "fair value"
+  ]
+ },
+ {
+  "id": "cross-the-spread",
+  "level": 1,
+  "q": "You buy one lot with a marketable order and sell it straight back. What did the round trip cost, and what does one trade cost measured against the mid?",
+  "a": "The round trip costs the full spread: you bought at the ask and sold at the bid. So each trade costs **half** the spread relative to the mid.",
+  "tags": [
+   "order book",
+   "slippage"
+  ]
+ },
+ {
+  "id": "customer-buys",
+  "level": 1,
+  "q": "A customer buys one contract from your quote. Which of your two prices did they trade at, and what happened to your position and your cash?",
+  "a": "They paid your **ask**. You sold, so your position goes down by 1 and your cash goes up by the ask price.",
+  "tags": [
+   "market making",
+   "inventory"
+  ]
+ },
+ {
+  "id": "pnl-identity",
+  "level": 1,
+  "q": "Write mark-to-market P&L in terms of cash, position and a mark. You sold 2 at 10 and bought 1 at 9: what is your P&L if the mark is 10.5?",
+  "a": "\\(\\text{pnl} = \\text{cash} + \\text{position} \\times \\text{mark}\\). Cash is \\(20 - 9 = 11\\) and the position is \\(-1\\), so the P&L is \\(11 - 10.5 = 0.5\\).",
+  "tags": [
+   "pnl",
+   "inventory"
+  ]
+ },
+ {
+  "id": "theo-and-edge",
+  "level": 1,
+  "q": "What are *theo* and *edge*? You sell at 4 a contract that pays the roll of one fair die: what is your edge?",
+  "a": "Theo is your fair value (the expected payoff); edge is the gap between the price you trade at and theo. Theo is 3.5, so selling at 4 has an edge of 0.5, provided the buyer knows no more than you do.",
+  "tags": [
+   "market making",
+   "fair value"
+  ]
+ },
+ {
+  "id": "adverse-selection-def",
+  "level": 1,
+  "q": "What is adverse selection, in one or two sentences?",
+  "a": "You only trade when the other side chooses to, and they choose to more often when your price is wrong in their favour. So the value of what you bought, *given that you were filled*, is worse than your prior estimate.",
+  "tags": [
+   "adverse selection",
+   "conditioning"
+  ]
+ },
+ {
+  "id": "price-time-priority",
+  "level": 1,
+  "q": "What is price-time priority, and at whose price does a trade happen?",
+  "a": "The best-priced resting order trades first; among orders at the same price, the one that arrived first. The trade happens at the **resting** order's price, so the incoming order can get a better price than its limit.",
+  "tags": [
+   "order book",
+   "matching engine"
+  ]
+ },
+ {
+  "id": "participation-rate",
+  "level": 1,
+  "q": "What is the participation rate? You buy 100,000 shares over an hour in which 500,000 shares trade in total.",
+  "a": "Your volume as a fraction of all the volume traded over the same interval: here 20%. The higher it is, the more your own trading moves the price.",
+  "tags": [
+   "execution",
+   "market impact"
+  ]
+ },
+ {
+  "id": "microprice-formula",
+  "level": 2,
+  "q": "Bid 100 for 300 lots, 100 lots offered at 101. What is the size-weighted mid (microprice), and why are the weights the *opposite* sizes?",
+  "a": "\\(\\dfrac{100 \\times 100 + 101 \\times 300}{400} = 100.75\\). The thin offer is likely to be used up before the thick bid, so the next move is more likely up: fair value sits nearer the ask.",
+  "tags": [
+   "order book",
+   "fair value",
+   "imbalance"
+  ]
+ },
+ {
+  "id": "microprice-imbalance",
+  "level": 2,
+  "q": "With imbalance \\(I = \\dfrac{Q_b - Q_a}{Q_b + Q_a}\\), write the microprice in terms of the mid, the spread \\(s\\) and \\(I\\).",
+  "a": "\\(\\text{mid} + I \\cdot \\dfrac{s}{2}\\). The weight on the ask is \\(Q_b/(Q_b+Q_a) = (1+I)/2\\). So \\(I = \\pm 1\\) gives the ask or the bid, and the microprice never leaves the spread.",
+  "tags": [
+   "imbalance",
+   "fair value"
+  ]
+ },
+ {
+  "id": "breakeven",
+  "level": 2,
+  "q": "After a string of trades you are short 1 contract and your cash is \\(+101\\). Where do you break even, and what do you make if it settles at 90?",
+  "a": "P&L is \\(101 - v\\), so you break even at 101 and make 11 at 90. In general the breakeven is \\(-\\text{cash}/\\text{position}\\), because P&L is a line in \\(v\\) with slope equal to the position.",
+  "tags": [
+   "pnl",
+   "inventory",
+   "market making"
+  ]
+ },
+ {
+  "id": "sd-of-a-sum",
+  "level": 2,
+  "q": "One die has sd about 1.71. What is the sd of the total of 100 dice, and how does that differ from 100 times one die?",
+  "a": "About 17.1: variances of independent terms add, so the sd grows like \\(\\sqrt{n}\\). A hundred times a single die has sd 171. Your market on 100 dice is 10 times as wide as on one die, not 100 times.",
+  "tags": [
+   "variance",
+   "market making"
+  ]
+ },
+ {
+  "id": "random-count-variance",
+  "level": 2,
+  "q": "\\(S = X_1 + \\dots + X_N\\) with the count \\(N\\) random and independent of the \\(X_i\\). What is \\(\\mathrm{Var}(S)\\)?",
+  "a": "\\(E[N]\\,\\mathrm{Var}(X) + \\mathrm{Var}(N)\\,E[X]^2\\), by the law of total variance: noise in the terms plus noise in the count.",
+  "tags": [
+   "variance",
+   "conditioning"
+  ]
+ },
+ {
+  "id": "even-prior-quotes",
+  "level": 2,
+  "q": "An asset is worth 0 or 100 with equal probability. 20% of traders know which (they buy if high, sell if low); the rest buy or sell at random. What are the break-even bid and ask?",
+  "a": "40 at 60. \\(P(\\text{high} \\mid \\text{buy}) = \\dfrac{0.5 \\times 0.6}{0.5 \\times 0.6 + 0.5 \\times 0.4} = 0.6\\), so the ask is 60, and by symmetry the bid is 40. With an even prior the spread is the informed fraction times the range.",
+  "tags": [
+   "adverse selection",
+   "bayes",
+   "market making"
+  ]
+ },
+ {
+  "id": "company-bid",
+  "level": 2,
+  "q": "A company is worth \\(V \\sim U[0,1]\\) to its owner, who knows \\(V\\) and sells if your bid is at least \\(V\\). It is worth \\(1.5V\\) to you. What should you bid?",
+  "a": "Nothing. If a bid \\(b\\) is accepted then \\(V \\le b\\), so \\(V\\) averages \\(b/2\\) and is worth \\(0.75\\,b\\) to you, less than the \\(b\\) you paid. Expected profit is \\(-b^2/4\\).",
+  "tags": [
+   "adverse selection",
+   "conditional expectation"
+  ]
+ },
+ {
+  "id": "optimal-duration",
+  "level": 2,
+  "q": "Executing over a time \\(T\\) costs \\(a/T\\) in impact plus \\(bT\\) in lost alpha. What is the best \\(T\\), and the cost there?",
+  "a": "\\(T^* = \\sqrt{a/b}\\), with cost \\(2\\sqrt{ab}\\). At the optimum the two costs are equal (AM-GM, or set the derivative \\(-a/T^2 + b\\) to zero).",
+  "tags": [
+   "execution",
+   "optimisation",
+   "market impact"
+  ]
+ },
+ {
+  "id": "bounce-autocovariance",
+  "level": 2,
+  "q": "Each trade is at mid \\(\\pm s/2\\), independently, with a constant mid. What are the autocovariance and autocorrelation of successive price changes?",
+  "a": "\\(-s^2/4\\) and \\(-\\tfrac12\\). Consecutive changes share one trade with opposite signs: \\(\\mathrm{Cov} = -\\tfrac{s^2}{4}\\mathrm{Var}(q) = -\\tfrac{s^2}{4}\\), while each change has variance \\(s^2/2\\).",
+  "tags": [
+   "microstructure",
+   "autocovariance",
+   "spread estimation"
+  ]
+ },
+ {
+  "id": "walk-two-levels",
+  "level": 2,
+  "q": "The mid is 100. There are 100 lots offered at 101 and 100 more at 102. What is your average price for 150 lots, and the slippage against the mid in basis points?",
+  "a": "\\((100 \\times 101 + 50 \\times 102)/150 = 101.33\\), which is 133 bp: 100 bp of half-spread plus 33 bp of depth.",
+  "tags": [
+   "order book",
+   "slippage",
+   "execution"
+  ]
+ },
+ {
+  "id": "heavy-bid-untradable",
+  "level": 3,
+  "q": "The bid is five times the size of the offer, so the microprice says the next tick is up. Why can you not simply buy?",
+  "a": "Join the bid and you are at the back of a long queue while the offer goes first, so you are not filled. Lift the offer and you pay a half-spread, which is the most the signal can be worth (the microprice never leaves the spread). It is useful for quoting and for a correlated instrument.",
+  "tags": [
+   "imbalance",
+   "order book",
+   "adverse selection"
+  ]
+ },
+ {
+  "id": "fills-at-the-touch",
+  "level": 3,
+  "q": "Your backtest fills every resting limit order as soon as the market touches its price. Which way is it biased, and why?",
+  "a": "Optimistic. Real fills are adversely selected: a resting bid is hit mostly when the price is about to go lower, and when it touches and bounces you were probably still queued behind others. You get the bad fills and miss the good ones.",
+  "tags": [
+   "adverse selection",
+   "execution",
+   "order book"
+  ]
+ },
+ {
+  "id": "tick-volatility",
+  "level": 3,
+  "q": "Volatility computed from every trade price comes out far higher than from five-minute returns. Why?",
+  "a": "Bid-ask bounce. Each observed change carries noise variance \\(s^2/2\\) that does not shrink with the sampling interval, so summing \\(n\\) squared changes gives the true variance plus \\(n s^2/2\\). Use mid prices or sample more sparsely.",
+  "tags": [
+   "microstructure",
+   "autocovariance"
+  ]
+ },
+ {
+  "id": "alternating-tape",
+  "level": 3,
+  "q": "A tape alternates buy, sell, buy, sell at a constant spread \\(s\\). What spread does Roll's estimator \\(2\\sqrt{-\\mathrm{Cov}}\\) report?",
+  "a": "\\(2s\\). Every change is \\(\\pm s\\) and each product of consecutive changes is \\(-s^2\\), four times the \\(-s^2/4\\) the model expects from independent trade directions.",
+  "tags": [
+   "spread estimation",
+   "autocovariance",
+   "microstructure"
+  ]
+ },
+ {
+  "id": "buy-then-sell",
+  "level": 3,
+  "q": "In the informed-versus-noise-trader model you see a buy and then a sell. Where is your belief, and what does that say about a long tape?",
+  "a": "Back at the prior. A buy multiplies the odds of the high value by \\((1+\\mu)/(1-\\mu)\\) and a sell divides by the same factor, so only buys minus sells matters, not the order.",
+  "tags": [
+   "bayes",
+   "adverse selection"
+  ]
+ },
+ {
+  "id": "multiplier-two",
+  "level": 3,
+  "q": "In the company puzzle with \\(V \\sim U[0,1]\\), how much more must the company be worth to you than to the owner before any bid makes money? What changes if \\(V\\) has a floor above zero?",
+  "a": "More than twice as much: acceptance halves the expected value, so at a multiplier of exactly 2 every bid breaks even. With a floor \\(lo > 0\\) the selection discount is only \\((b - lo)/2\\), so any multiplier above 1 makes some bid profitable.",
+  "tags": [
+   "adverse selection",
+   "conditional expectation",
+   "optimisation"
+  ]
+ },
+ {
+  "id": "double-the-order",
+  "level": 3,
+  "q": "Under a square-root impact law, you double the size of your order. What happens to the impact cost per share and to the total impact cost?",
+  "a": "Per share it rises by \\(\\sqrt2 \\approx 1.41\\); in total by \\(2\\sqrt2 \\approx 2.83\\). Total cost grows like size\\(^{3/2}\\) while the alpha captured grows like size, which is why every strategy has a capacity.",
+  "tags": [
+   "market impact",
+   "execution",
+   "optimisation"
+  ]
+ },
+ {
+  "id": "three-reasons-to-move",
+  "level": 3,
+  "q": "A customer has just bought from you at your offer. Give three separate reasons to move your market up.",
+  "a": "Information: they may know the value is higher. Price discovery: they would buy at that price again, so you can ask for more. Inventory: you are now short and want to attract a seller.",
+  "tags": [
+   "market making",
+   "inventory",
+   "adverse selection"
+  ]
+ },
+ {
+  "id": "without-replacement",
+  "level": 3,
+  "q": "A contract settles at the total of \\(n\\) cards dealt from \\(M\\). Is your market tighter or wider than if the cards were drawn with replacement, and by how much?",
+  "a": "Tighter. Draws without replacement are negatively correlated, which multiplies the variance by \\((M-n)/(M-1)\\). Deal half of a 52-card deck and the sd falls to about 71% of the independent value; deal every card and it is zero.",
+  "tags": [
+   "variance",
+   "conditioning",
+   "market making"
+  ]
+ }
+]

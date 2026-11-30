@@ -15,7 +15,9 @@ import importlib.util
 import io
 import json
 import math
+import os
 import sys
+import threading
 import time
 import tracemalloc
 import traceback
@@ -30,6 +32,32 @@ sys.setrecursionlimit(100000)
 def emit(d):
     out.write(json.dumps(d, default=repr) + "\n")
     out.flush()
+
+
+# Be a good neighbour on the candidate's machine: run at low priority, and stop a solution that is eating
+# memory before it pushes the machine into swap. (The time limit is enforced by the parent process.)
+try:
+    os.nice(10)
+except (OSError, AttributeError):
+    pass
+MEM_LIMIT_MB = int(os.environ.get("QRPAL_MEM_MB", 2048))
+
+
+def watch_memory():
+    try:
+        import resource
+    except ImportError:          # not available on this platform: no memory guard
+        return
+    unit = 1 if sys.platform == "darwin" else 1024      # ru_maxrss is bytes on macOS, KiB on Linux
+
+    def loop():
+        while True:
+            time.sleep(0.25)
+            if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit > MEM_LIMIT_MB * 1024 * 1024:
+                emit({"status": "error", "error": f"Memory limit exceeded ({MEM_LIMIT_MB} MB). The run was stopped. "
+                                                  "Look for a structure that grows without bound."})
+                os._exit(0)
+    threading.Thread(target=loop, daemon=True).start()
 
 
 def clean_tb():
@@ -68,15 +96,23 @@ def canon(x, how):
     return x
 
 
-def same(a, b, fl):
+def tolerance(t):
+    """(rel, abs) tolerance for a test's numbers, or None for exact comparison.
+    float=True -> (1e-6, 1e-6); rtol= / atol= set them explicitly (a missing one defaults to 1e-6 / 1e-12)."""
+    if "rtol" in t or "atol" in t:
+        return (t.get("rtol", 1e-6), t.get("atol", 1e-12))
+    return (1e-6, 1e-6) if t.get("float") else None
+
+
+def same(a, b, tol):
     if isinstance(a, bool) or isinstance(b, bool):
         return a is b if isinstance(a, bool) and isinstance(b, bool) else False
-    if fl and isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6)
+    if tol and isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isclose(a, b, rel_tol=tol[0], abs_tol=tol[1])
     if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(same(x, y, fl) for x, y in zip(a, b))
+        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
     if isinstance(a, dict) and isinstance(b, dict):
-        return a.keys() == b.keys() and all(same(a[k], b[k], fl) for k in a)
+        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
     return a == b
 
 
@@ -109,12 +145,12 @@ def run_test(i, t):
     t0 = time.perf_counter()
     try:
         with contextlib.redirect_stdout(buf):
-            how = t.get("compare")
+            how, tol = t.get("compare"), tolerance(t)
             if t["kind"] == "function":
                 got = norm(build(t)())
                 res["got"] = got
                 if mode == "test":
-                    ok = same(canon(got, how), canon(t["expected"], how), t.get("float"))
+                    ok = same(canon(got, how), canon(t["expected"], how), tol)
             else:
                 cls = getattr(mod, t["cls"], None)
                 if cls is None:
@@ -128,7 +164,7 @@ def run_test(i, t):
                         raise AttributeError(f"'{t['cls']}' has no method '{m}'")
                     r = norm(getattr(obj, m)(*a))
                     got.append(r)
-                    if mode == "test" and ok and not same(canon(r, how), canon(t["expected"][j], how), t.get("float")):
+                    if mode == "test" and ok and not same(canon(r, how), canon(t["expected"][j], how), tol):
                         ok, first_bad = False, j
                 res["first_bad"] = first_bad
         res["status"] = "recorded" if mode == "record" else ("pass" if ok else "fail")
@@ -189,5 +225,6 @@ if mode == "bench":
         if r["status"] != "ok" or r["time"] > job.get("max_single", 1.5):
             break
 else:
+    watch_memory()
     for i, t in enumerate(job["tests"]):
         run_test(i, t)
