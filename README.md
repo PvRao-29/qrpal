@@ -1,27 +1,8 @@
-# SeedCode 🌱
-
-*LeetCode is for FAANG. SeedCode is for the startups.*
-
-LeetCode-style practice for the coding interviews top startups **actually** ask, rebuilt from public interview reports,
-with real test suites and an AI interviewer you can probe for hints.
-
-- **Reported questions, by company.** Versioned carts, CIDR firewalls, order books, currency graphs, and
-  other practical multi-part problems, not textbook puzzles.
-- **Real test suites.** Visible examples, hidden edge cases, and large hidden tests that catch slow solutions. Expected
-  outputs are generated from reference solutions, so they're always consistent.
-- **📈 Complexity profiler.** Runs your code on growing inputs, fits the curve, and charts your time and memory against
-  the reference: "yours O(n²) vs reference O(n)".
-- **⏱ Interview timer.** A per-problem countdown (or stopwatch) you can pause, resume, reset and resize. It goes red
-  when you're over time.
-- **🎲 Interview mode.** Picks a random unsolved problem from a company with a fresh editor and a running clock.
-- **Probe the interviewer.** Ask Claude for a nudge, a hint, debugging, a complexity explanation, an interviewer-style
-  review, the approach or the full solution. Claude Code reads your code and test results and answers in your terminal.
-  The prompt is also copied to your clipboard for any other AI chat.
-- **Zero dependencies.** Python 3.9+ standard library. No build step.
+# Coderpal
 
 ## Quick start
 ```bash
-git clone <this repo> && cd seedcode
+git clone <this repo> && cd coderpal
 python3 server.py
 # open http://localhost:8765
 ```
