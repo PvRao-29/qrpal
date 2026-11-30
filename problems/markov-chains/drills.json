@@ -243,5 +243,114 @@
    "first-step analysis",
    "patterns"
   ]
+ },
+ {
+  "id": "distribution-step",
+  "level": 1,
+  "q": "A chain's distribution at time \\(n\\) is the row vector \\(\\mu_n\\). What is \\(\\mu_{n+1}\\)?",
+  "a": "\\(\\mu_{n+1} = \\mu_n P\\), that is \\(\\mu_{n+1}(j) = \\sum_i \\mu_n(i) P_{ij}\\): to be in \\(j\\) next you are in some \\(i\\) now and then step to \\(j\\). So \\(\\mu_n = \\mu_0 P^n\\). (\\(P\\) times a column vector gives one-step expected values instead.)",
+  "tags": [
+   "transition matrix",
+   "markov chain"
+  ]
+ },
+ {
+  "id": "tv-distance",
+  "level": 1,
+  "q": "Define the total variation distance between two distributions \\(\\mu\\) and \\(\\nu\\) on the same states.",
+  "a": "\\(\\tfrac12 \\sum_i |\\mu_i - \\nu_i| = \\max_A |\\mu(A) - \\nu(A)|\\): the largest disagreement about the probability of any event. It lies in \\([0, 1]\\), and the worst event is \\(\\{i : \\mu_i > \\nu_i\\}\\).",
+  "tags": [
+   "mixing",
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "a-before-b",
+  "level": 1,
+  "q": "Each round, A happens with probability \\(a\\), B with probability \\(b\\), and otherwise nothing. Probability that A comes first?",
+  "a": "\\(a/(a+b)\\), from \\(x = a + (1 - a - b)\\,x\\): the empty rounds drop out. A six before an odd number on a die: \\((1/6)/(1/6 + 1/2) = 1/4\\).",
+  "tags": [
+   "first-step analysis"
+  ]
+ },
+ {
+  "id": "two-state-power",
+  "level": 2,
+  "q": "Two-state chain with \\(P(0 \\to 1) = a\\) and \\(P(1 \\to 0) = b\\). How does \\(P(X_n = 0)\\) approach its limit?",
+  "a": "Geometrically: \\(P(X_n = 0) - \\pi_0 = (1 - a - b)^n\\,\\big(P(X_0 = 0) - \\pi_0\\big)\\) with \\(\\pi_0 = b/(a+b)\\), because \\(x_{n+1} = b + (1 - a - b)\\,x_n\\). The second eigenvalue \\(1 - a - b\\) is the share of memory kept per step.",
+  "tags": [
+   "transition matrix",
+   "matrix powers"
+  ]
+ },
+ {
+  "id": "reflecting-walk",
+  "level": 2,
+  "q": "A fair walk on \\(0, \\dots, n\\) is pushed back at 0 (it always steps \\(0 \\to 1\\)). Expected steps from 0 to \\(n\\)?",
+  "a": "\\(n^2\\). The crossing \\(k \\to k+1\\) takes \\(t_k = 1 + \\tfrac12(t_{k-1} + t_k)\\), so \\(t_k = t_{k-1} + 2 = 2k + 1\\), and the first \\(n\\) odd numbers add up to \\(n^2\\).",
+  "tags": [
+   "first-step analysis",
+   "random walk"
+  ]
+ },
+ {
+  "id": "bold-three-quarters",
+  "level": 2,
+  "q": "Even-money bets, each won with probability \\(p\\). You hold 3/4 of your goal and play boldly (stake \\(\\min(x, 1 - x)\\)). Chance of reaching the goal?",
+  "a": "\\(p + (1 - p)\\,p\\). You stake 1/4: a win finishes; a loss leaves 1/2, where you stake everything and win with probability \\(p\\).",
+  "tags": [
+   "gambler's ruin",
+   "strategy"
+  ]
+ },
+ {
+  "id": "exponential-martingale",
+  "level": 3,
+  "q": "Where does the martingale \\((q/p)^{S_n}\\) of a biased \\(\\pm1\\) walk come from, and what else comes from the same place?",
+  "a": "\\(e^{\\theta S_n}/\\varphi(\\theta)^n\\) with \\(\\varphi(\\theta) = pe^{\\theta} + qe^{-\\theta}\\) is a martingale for every \\(\\theta\\). \\(\\varphi = 1\\) at \\(e^{\\theta} = q/p\\), which leaves \\((q/p)^{S_n}\\). The coefficients of the expansion around \\(\\theta = 0\\) give \\(S_n - (p - q)n\\) and \\((S_n - (p - q)n)^2 - 4pq\\,n\\).",
+  "tags": [
+   "martingales",
+   "random walk"
+  ]
+ },
+ {
+  "id": "tv-monotone",
+  "level": 3,
+  "q": "Why can \\(d(n) = \\|\\mu_0 P^n - \\pi\\|_{TV}\\) never increase with \\(n\\)?",
+  "a": "\\(\\pi P = \\pi\\), so \\(\\mu_{n+1} - \\pi = (\\mu_n - \\pi)P\\), and a stochastic matrix cannot increase the absolute sum of a signed vector: \\(\\sum_j |\\sum_i v_i P_{ij}| \\le \\sum_i |v_i|\\). A step blurs a difference and never sharpens it, which is why a binary search over \\(n\\) finds the mixing time.",
+  "tags": [
+   "mixing",
+   "stationary distribution"
+  ]
+ },
+ {
+  "id": "lazy-chain",
+  "level": 3,
+  "q": "Why do people analyse the lazy chain \\((I + P)/2\\) instead of \\(P\\)?",
+  "a": "Its eigenvalues are \\((1 + \\lambda)/2 \\ge 0\\): periodicity disappears (\\(-1\\) becomes 0) and the slowest mode is set by \\(\\lambda_2\\) alone. It costs about a factor of 2 in time, since half the steps stand still.",
+  "tags": [
+   "mixing",
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "bold-vs-timid",
+  "level": 3,
+  "q": "Subfair casino (\\(p < 1/2\\)): to double your money, bet everything at once or one unit at a time? Why?",
+  "a": "Everything at once. A bet of size \\(s\\) costs \\((q - p)s\\) in expectation, so \\(P(\\text{success}) = x - (q - p)\\,E[\\text{total staked}]\\): fewer, larger bets expose less money to the edge. $20 to $40 at roulette (\\(p = 18/38\\)): 0.474 bold against 0.108 one dollar at a time.",
+  "tags": [
+   "gambler's ruin",
+   "strategy"
+  ]
+ },
+ {
+  "id": "weak-link",
+  "level": 3,
+  "q": "Two groups of states are joined by a single link, crossed with a small probability \\(\\delta\\) from the state at its end. What sets the mixing time?",
+  "a": "The bottleneck, not the number of states. The spectral gap is about twice the crossing rate (\\(\\delta\\) times the fraction of time spent at the link's end), and the mixing time is about \\(\\ln(1/2\\varepsilon)\\) divided by the gap.",
+  "tags": [
+   "mixing",
+   "eigenvalues"
+  ]
  }
 ]

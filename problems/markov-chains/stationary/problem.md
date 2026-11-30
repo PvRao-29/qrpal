@@ -1,7 +1,7 @@
 ---
 title: Stationary Distribution
 difficulty: Medium
-order: 4
+order: 6
 minutes: 25
 tags: markov chain, stationary distribution, return time, linear system
 refs: Conroy, A Collection of Dice Problems, Appendix D (Markov Chain Facts)

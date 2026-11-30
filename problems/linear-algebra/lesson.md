@@ -1,9 +1,9 @@
 ## Why this matters
 Almost everything a quant researcher computes is linear algebra with a statistical label. A regression is a
 projection. A portfolio's variance is a quadratic form. PCA is the eigen-decomposition of a covariance matrix,
-and "is this risk model valid?" asks whether a matrix is positive semidefinite. If you can see the geometry
-behind those words, you can tell when a fit is unidentified, when a covariance matrix cannot be trusted, and why
-an optimiser returned nonsense.
+and "is this risk model valid?" asks whether a matrix is positive semidefinite. See the geometry behind
+those words and you can tell when a fit is unidentified, when a covariance matrix cannot be trusted, and why an
+optimiser returned nonsense.
 
 ## From zero
 
@@ -44,9 +44,7 @@ $$p = \frac{a \cdot y}{a \cdot a}\,a ,$$
 
 and what is left, \(y - p\), is perpendicular to \(a\). The same holds for a subspace: the closest point of the
 column space of \(X\) to \(y\) is the one whose error is perpendicular to every column. That point is the
-least-squares fit. **Regression is a projection**, and the residuals are the perpendicular part. A matrix \(Q\)
-with orthonormal columns (\(Q^\top Q = I\)) preserves lengths and angles, which makes it the best basis to
-compute in.
+least-squares fit. **Regression is a projection**, and the residuals are the perpendicular part.
 
 **Eigenvalues and eigenvectors.** A non-zero \(v\) is an eigenvector of a square \(A\), with eigenvalue
 \(\lambda\), if \(Av = \lambda v\): the map only stretches \(v\). The eigenvalues add up to the trace (the sum of
@@ -89,7 +87,7 @@ redo the differentiation rather than quoting the formula.
 Two assets have volatilities 2% and 1% and correlation 0.5, so in units of percent squared
 \(\Sigma = \begin{pmatrix} 4 & 1 \\ 1 & 1 \end{pmatrix}\). Take the equal-weight portfolio \(w = (0.5, 0.5)\).
 
-- \(\Sigma w = (2.5, 1)\): the covariance of each asset with the portfolio. Asset 1 carries most of the risk.
+- \(\Sigma w = (2.5, 1)\): the covariance of each asset with the portfolio.
 - The portfolio variance is the quadratic form \(w^\top \Sigma w = w \cdot (\Sigma w) = 1.25 + 0.5 = 1.75\), a
   volatility of 1.32%.
 - Is \(\Sigma\) valid? Trace 5, determinant 3, so the eigenvalues solve \(\lambda^2 - 5\lambda + 3 = 0\):
@@ -104,7 +102,6 @@ Two assets have volatilities 2% and 1% and correlation 0.5, so in units of perce
 - Treating matrices like numbers: \(AB \ne BA\), and \((AB)^{-1} = B^{-1}A^{-1}\) with the order reversed.
 - Reading a small determinant as "nearly singular". \(0.1\,I\) in 50 dimensions has determinant \(10^{-50}\)
   and is perfectly well behaved.
-- Quoting \(2Ax\) for a matrix that is not symmetric.
 - Expecting the symmetric-matrix facts from any matrix. In general eigenvalues can be complex and eigenvectors
   need not be perpendicular.
 - Trusting a sample covariance matrix of \(n\) assets estimated from \(n\) or fewer observations: it is

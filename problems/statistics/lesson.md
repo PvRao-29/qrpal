@@ -40,8 +40,8 @@ is \(\sigma^2\): one \(\sigma^2\) from two points.
 **Law of large numbers and central limit theorem.** The LLN says \(\bar x\) settles on \(\mu\) as \(n\) grows.
 The CLT says how the remaining error behaves: whatever the shape of the individual draws (given a finite
 variance), \(\bar x\) is approximately normal with mean \(\mu\) and standard deviation \(\sigma/\sqrt n\). A normal
-variable lies within 1, 2 and 3 standard deviations of its mean about 68%, 95% and 99.7% of the time,
-which is where "two standard errors" comes from.
+variable lies within 1, 2 and 3 standard deviations of its mean about 68%, 95% and 99.7% of the time:
+hence "two standard errors".
 
 **Confidence intervals.** So \(\bar x \pm 1.96\,s/\sqrt n\) is a 95% interval for \(\mu\). The 95% describes the
 **procedure**: over many fresh samples, 95% of the intervals built this way contain \(\mu\). The interval is
@@ -65,7 +65,7 @@ posterior \(\propto\) prior \(\times\) likelihood. A prior is **conjugate** when
 family. For the Poisson rate, a Gamma\((a, b)\) prior, density \(\propto \lambda^{a-1}e^{-b\lambda}\) with mean
 \(a/b\), meets a likelihood \(\propto \lambda^{\sum x_i}e^{-n\lambda}\), so the posterior is
 Gamma\((a + \sum x_i,\ b + n)\) with mean \((a + \sum x_i)/(b + n)\). The prior acts like \(b\) earlier
-intervals containing \(a\) events, and the data gradually outvote it.
+intervals containing \(a\) events.
 
 **Multiple testing.** A 5% test flags pure noise 5% of the time, *per test*. Run 20 tests on noise and you
 expect one "discovery"; the chance of at least one is \(1 - 0.95^{20} = 64\%\). Either raise the bar for each
@@ -88,8 +88,8 @@ Is the mean really positive?
 Standard error: \(2.0/\sqrt{64} = 0.25\). Statistic under \(H_0: \mu = 0\): \(t = 0.5/0.25 = 2.0\). Two-sided
 p-value from the normal approximation: \(P(|Z| \ge 2) = 4.6\%\). 95% interval:
 \(0.5 \pm 1.96 \times 0.25 = [0.01,\ 0.99]\). Zero is just outside the interval and the test just rejects at
-5%: the same statement twice. You may say: were the true mean zero, a result this far from zero would
-occur about one time in 22. You may not say: there is a 95.4% chance the strategy works.
+5%: the same statement twice. You may say: were the true mean zero, a result this extreme would occur
+one time in 22. You may not say: there is a 95.4% chance the strategy works.
 
 Now the context. If this was the best of 10 strategies tried, the chance that at least one pure-noise
 strategy shows \(|t| \ge 2\) is \(1 - 0.9545^{10} = 37\%\); holding the overall rate at 5% needs \(p \le 0.005\)
@@ -119,4 +119,4 @@ than 64 independent ones, so the true standard error is above 0.25 and \(t\) is 
 5. Max Dama on Automated Trading, §6.2 (Multiple Strategies): combining variances, spurious correlation.
 6. Mosteller, problem 41 (The locomotive problem): the obvious estimator is biased.
 
-Then work the problems in order and run the drills until the level-3 cards stop surprising you.
+Then work the problems in order and run the drills.

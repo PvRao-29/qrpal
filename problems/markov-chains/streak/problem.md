@@ -1,7 +1,7 @@
 ---
 title: Waiting for a Streak
 difficulty: Medium
-order: 1
+order: 3
 minutes: 20
 tags: markov chain, first-step analysis, expectation
 refs: Conroy, A Collection of Dice Problems, problem 2; Zhou, ch. 5.1 (Markov chain)

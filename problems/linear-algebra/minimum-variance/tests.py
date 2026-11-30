@@ -65,6 +65,7 @@ def tests():
     for n in (4, 6):
         t.append(fn(f"Follow-up: random frontier portfolio, n = {n}", "efficient_weights", _cov(rng, n), _mu(rng, n), round(rng.uniform(0.03, 0.15), 3), hidden=True, **F, **T))
     t.append(fn("Follow-up: equal expected returns, n = 5", "efficient_weights", _cov(rng, 5), [0.07] * 5, 0.09, expected=None, hidden=True, **F))
+    t.append(fn("Follow-up: frontier portfolio on an indefinite matrix", "efficient_weights", bad, [0.05, 0.06, 0.08], 0.07, expected=None, hidden=True, **F))
     for n in (4, 7):
         t.append(fn(f"Follow-up: random tangency portfolio, n = {n}", "tangency_weights", _cov(rng, n), _mu(rng, n), hidden=True, **F, **T))
     S = _cov(rng, 4)

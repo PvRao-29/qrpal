@@ -4,7 +4,7 @@ difficulty: Hard
 order: 14
 minutes: 40
 tags: portfolio, lagrange multipliers, cholesky
-refs: Zhou, ch. 6.4 (Portfolio optimization), ch. 3.4 (Lagrange multipliers); Max Dama on Automated Trading, §6.2 (two-strategy mean-variance, estimating and regularising the covariance matrix), §6.5 (the Markowitz objective); Kolter & Do, Linear Algebra Review, §4.3 (gradient of a quadratic form), §4.6 (Lagrangians)
+refs: Zhou, ch. 6.4 (Portfolio optimization), ch. 3.4 (Lagrange multipliers); Max Dama on Automated Trading, §6.2 (two-strategy mean-variance, estimating and regularising the covariance matrix), §6.5 (the Markowitz objective); Kolter & Do, Linear Algebra Review, §4.3 (gradient of a quadratic form), §4.6 (an equality-constrained optimisation solved with a Lagrangian)
 ---
 You hold \(n\) assets with covariance matrix \(\Sigma\) (`cov`, an \(n \times n\) list of rows). A portfolio is a
 vector of weights \(w\) that add up to 1. Weights may be negative (a short position) or larger than 1. The

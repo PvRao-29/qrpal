@@ -46,7 +46,7 @@ When the user says they're practicing / starting a session / "watch probes", or 
    records the problem as "solved with help" and brings it back for review sooner; that is intended.
 
 The candidate may also just type "hint" or "what's wrong" in chat without probing. Their latest code is saved on every
-Run/Submit/Probe at `work/<topic>/<slug>.py` (pick the most recently modified file), and you can reproduce their test
+Run/Submit/Probe at `work/<topic>/<slug>.py`, or `.cpp` for a C++ problem (pick the most recently modified file), and you can reproduce their test
 results by POSTing to the server:
 ```bash
 curl -s localhost:8765/api/run -d '{"topic":"markov-chains","slug":"streak","mode":"submit","code":"..."}'
@@ -58,7 +58,7 @@ while the server is running) and recommend from it: problems solved "with help" 
 repeatedly (`stat` with `fails >= 2`), drill cards with misses that are not yet mastered (`box < 3`), and reviews that
 are due (`due` is a millisecond timestamp). Tie the advice to the topic's lesson and its easier problems.
 
-**Spoilers:** `problems/*/*/solution.py` are reference solutions and `problems/*/*/notes.md` are the concept notes
+**Spoilers:** `problems/*/*/solution.py` (`solution.cpp` for C++ problems) are reference solutions and `problems/*/*/notes.md` are the concept notes
 (derivation, pitfalls, follow-ups; the app keeps them hidden until the problem is solved or the candidate reveals
 them). You may read both to check your reasoning, but never quote or paraphrase them below the `solution` level,
 except that `concept` may teach the general theory behind the problem.
@@ -67,16 +67,21 @@ except that `concept` may teach the general theory behind the problem.
 ```
 server.py               HTTP server: /api/topics, /api/problem/<t>/<p>, /api/notes/<t>/<p>, /api/lesson/<t>, /api/drills,
                         /api/run, /api/complexity, /api/probe
-app/index.html          the whole UI (CodeMirror + marked + KaTeX from cdnjs, no build step). Learning state (solved,
-                        review schedule, drill boxes, gaps) lives in the browser's localStorage, not on the server.
+app/index.html          the whole UI (CodeMirror + marked + KaTeX from cdnjs, no build step). Learning state is mirrored
+                        in localStorage and saved by the server to progress/state.json (see below).
 engine/core.py          problem discovery, expected-output generation + cache, running code, complexity fitting
 engine/harness.py       runs a solution in a low-priority subprocess: modes test | record | bench; numeric tolerances;
                         memory guard (QRPAL_MEM_MB, default 2048)
 engine/spec.py          fn()/cls() helpers used by tests.py files
+engine/cpp.py           C++ problems (`language: cpp` in problem.md): compiles solution.cpp with the problem's
+                        driver.cpp (binaries cached in .cache/cpp), runs it, grades the output
+engine/cpp/qrpal.hpp    the C++ harness a driver.cpp includes: JSON, argument conversion, crash and memory guards,
+                        benchmark timing
+engine/compare.py       the comparison rules of harness.py (tolerances, unordered), used to grade C++ results
 tools/validate.py       validates problems (reference passes, pinned answers agree, starter compiles, benchmark runs)
 tools/readme.py         regenerates the README topic table
 problems/<topic>/       topic.json, lesson.md, drills.json + one folder per problem (problem.md, starter.py,
-                        solution.py, tests.py, notes.md)
+                        solution.py, tests.py, notes.md; a C++ problem has starter.cpp, solution.cpp, driver.cpp)
 progress/state.json     the learner's saved progress (gitignored): keys solved:<t>/<p> {at, assisted, box, due},
                         stat:<t>/<p> {submits, fails}, drill:<t>/<id> {box, due, misses}, lesson:<t>, code:<t>/<p>
 probes/, work/, .cache/ runtime output (gitignored)
@@ -111,6 +116,9 @@ regenerated whenever a problem's files change).
 - Python standard library only (no numpy): matrices are lists of lists and stay small. No pip dependencies, no build
   step, no frameworks. The engine stays in Python on purpose: a run costs about 20 ms of overhead and the server
   idles at 0% CPU, so the time in a long test is the learner's own Python, which the harness has to run anyway.
+- C++ problems: C++20 and its standard library only, built with `$CXX`, else `clang++`, else `g++`. Their tests,
+  expected values and tolerances are still written in `tests.py`. A compile error is reported like a Python import
+  error (`compile_error`), with the learner's lines as `solution.cpp:LINE`.
 - Test args/returns must be JSON-compatible. Float answers always carry a tolerance (`float=True`, `rtol=`, `atol=`).
 - Math in problem.md / notes.md / topic.json: `\( inline \)` and `$$ display $$`. A single `$` is a dollar sign.
 - Keep problem statements unambiguous: spell out conventions (sample vs population variance, annualisation factor,

@@ -1,7 +1,7 @@
 ---
 title: Online Regression
 difficulty: Medium
-order: 5
+order: 6
 minutes: 25
 tags: online algorithms, regression, exponential weighting
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: fast online algorithms for covariance, variance and linear regression)

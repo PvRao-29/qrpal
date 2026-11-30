@@ -1,7 +1,7 @@
 ---
 title: Autocorrelation and the Root-Time Rule
 difficulty: Medium
-order: 6
+order: 7
 minutes: 25
 tags: autocorrelation, variance ratio, volatility scaling
 refs: Palomar, Backtesting Portfolios (annualising a Sharpe ratio assumes i.i.d. returns); Bester, Interview Primer, question 18 (AR(1)); Max Dama on Automated Trading, §4.8 (Toolbox)

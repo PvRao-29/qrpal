@@ -1,7 +1,7 @@
 ---
 title: Ticket Line
 difficulty: Medium
-order: 6
+order: 8
 minutes: 20
 tags: random walk, reflection principle, ballot problem, combinatorics
 refs: Zhou, ch. 5.2 (Ticket line); Mosteller, problem 22 (The ballot box)

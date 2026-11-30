@@ -1,0 +1,27 @@
+{
+  "name": "C++ for Low Latency",
+  "order": 12,
+  "tagline": "Fixed-capacity data structures, exact integer arithmetic and predictable performance: the C++ behind order books, execution and market-data handlers, where the worst case matters more than the average.",
+  "notes": "- **Nothing allocates on the hot path.** Size every container once, at start-up. A call to the allocator in the middle of a burst costs anywhere from tens of nanoseconds to a page fault, and you do not get to choose which.\n- **Money is an integer.** Prices are whole numbers of ticks and quantities are `long long`. A `double` cannot hold 0.1 exactly, and two prices that should be equal must compare equal.\n- **\"No answer\" is `std::optional`, not a magic number.** -1 and 0 are legal prices and quantities somewhere.\n- **Know what each operation costs.** An AND is about one cycle, a division ten or more, a mispredicted branch fifteen to twenty, and a cache miss that goes all the way to main memory a couple of hundred. A contiguous array walked in order is the fast case for all of them.\n- **Bound everything.** Fixed capacity means a known worst case for memory and time, and an explicit decision about what happens when the buffer is full: reject, or overwrite the oldest.",
+  "refs": [
+    "Max Dama on Automated Trading, §8.1 (Design Patterns) and §8.2 (Common Specialized Patterns)",
+    "Max Dama on Automated Trading, §8.3 (APIs), §8.4 (Programming Language) and §8.5 (OS and Hardware Platform)",
+    "Stroustrup, A Tour of C++ (3rd edition, C++20)",
+    {
+      "title": "cppreference: std::vector (capacity, reserve, iterator invalidation)",
+      "url": "https://en.cppreference.com/w/cpp/container/vector"
+    },
+    {
+      "title": "cppreference: std::optional",
+      "url": "https://en.cppreference.com/w/cpp/utility/optional"
+    },
+    {
+      "title": "cppreference: std::memory_order",
+      "url": "https://en.cppreference.com/w/cpp/atomic/memory_order"
+    },
+    {
+      "title": "libc++ hardening modes (the bounds checks the tests are compiled with)",
+      "url": "https://libcxx.llvm.org/Hardening.html"
+    }
+  ]
+}

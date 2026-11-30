@@ -1,7 +1,7 @@
 ---
 title: Gambler's Ruin
 difficulty: Medium
-order: 2
+order: 4
 minutes: 25
 tags: random walk, first-step analysis, martingale, numerical stability
 refs: Zhou, ch. 4.3 and ch. 5.1 (Gambler's ruin problem), ch. 5.2 (Drunk man); Bester, Interview Primer, question 38; Mosteller, problems 35-37 (The cliff-hanger, Gambler's ruin, Bold play vs. cautious play); Conroy, A Collection of Dice Problems, problem 60

@@ -29,8 +29,8 @@ sum of squares is \(N \times\) within, the total sum of squares is \(N \times\) 
   above the average standard deviation of 2. Average variances, never standard deviations.
 - That same mixture has kurtosis 4.92 although each regime is normal (kurtosis 3). Switching volatility is
   the simplest source of fat tails.
-- The identity needs divide-by-count variances and size weights. For the example, the \(n - 1\) variances
-  are 2, 4 and 10 for the pooled data, and no weighting of 2 and 4 plus the same between term gives 10.
+- The identity needs divide-by-count variances and size weights. With \(n - 1\) variances the example has 2
+  and 4 inside the groups and 10 pooled; size-weighting gives 3.2, and \(3.2 + 6 \ne 10\).
 
 ### Usual mistakes
 - Averaging group variances or group means without the size weights.

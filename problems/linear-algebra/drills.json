@@ -1,0 +1,266 @@
+[
+ {
+  "id": "dot-product-meaning",
+  "level": 1,
+  "q": "What does the dot product \\(u \\cdot v\\) measure, and what does its sign tell you?",
+  "a": "\\(u \\cdot v = \\sum_i u_i v_i = \\lVert u \\rVert \\lVert v \\rVert \\cos\\theta\\): how much the two vectors point the same way. Positive means an angle under 90 degrees, zero means perpendicular, negative means they point apart. \\((1, 2) \\cdot (3, -1) = 1\\).",
+  "tags": [
+   "vectors",
+   "dot product"
+  ]
+ },
+ {
+  "id": "ax-column-picture",
+  "level": 1,
+  "q": "Describe \\(Ax\\) in terms of the columns of \\(A\\). What does that say about when \\(Ax = b\\) can be solved?",
+  "a": "\\(Ax = x_1 a_1 + \\dots + x_n a_n\\): a combination of the columns, with the entries of \\(x\\) as weights. So \\(Ax = b\\) has a solution exactly when \\(b\\) lies in the column space of \\(A\\).",
+  "tags": [
+   "matrix product",
+   "linear systems"
+  ]
+ },
+ {
+  "id": "rank-definition",
+  "level": 1,
+  "q": "What is the rank of a matrix?",
+  "a": "The number of linearly independent columns, which always equals the number of independent rows. It is the dimension of the column space, so it is at most \\(\\min(m, n)\\) for an \\(m \\times n\\) matrix.",
+  "tags": [
+   "rank"
+  ]
+ },
+ {
+  "id": "null-space-dimension",
+  "level": 1,
+  "q": "\\(A\\) is \\(m \\times n\\) with rank \\(r\\). What is the dimension of its null space, and what does a non-zero null vector do to the solutions of \\(Ax = b\\)?",
+  "a": "\\(n - r\\) (rank-nullity: the count uses the number of **columns**). If \\(Az = 0\\) with \\(z \\ne 0\\) and \\(x\\) is a solution, so is \\(x + z\\): solutions are never unique.",
+  "tags": [
+   "rank",
+   "linear systems"
+  ]
+ },
+ {
+  "id": "invertible-when",
+  "level": 1,
+  "q": "When is a square matrix invertible? Give at least four equivalent conditions.",
+  "a": "Its columns are independent (full rank); its null space is \\(\\{0\\}\\); its determinant is non-zero; none of its eigenvalues is zero; \\(Ax = b\\) has exactly one solution for every \\(b\\). Each says that the map \\(x \\mapsto Ax\\) loses no information.",
+  "tags": [
+   "rank",
+   "determinant",
+   "linear systems"
+  ]
+ },
+ {
+  "id": "determinant-volume",
+  "level": 1,
+  "q": "What is the geometric meaning of a determinant, and when is it zero?",
+  "a": "The signed volume of the box spanned by the rows (the factor by which \\(x \\mapsto Ax\\) scales volumes; a negative sign means orientation is reversed). It is zero exactly when the box is flat: the columns are dependent.",
+  "tags": [
+   "determinant"
+  ]
+ },
+ {
+  "id": "eigenvector-definition",
+  "level": 1,
+  "q": "What is an eigenvector of a square matrix \\(A\\)?",
+  "a": "A non-zero vector \\(v\\) with \\(Av = \\lambda v\\) for some number \\(\\lambda\\), its eigenvalue. \\(A\\) only stretches \\(v\\) (or flips it, if \\(\\lambda < 0\\)); it does not change the line \\(v\\) lies on.",
+  "tags": [
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "psd-definition",
+  "level": 1,
+  "q": "What does it mean for a symmetric matrix to be positive semidefinite, and how do you read it off the eigenvalues?",
+  "a": "\\(x^\\top A x \\ge 0\\) for every \\(x\\). Equivalently every eigenvalue is \\(\\ge 0\\), because in the eigenbasis \\(x^\\top A x = \\sum_i \\lambda_i (q_i \\cdot x)^2\\). Positive definite: strictly positive for \\(x \\ne 0\\), all eigenvalues \\(> 0\\).",
+  "tags": [
+   "positive semidefinite",
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "orthogonal-matrix",
+  "level": 1,
+  "q": "What is an orthogonal matrix, and what is its inverse?",
+  "a": "A square \\(Q\\) whose columns are orthonormal: \\(Q^\\top Q = I\\). Its inverse is its transpose. It preserves lengths and angles (\\(\\lVert Qx \\rVert = \\lVert x \\rVert\\)): a rotation or a reflection.",
+  "tags": [
+   "orthogonality"
+  ]
+ },
+ {
+  "id": "trace-det-eigenvalues",
+  "level": 2,
+  "q": "A \\(3 \\times 3\\) matrix has eigenvalues 2, 3 and 5. What are its trace and its determinant?",
+  "a": "Trace \\(= 2 + 3 + 5 = 10\\) and determinant \\(= 2 \\times 3 \\times 5 = 30\\). The eigenvalues always sum to the trace and multiply to the determinant (compare coefficients of the characteristic polynomial).",
+  "tags": [
+   "eigenvalues",
+   "trace",
+   "determinant"
+  ]
+ },
+ {
+  "id": "det-of-product",
+  "level": 2,
+  "q": "For \\(n \\times n\\) matrices: \\(\\det(AB)\\), \\(\\det(A^{-1})\\) and \\(\\det(cA)\\)?",
+  "a": "\\(\\det A \\det B\\), \\(1/\\det A\\) and \\(c^n \\det A\\). Volumes multiply when maps are composed, and scaling every one of the \\(n\\) rows by \\(c\\) scales the volume by \\(c^n\\): for a \\(3 \\times 3\\) matrix \\(\\det(2A) = 8 \\det A\\).",
+  "tags": [
+   "determinant"
+  ]
+ },
+ {
+  "id": "transpose-inverse-of-product",
+  "level": 2,
+  "q": "\\((AB)^\\top\\) and \\((AB)^{-1}\\)?",
+  "a": "\\(B^\\top A^\\top\\) and \\(B^{-1} A^{-1}\\): the order reverses in both. To undo \\(AB\\) (apply \\(B\\), then \\(A\\)) you undo \\(A\\) first, then \\(B\\).",
+  "tags": [
+   "matrix product"
+  ]
+ },
+ {
+  "id": "eigenvalues-inverse-shift",
+  "level": 2,
+  "q": "\\(A\\) has eigenvalue \\(\\lambda\\) with eigenvector \\(v\\). What are the corresponding eigenvalues of \\(A^{-1}\\), \\(A + cI\\) and \\(A^2\\)?",
+  "a": "\\(1/\\lambda\\), \\(\\lambda + c\\) and \\(\\lambda^2\\), all with the same eigenvector \\(v\\): apply each matrix to \\(v\\) and use \\(Av = \\lambda v\\). Eigenvalues 4 and 0.5 become 0.25 and 2 for the inverse.",
+  "tags": [
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "projection-matrix",
+  "level": 2,
+  "q": "Which matrix projects onto the column space of \\(A\\) (independent columns)? Name two properties, and give the one-vector case.",
+  "a": "\\(H = A(A^\\top A)^{-1}A^\\top\\), from requiring the error \\(y - A\\beta\\) to be orthogonal to every column. It is symmetric and \\(H^2 = H\\), and its trace is the number of columns. For a single vector \\(a\\): \\(aa^\\top / a^\\top a\\).",
+  "tags": [
+   "projection",
+   "least squares",
+   "hat matrix"
+  ]
+ },
+ {
+  "id": "outer-product-rank",
+  "level": 2,
+  "q": "What is the rank of an outer product \\(uv^\\top\\) (both non-zero)? What are the eigenvalues of \\(vv^\\top\\)?",
+  "a": "Rank 1: every column is a multiple of \\(u\\). \\(vv^\\top\\) has eigenvalue \\(\\lVert v \\rVert^2\\) with eigenvector \\(v\\), and 0 on the \\(n - 1\\) dimensions orthogonal to \\(v\\). For \\(v = (3, 4)\\): 25 and 0.",
+  "tags": [
+   "rank one",
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "eigenvalues-2x2-symmetric",
+  "level": 2,
+  "q": "Eigenvalues of \\(\\begin{pmatrix} a & b \\\\ b & d \\end{pmatrix}\\)? Evaluate for \\(\\begin{pmatrix} 1 & \\rho \\\\ \\rho & 1 \\end{pmatrix}\\).",
+  "a": "\\(\\dfrac{a + d}{2} \\pm \\sqrt{\\Big(\\dfrac{a - d}{2}\\Big)^2 + b^2}\\), from sum \\(= a + d\\) and product \\(= ad - b^2\\). For the correlation matrix: \\(1 + \\rho\\) (eigenvector \\((1, 1)\\)) and \\(1 - \\rho\\) (eigenvector \\((1, -1)\\)).",
+  "tags": [
+   "eigenvalues",
+   "correlation matrix"
+  ]
+ },
+ {
+  "id": "gradient-quadratic-form",
+  "level": 2,
+  "q": "Gradient and Hessian of \\(f(x) = x^\\top A x + b^\\top x\\)? When is the gradient \\(2Ax + b\\)?",
+  "a": "\\(\\nabla f = (A + A^\\top)x + b\\) and the Hessian is \\(A + A^\\top\\): each \\(x_k\\) appears once as the left factor (row \\(k\\) of \\(A\\)) and once as the right factor (column \\(k\\)). It equals \\(2Ax + b\\) only when \\(A\\) is symmetric.",
+  "tags": [
+   "matrix calculus",
+   "quadratic form"
+  ]
+ },
+ {
+  "id": "xtx-psd-singular",
+  "level": 3,
+  "q": "Why is \\(X^\\top X\\) always positive semidefinite, and exactly when is it singular?",
+  "a": "\\(v^\\top X^\\top X v = \\lVert Xv \\rVert^2 \\ge 0\\). It is zero only when \\(Xv = 0\\), so \\(X^\\top X\\) is singular exactly when the columns of \\(X\\) are dependent, which is certain when there are more columns than rows.",
+  "tags": [
+   "positive semidefinite",
+   "least squares",
+   "rank"
+  ]
+ },
+ {
+  "id": "covariance-fewer-observations",
+  "level": 3,
+  "q": "You estimate the covariance matrix of \\(n = 100\\) assets from \\(T = 60\\) days of returns. What is its rank, and why does that matter?",
+  "a": "At most \\(T - 1 = 59\\): it is built from 60 demeaned rows, which sum to zero. So at least 41 eigenvalues are exactly zero: there are portfolios with zero in-sample variance, the matrix cannot be inverted, and an optimiser will load up on those portfolios. Shrink it or use a factor model.",
+  "tags": [
+   "covariance",
+   "rank",
+   "portfolio"
+  ]
+ },
+ {
+  "id": "smallest-eigenvalue-correlation",
+  "level": 3,
+  "q": "What does the smallest eigenvalue of a correlation matrix tell you?",
+  "a": "It is the smallest variance of any unit-length combination of the standardised variables. Near zero: some combination is almost riskless, so the variables are nearly collinear (unstable regression coefficients, extreme hedged positions). Below zero: the matrix is not a valid correlation matrix at all.",
+  "tags": [
+   "correlation matrix",
+   "eigenvalues",
+   "positive semidefinite"
+  ]
+ },
+ {
+  "id": "never-invert-to-solve",
+  "level": 3,
+  "q": "Why do you solve \\(Ax = b\\) by factorising \\(A\\) rather than computing \\(A^{-1}\\) and multiplying?",
+  "a": "Forming \\(A^{-1}\\) costs about three times as much as one elimination (\\(n^3\\) against \\(n^3/3\\) multiplications), is less accurate when \\(A\\) is ill-conditioned, and turns a sparse matrix into a dense one. A factorisation is done once; every further right-hand side costs only \\(O(n^2)\\).",
+  "tags": [
+   "linear systems",
+   "elimination"
+  ]
+ },
+ {
+  "id": "equicorrelation-market-factor",
+  "level": 3,
+  "q": "\\(n\\) assets all have pairwise correlation \\(\\rho > 0\\). What is the top eigenvector of the correlation matrix, and why is it called the market?",
+  "a": "\\((1, \\dots, 1)/\\sqrt{n}\\), with eigenvalue \\(1 + (n - 1)\\rho\\); the other \\(n - 1\\) eigenvalues are all \\(1 - \\rho\\). The top direction is the equal-weight portfolio, the one common driver. With \\(n = 100\\), \\(\\rho = 0.3\\) it has eigenvalue 30.7, that is 30.7% of the total variance.",
+  "tags": [
+   "eigenvalues",
+   "correlation matrix",
+   "pca"
+  ]
+ },
+ {
+  "id": "nonsymmetric-quadratic-form",
+  "level": 3,
+  "q": "\\(A = \\begin{pmatrix} 1 & 4 \\\\ 0 & 1 \\end{pmatrix}\\) has eigenvalues 1 and 1. Is \\(x^\\top A x > 0\\) for every \\(x \\ne 0\\)?",
+  "a": "No. A quadratic form only sees the symmetric part \\(\\tfrac12(A + A^\\top) = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}\\), whose eigenvalues are 3 and \\(-1\\). At \\(x = (1, -1)\\): \\(1 - 4 + 1 = -2\\).",
+  "tags": [
+   "quadratic form",
+   "positive semidefinite",
+   "matrix calculus"
+  ]
+ },
+ {
+  "id": "expected-quadratic-form",
+  "level": 3,
+  "q": "\\(x\\) is a random vector with mean \\(\\mu\\) and covariance \\(\\Sigma\\). What is \\(E[x^\\top A x]\\)?",
+  "a": "\\(\\operatorname{tr}(A\\Sigma) + \\mu^\\top A \\mu\\). A number equals its own trace and the trace is cyclic, so \\(x^\\top A x = \\operatorname{tr}(A\\,xx^\\top)\\); then \\(E[xx^\\top] = \\Sigma + \\mu\\mu^\\top\\). With \\(A = I\\): \\(E\\lVert x \\rVert^2 = \\operatorname{tr}\\Sigma + \\lVert \\mu \\rVert^2\\).",
+  "tags": [
+   "trace",
+   "quadratic form",
+   "covariance"
+  ]
+ },
+ {
+  "id": "duplicated-feature",
+  "level": 3,
+  "q": "You add an exact copy of a feature to a regression. What happens to \\(X^\\top X\\), to the coefficients and to the fitted values?",
+  "a": "\\(X^\\top X\\) becomes singular. The fitted values do not change (the column space is the same), but the two coefficients are no longer identified: only their sum is. Ridge regression, or the minimum-norm solution, splits that sum equally between the copies.",
+  "tags": [
+   "least squares",
+   "rank",
+   "ridge"
+  ]
+ },
+ {
+  "id": "inverse-covariance-small-eigenvalues",
+  "level": 3,
+  "q": "Portfolio optimisers apply \\(\\Sigma^{-1}\\) to a vector. Why does that make them fragile when \\(\\Sigma\\) is estimated?",
+  "a": "\\(\\Sigma^{-1} = \\sum_i \\lambda_i^{-1} q_i q_i^\\top\\): each eigen-direction is multiplied by one over its variance, so the smallest eigenvalues dominate. Those are the ones a sample covariance matrix estimates worst (too small), so the optimiser bets hardest on directions that only look riskless.",
+  "tags": [
+   "portfolio",
+   "eigenvalues",
+   "covariance"
+  ]
+ }
+]

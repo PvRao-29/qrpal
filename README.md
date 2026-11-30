@@ -14,7 +14,11 @@ at a firm like Jump Trading is expected to know cold. It is a curriculum rather 
   sooner if you needed help; a "Your gaps" view shows the concepts you keep missing.
 - **Concept notes** for each problem (the derivation, the usual mistakes, the follow-ups an interviewer asks next),
   hidden until you solve it or choose to reveal them.
-- A problem timer, a mock-interview button, a complexity profiler and resizable panes.
+- **Python and C++.** Research and maths problems are solved in Python; order-book, feed-handler and low-latency
+  problems are solved in C++, compiled and graded the same way (with a checked build that reports out-of-range
+  indexing, crashes and runaway memory instead of hanging).
+- A problem timer, a mock-interview button, a complexity profiler, resizable panes and colour themes (Cursor Dark
+  Midnight by default, plus Gruvbox, Tokyo Night, Catppuccin, Dracula, One Dark, Nord, Solarized and light themes).
 - **An AI coach.** Click **Probe** and Claude Code coaches you at the level you pick, from a one-line nudge to the
   full derivation.
 
@@ -24,7 +28,8 @@ git clone <this repo> && cd qrpal
 python3 server.py
 # open http://localhost:8765
 ```
-Python 3.9+ and nothing else. Solutions use the standard library only.
+Python 3.9+, standard library only. Problems in the C++ topic also need a C++20 compiler: `clang++` from the Xcode
+Command Line Tools (`xcode-select --install`) on macOS, or `g++` 10+ on Linux. Set `CXX` to pick a specific one.
 
 ### With Claude Code (recommended)
 ```bash
@@ -59,11 +64,23 @@ and go deeper, since doing the job well needs more than passing the screen. The 
 problems on standard material, not reported Jump questions.
 
 ## Topics
-1 problems across 1 topics.
+180 problems across 13 topics.
 
 | Topic | Problems |
 |---|---|
-| **Markov Chains & Martingales** | Waiting for a Streak |
+| **Math Toolkit** | Counting Without Listing, Geometric Series, Compounding and Log Returns, Race to the Target, Letters and Envelopes, Taylor Polynomials, Newton and Bisection, Trapezoid and Simpson, Expectation by Integration, Allocation with a Budget, Trailing Zeros of a Factorial, The Poisoned Bottle, Normal Quantiles to Nine Digits, Allocation with Caps |
+| **Probability & Bayes** | Counting, Complements and Unions, At Least One Is Heads, The Two-Headed Coin, Test, Then Test Again, Will They Meet?, The Drunk Passenger, Birthday Pairs and Birthmates, Highest and Lowest of k Dice, Majority Vote, Price the Bet, Adding Uniforms Until You Pass x, The Longest Run, The Best of n, Seen One at a Time, Three on the Same Birthday |
+| **Expectation & Dice Games** | Noodle Loops, Taking Turns, Collecting Every Face, Sums of Dice, Roll Again?, Hedging a Series, Craps with n-Sided Dice, Drop Dead, Running Total, Stop Before You Bust, A Turn of Pig, Red and Black, Never Land on a Multiple, Threes |
+| **Markov Chains & Martingales** | Moving a Distribution, Condition on the First Step, Waiting for a Streak, Gambler's Ruin, Time to Absorption, Stationary Distribution, Running Sum Divisible by n, Ticket Line, Brownian Exit, Waiting for a Pattern, Bold Play, Mixing Time, Variance of an Exit Time |
+| **Statistics & Inference** | Describe a Sample, Four Distributions, Confidence Interval for a Mean, Maximum Likelihood by Hand, The Locomotive Problem, Exact Binomial Test, Combining Two Estimators, Within and Between, Moments of a Normal, Running Mean and Variance, Spurious Correlation, False Discoveries, Updating a Coin's Bias, Exact Permutation Test, Two Coins, Hidden Labels, Knowing When to Stop |
+| **Regression** | Covariance and Correlation, The Two Regression Lines, What the Residuals Must Satisfy, Regression to the Mean, OLS with Standard Errors, You Stacked the Data Twice, The Variable You Left Out, Collinear Regressors, R-squared from Three Correlations, Leave-One-Out Without Refitting, Standard Errors You Can Believe, Least Squares That Survives Collinearity |
+| **ML Fundamentals** | Scoring a Forecast, Standardise Without Leaking, Nearest Neighbours, How Much to Shrink, Ridge Regression by Hand, Choosing a Penalty by Cross-Validation, Gradient Descent and Its Speed Limit, The Best Split, Lasso and the Soft Threshold, Logistic Regression by Newton's Method, Boosting Stumps, Momentum and the Square Root of Kappa |
+| **Linear Algebra** | Dot, Norm, Angle, Matrix Products and Traces, Solve a Linear System, How Many Solutions?, Gradient of a Quadratic, Determinant by Elimination, Eigenvalues on Sight, Projection onto a Column Space, Gram-Schmidt and QR, Is This a Valid Covariance Matrix?, Correlated Draws, First Principal Component, Full Spectrum of a Symmetric Matrix, Minimum-Variance Portfolio, Least Squares Without Full Rank |
+| **Time Series & Signals** | Returns and Lags, AR(1) Moments, Exponential Moving Average, Rolling Z-Score, Fitting an AR(1), Online Regression, Autocorrelation and the Root-Time Rule, Information Coefficient, EWMA and GARCH Volatility, Pairs Spread, Tracking a Hidden Level, A Dynamic Hedge Ratio, Yule-Walker by Levinson-Durbin, Variance Ratio Test |
+| **Backtesting & Risk** | Equity Curve and CAGR, Volatility and the Drag on Growth, Sharpe Ratio and How Long to Believe It, Expectancy, Hit Rate and Breadth, Maximum Drawdown and Time Under Water, Bets, Holding Periods and Concentration, Look-Ahead Bias and the One-Bar Lag, Volatility Targeting Without Look-Ahead, Walk-Forward Splits and Purged K-Fold, Value at Risk and Expected Shortfall, Diversification and the Correlation Floor, Kelly Sizing, Write the Backtester, The Best of N Backtests, The Probabilistic Sharpe Ratio, Combinatorial Purged Cross-Validation |
+| **Market Making & Microstructure** | Microprice, The Market Maker's Ledger, Three Kinds of Spread, A Market on a Sum, Walking the Book, Quoting Against Informed Flow, Bidding Against the Owner, How Fast to Trade, Bid-Ask Bounce, Signing the Tape, The Queue Race, Limit Order Book, Selling Against the Clock, Quoting with Inventory |
+| **Algorithms for Research Code** | The Dropped Packet, Best Single Trade, Pairs That Net to a Target, Rolling Minimum, The k Largest, Running Median, As-Of Join, Reservoir Sampling, Merging Feeds, Overlapping Positions, Fast Recurrence, Sliding Median, Kendall's Tau, Longest Stable Window |
+| **C++ for Low Latency** | Bit Tricks, Ring Buffer, Prices as Integer Ticks, Latency Histogram, Top of Book from Level Updates, Order-Rate Throttle, Order Slot Pool, Gap Recovery on a Sequenced Feed, Flat Hash Map for Order Ids, Matching Engine, Binary Feed Parser, Lock-Free SPSC Queue |
 
 ## Reading list
 The syllabus draws on these. The problems are written from scratch; the books are where to read more.

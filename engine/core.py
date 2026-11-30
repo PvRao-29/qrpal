@@ -16,7 +16,9 @@ CACHE_DIR = os.path.join(ROOT, ".cache")
 HARNESS = os.path.join(ROOT, "engine", "harness.py")
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from engine import cpp      # C++ problems: build, run, grade (needs ROOT on the path, hence here)
 
+EXT = {"python": "py", "cpp": "cpp"}        # a problem's language -> the extension of its starter.* and solution.*
 _lock = threading.Lock()
 _problem_cache = {}
 _run_slots = threading.BoundedSemaphore(2)   # at most two solution processes at a time, however fast Run is clicked
@@ -39,6 +41,15 @@ def parse_frontmatter(text):
 
 def _tags(meta):
     return [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+
+
+def _language(meta):
+    """`language:` in a problem's frontmatter: "python" (the default) or "cpp"."""
+    return "cpp" if meta.get("language", "python").lower() in ("cpp", "c++") else "python"
+
+
+def problem_language(pdir):
+    return _language(parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())[0])
 
 
 def topic_dir(topic):
@@ -73,22 +84,57 @@ def load_drills():
     return out
 
 
+def missing_files(pdir):
+    """The files a problem folder still lacks (an empty list means it is complete and can be served)."""
+    meta, _ = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
+    ext = "cpp" if _language(meta) == "cpp" else "py"
+    need = ["tests.py", f"starter.{ext}", f"solution.{ext}"] + (["driver.cpp"] if ext == "cpp" else [])
+    return [f for f in need if not os.path.isfile(os.path.join(pdir, f))]
+
+
+def incomplete_problems():
+    """Problem folders with a problem.md that are not ready (half-written): [(topic/slug, [missing files])]."""
+    out = []
+    for slug in sorted(os.listdir(PROBLEMS_DIR)):
+        tdir = os.path.join(PROBLEMS_DIR, slug)
+        if not os.path.isdir(tdir):
+            continue
+        for p in sorted(os.listdir(tdir)):
+            pdir = os.path.join(tdir, p)
+            if os.path.isfile(os.path.join(pdir, "problem.md")):
+                miss = missing_files(pdir)
+                if miss:
+                    out.append((f"{slug}/{p}", miss))
+    return out
+
+
+def _order(meta):
+    try:
+        return int(meta.get("order", 99))
+    except ValueError:
+        return 99
+
+
 def list_topics():
-    """Every folder in problems/ with a topic.json, in syllabus order, with its problems."""
+    """Every folder in problems/ with a topic.json, in syllabus order, with its complete problems. Folders that are
+    still being written (no tests or reference yet) and topics with an unreadable topic.json are left out."""
     out = []
     for slug in sorted(os.listdir(PROBLEMS_DIR)):
         tdir = os.path.join(PROBLEMS_DIR, slug)
         tfile = os.path.join(tdir, "topic.json")
         if not os.path.isfile(tfile):
             continue
-        info = json.load(open(tfile))
+        try:
+            info = json.load(open(tfile))
+        except ValueError:
+            continue
         probs = []
         for p in sorted(os.listdir(tdir)):
             pdir = os.path.join(tdir, p)
-            if os.path.isfile(os.path.join(pdir, "problem.md")):
+            if os.path.isfile(os.path.join(pdir, "problem.md")) and not missing_files(pdir):
                 meta, _ = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
                 probs.append({"slug": p, "title": meta.get("title", p), "difficulty": meta.get("difficulty", "Medium"),
-                              "order": int(meta.get("order", 99)), "tags": _tags(meta)})
+                              "order": _order(meta), "tags": _tags(meta), "language": _language(meta)})
         probs.sort(key=lambda x: (x["order"], x["title"]))
         try:
             n_drills = len(read_drills(tdir))
@@ -122,6 +168,23 @@ def load_tests_module(pdir):
     return runpy.run_path(os.path.join(pdir, "tests.py"), run_name="tests")
 
 
+def _read_json(path):
+    """A cache file's contents, or None if it is missing or unreadable (e.g. half-written by another process)."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _write_json(path, data):
+    """Write atomically, so a concurrent reader (the server while validate runs) never sees a partial file."""
+    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f)
+    os.replace(tmp, path)
+
+
 def load_notes(topic, slug):
     """The concept notes (derivation, pitfalls, follow-ups) for a problem, or "" if it has none."""
     path = os.path.join(problem_dir(topic, slug), "notes.md")
@@ -131,7 +194,14 @@ def load_notes(topic, slug):
 def load_problem(topic, slug, force=False):
     """Returns the full problem dict, including tests with expected values (generated + cached)."""
     pdir = problem_dir(topic, slug)
-    files = [os.path.join(pdir, f) for f in ("problem.md", "starter.py", "solution.py", "tests.py", "notes.md")] + [HARNESS, os.path.join(ROOT, "engine", "spec.py")]
+    meta, body = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
+    lang = _language(meta)
+    ext = EXT[lang]
+    files = [os.path.join(pdir, f) for f in ("problem.md", f"starter.{ext}", f"solution.{ext}", "tests.py", "notes.md")]
+    if lang == "cpp":       # what runs a C++ problem: its driver and the C++ harness instead of harness.py
+        files += [os.path.join(pdir, "driver.cpp"), os.path.join(ROOT, "engine", "spec.py")] + cpp.SOURCES
+    else:
+        files += [HARNESS, os.path.join(ROOT, "engine", "spec.py")]
     key = _file_hash(*files)
     ck = f"{topic}/{slug}"
     with _lock:
@@ -139,23 +209,23 @@ def load_problem(topic, slug, force=False):
             return _problem_cache[ck]
     os.makedirs(CACHE_DIR, exist_ok=True)
     cache_file = os.path.join(CACHE_DIR, f"{topic}__{slug}.json")
-    if not force and os.path.exists(cache_file):
-        data = json.load(open(cache_file))
+    data = None if force else _read_json(cache_file)
+    if data is not None:
         if data.get("_key") == key:
+            data.setdefault("language", lang)       # caches written before problems had a language
             with _lock:
                 _problem_cache[ck] = data
             return data
 
-    meta, body = parse_frontmatter(open(os.path.join(pdir, "problem.md")).read())
     mod = load_tests_module(pdir)
     tests = mod["tests"]()
     timeout = float(meta.get("timeout", 20))
     need = [i for i, t in enumerate(tests) if "expected" not in t]
     if need:
-        solution = open(os.path.join(pdir, "solution.py")).read()
-        r = execute(solution, [tests[i] for i in need], "record", timeout=max(timeout * 3, 60))
+        solution = open(os.path.join(pdir, f"solution.{ext}")).read()
+        r = execute(solution, [tests[i] for i in need], "record", timeout=max(timeout * 3, 60), lang=lang, pdir=pdir)
         if r.get("compile_error"):
-            raise RuntimeError(f"{ck}: reference solution failed to import:\n{r['compile_error']}")
+            raise RuntimeError(f"{ck}: reference solution failed to {'compile' if lang == 'cpp' else 'import'}:\n{r['compile_error']}")
         for i, res in zip(need, r["results"]):
             if res["status"] != "recorded":
                 raise RuntimeError(f"{ck}: reference solution failed on test '{tests[i]['name']}':\n{res.get('error')}")
@@ -163,15 +233,15 @@ def load_problem(topic, slug, force=False):
     for i, t in enumerate(tests):
         t["i"] = i
     data = {
-        "_key": key, "topic": topic, "slug": slug,
+        "_key": key, "topic": topic, "slug": slug, "language": lang,
         "title": meta.get("title", slug), "difficulty": meta.get("difficulty", "Medium"),
         "refs": meta.get("refs", ""), "minutes": int(meta.get("minutes", 20)), "timeout": timeout,
         "tags": _tags(meta), "has_notes": os.path.isfile(os.path.join(pdir, "notes.md")),
-        "description": body, "starter": open(os.path.join(pdir, "starter.py")).read(),
+        "description": body, "starter": open(os.path.join(pdir, f"starter.{ext}")).read(),
         "tests": tests, "has_scale": "scale" in mod,
         "scale_label": (mod.get("SCALE") or {}).get("label", "n"),
     }
-    json.dump(data, open(cache_file, "w"))
+    _write_json(cache_file, data)
     with _lock:
         _problem_cache[ck] = data
     return data
@@ -189,7 +259,10 @@ def public_problem(p):
 
 # ----------------------------------------------------------------------------- running
 
-def execute(code, tests, mode, timeout=20, extra=None):
+def execute(code, tests, mode, timeout=20, extra=None, lang="python", pdir=None):
+    """Run `code` on `tests` in a subprocess. A C++ problem (lang="cpp") also needs its folder, for driver.cpp."""
+    if lang == "cpp":
+        return cpp.execute(code, pdir, tests, mode, timeout, extra, slots=_run_slots)
     job = {"mode": mode, "tests": tests} | (extra or {})
     with tempfile.TemporaryDirectory() as d:
         sol, jp, out = (os.path.join(d, x) for x in ("solution.py", "job.json", "out.jsonl"))
@@ -256,7 +329,7 @@ def _trim(r, t):
 def run_user(topic, slug, code, mode):
     p = load_problem(topic, slug)
     tests = [t for t in p["tests"] if mode == "submit" or (not t["hidden"] and t["tag"] != "Stretch")]
-    r = execute(code, tests, "test", timeout=p["timeout"])
+    r = execute(code, tests, "test", timeout=p["timeout"], lang=p["language"], pdir=problem_dir(topic, slug))
     if "results" in r:
         r["results"] = [_trim(res, t) for res, t in zip(r["results"], tests)]
     r["mode"] = mode
@@ -308,6 +381,8 @@ def fit(points, key, floor):
 
 def complexity(topic, slug, code):
     pdir = problem_dir(topic, slug)
+    lang = problem_language(pdir)
+    solution = os.path.join(pdir, "solution." + EXT[lang])
     mod = load_tests_module(pdir)
     if "scale" not in mod:
         return {"error": "This problem has no scaling benchmark yet."}
@@ -320,20 +395,21 @@ def complexity(topic, slug, code):
         specs.append(s)
     extra = {"budget": cfg.get("budget", 20), "max_single": cfg.get("max_single", 1.5)}
 
-    ref_key = _file_hash(os.path.join(pdir, "solution.py"), os.path.join(pdir, "tests.py"), HARNESS)
+    ref_key = _file_hash(solution, os.path.join(pdir, "tests.py"),
+                         *([os.path.join(pdir, "driver.cpp")] + cpp.SOURCES if lang == "cpp" else [HARNESS]))
     ref_file = os.path.join(CACHE_DIR, f"{topic}__{slug}__bench.json")
     ref = None
-    if os.path.exists(ref_file):
-        d = json.load(open(ref_file))
-        if d.get("_key") == ref_key:
-            ref = d
+    d = _read_json(ref_file)
+    if d is not None and d.get("_key") == ref_key:
+        ref = d
     if ref is None:
-        ref = execute(open(os.path.join(pdir, "solution.py")).read(), specs, "bench", timeout=60, extra=extra)
-        ref["_key"] = ref_key
-        os.makedirs(CACHE_DIR, exist_ok=True)
-        json.dump(ref, open(ref_file, "w"))
+        ref = execute(open(solution).read(), specs, "bench", timeout=60, extra=extra, lang=lang, pdir=pdir)
+        if "points" in ref:     # a reference that could not be built (no C++ compiler yet) is not worth remembering
+            ref["_key"] = ref_key
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            _write_json(ref_file, ref)
 
-    mine = execute(code, specs, "bench", timeout=extra["budget"] + 15, extra=extra)
+    mine = execute(code, specs, "bench", timeout=extra["budget"] + 15, extra=extra, lang=lang, pdir=pdir)
     if mine.get("compile_error"):
         return {"compile_error": mine["compile_error"]}
     out = {"label": cfg.get("label", "n"), "per_op": cfg.get("per_op", False), "sizes": sizes}

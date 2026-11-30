@@ -1,7 +1,7 @@
 ---
 title: Time to Absorption
 difficulty: Medium
-order: 3
+order: 5
 minutes: 25
 tags: markov chain, absorbing states, linear system
 refs: Conroy, A Collection of Dice Problems, problem 7 and Appendix D (Markov Chain Facts); Zhou, ch. 5.1 (Markov chain); MIT Quant Bible, §7.5

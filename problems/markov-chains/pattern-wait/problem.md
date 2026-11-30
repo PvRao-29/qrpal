@@ -1,7 +1,7 @@
 ---
 title: Waiting for a Pattern
 difficulty: Hard
-order: 8
+order: 10
 minutes: 30
 tags: pattern waiting time, martingale, markov chain
 refs: Conroy, A Collection of Dice Problems, problems 2 and 3; Zhou, ch. 5.1 (Coin triplets) and ch. 5.2 (Coin sequence)

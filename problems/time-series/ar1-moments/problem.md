@@ -1,7 +1,7 @@
 ---
 title: AR(1) Moments
 difficulty: Easy
-order: 1
+order: 2
 minutes: 10
 tags: ar(1), stationarity, forecasting
 refs: Bester, Interview Primer, question 18 (mean and variance of an AR(1)) and appendix C (crib sheet); Max Dama on Automated Trading, §4.8 (Toolbox)

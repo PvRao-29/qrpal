@@ -1,7 +1,7 @@
 ---
 title: Rolling Z-Score
 difficulty: Medium
-order: 3
+order: 4
 minutes: 20
 tags: rolling window, normalisation, running sums
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: normalization); Palomar, Backtesting Portfolios (look-ahead bias)

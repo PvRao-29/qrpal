@@ -1,7 +1,7 @@
 ---
 title: Tracking a Hidden Level
 difficulty: Hard
-order: 8
+order: 11
 minutes: 45
 tags: kalman filter, ema, signal extraction, online algorithms
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: EMA smoothing and fast online algorithms); Bester, Interview Primer, question 18 (AR(1)) and appendix C (crib sheet)

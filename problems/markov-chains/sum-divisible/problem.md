@@ -1,7 +1,7 @@
 ---
 title: Running Sum Divisible by n
 difficulty: Medium
-order: 5
+order: 7
 minutes: 20
 tags: markov chain, modular arithmetic, first-step analysis
 refs: Conroy, A Collection of Dice Problems, problem 35

@@ -1,7 +1,7 @@
 ---
 title: Fitting an AR(1)
 difficulty: Medium
-order: 4
+order: 5
 minutes: 25
 tags: ar(1), ols, mean reversion, unit root
 refs: Bester, Interview Primer, question 18 (the AR(1) process) and section 3.2 (Simple linear regression); Max Dama on Automated Trading, §4.8 (Toolbox: regression)

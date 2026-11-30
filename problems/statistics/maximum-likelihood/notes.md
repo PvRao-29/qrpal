@@ -41,9 +41,8 @@ for \(\theta \ge \max x_i\) and 0 otherwise. Where it is positive it is strictly
 
 ### Follow-ups an interviewer asks next
 - *Is an MLE unbiased?* Not in general: \(\hat\lambda\), \(\hat\sigma^2\) and \(\max x_i\) above are all
-  biased. It is consistent, and asymptotically
-  normal with variance \(1/(n\,I(\theta))\), where \(I\) is the Fisher information; for a coin that is
-  \(p(1-p)/n\).
+  biased. It is consistent, and asymptotically normal with variance \(1/(n\,I(\theta))\), where \(I\) is the
+  Fisher information; for a coin that is \(p(1-p)/n\).
 - *MLE of the mean wait \(1/\lambda\)?* \(\bar x\). The MLE of a function of the parameter is that function
   of the MLE.
 - *How does this relate to least squares?* With normal errors, maximising the likelihood over the mean

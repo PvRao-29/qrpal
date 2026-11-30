@@ -1,7 +1,7 @@
 ---
 title: Information Coefficient
 difficulty: Medium
-order: 7
+order: 8
 minutes: 25
 tags: correlation, rank correlation, signal evaluation
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: IC before and after each transformation) and §5.2 (Simulators: correlation and the information horizon); MIT Quant Bible, §5.1 (Pearson vs Spearman rank correlation)

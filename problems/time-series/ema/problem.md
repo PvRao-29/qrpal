@@ -1,7 +1,7 @@
 ---
 title: Exponential Moving Average
 difficulty: Easy
-order: 2
+order: 3
 minutes: 10
 tags: ema, smoothing, online algorithms
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: EMA smoothing, including the aperiodic version)

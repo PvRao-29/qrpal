@@ -247,5 +247,165 @@
    "ema",
    "signal extraction"
   ]
+ },
+ {
+  "id": "simple-vs-log-returns",
+  "level": 1,
+  "q": "Simple versus log return: define both. Which one adds up over time, and which one adds up across the assets of a portfolio?",
+  "a": "Simple \\(R_t = P_t/P_{t-1} - 1\\), log \\(\\ln(P_t/P_{t-1}) = \\ln(1 + R_t)\\). Log returns add over time (the log of a product of gross returns); simple returns add across assets, weighted by the portfolio weights. Up 100% then down 50%: the simple returns sum to \\(+50\\%\\), the log returns to 0, and the price is back where it started.",
+  "tags": [
+   "returns"
+  ]
+ },
+ {
+  "id": "forward-return-alignment",
+  "level": 1,
+  "q": "A signal uses data up to the close of day \\(t\\). Which return do you score it against, and what goes wrong if you use the return that ended at \\(t\\)?",
+  "a": "The forward return from close \\(t\\) to close \\(t + h\\), stored at \\(t\\). The return that ended at \\(t\\) is already inside the signal, so pairing them is look-ahead: the correlation looks strong and none of it can be traded.",
+  "tags": [
+   "returns",
+   "look-ahead"
+  ]
+ },
+ {
+  "id": "garch-definition",
+  "level": 1,
+  "q": "Write the GARCH(1,1) variance recursion. What do \\(\\omega\\), \\(\\alpha\\) and \\(\\beta\\) control?",
+  "a": "\\(\\sigma^2_t = \\omega + \\alpha\\,r_{t-1}^2 + \\beta\\,\\sigma^2_{t-1}\\): \\(\\alpha\\) is the reaction to the latest squared return, \\(\\beta\\) the memory of the previous forecast, \\(\\omega\\) the anchor. It mean-reverts when \\(\\alpha + \\beta < 1\\); the EWMA is the case \\(\\omega = 0\\), \\(\\alpha + \\beta = 1\\).",
+  "tags": [
+   "garch",
+   "volatility"
+  ]
+ },
+ {
+  "id": "cointegration-def",
+  "level": 1,
+  "q": "What does it mean for two price series to be cointegrated?",
+  "a": "Each is non-stationary (roughly a random walk), but some combination \\(y - a - b\\,x\\) is stationary. That combination, the spread, mean-reverts, and it is what a pairs trade buys and sells.",
+  "tags": [
+   "pairs trading",
+   "mean reversion"
+  ]
+ },
+ {
+  "id": "pacf-def",
+  "level": 1,
+  "q": "What is the partial autocorrelation at lag \\(k\\), and what does it look like for an AR(\\(p\\))?",
+  "a": "The correlation between \\(x_t\\) and \\(x_{t-k}\\) after removing the linear effect of the \\(k - 1\\) values in between, which is the last coefficient of the AR(\\(k\\)) fit. For an AR(\\(p\\)) it is zero beyond lag \\(p\\), while the ordinary autocorrelation keeps decaying.",
+  "tags": [
+   "pacf",
+   "ar(p)"
+  ]
+ },
+ {
+  "id": "ewma-lambda-half-life",
+  "level": 2,
+  "q": "RiskMetrics uses \\(\\lambda = 0.94\\) for daily variance. What is the half-life of its weights, and how much weight does yesterday's squared return get?",
+  "a": "Each weight shrinks by \\(\\lambda\\) per day, so the half-life is \\(\\ln 2/(-\\ln 0.94) \\approx 11.2\\) days, and yesterday's squared return gets \\(1 - \\lambda = 6\\%\\).",
+  "tags": [
+   "volatility",
+   "exponential weighting"
+  ]
+ },
+ {
+  "id": "garch-long-run-forecast",
+  "level": 2,
+  "q": "GARCH(1,1) with \\(\\omega = 0.2\\), \\(\\alpha = 0.1\\), \\(\\beta = 0.7\\). What is the long-run variance, and the expected variance three days ahead if tomorrow's is 3?",
+  "a": "Take expectations: \\(V = \\omega + (\\alpha + \\beta)V\\), so \\(V = 0.2/0.2 = 1\\). The gap to \\(V\\) shrinks by \\(\\alpha + \\beta = 0.8\\) per step: \\(1 + 0.8^2 \\cdot (3 - 1) = 2.28\\).",
+  "tags": [
+   "garch",
+   "forecasting"
+  ]
+ },
+ {
+  "id": "hedge-ratio-ols",
+  "level": 2,
+  "q": "Which hedge ratio \\(b\\) minimises \\(\\mathrm{Var}(y - b\\,x)\\)? Give it for \\(\\rho = 0.8\\), \\(\\sigma_y = 2\\%\\), \\(\\sigma_x = 1.6\\%\\).",
+  "a": "Setting the derivative to zero gives \\(b = \\mathrm{Cov}(x, y)/\\mathrm{Var}(x) = \\rho\\,\\sigma_y/\\sigma_x\\), the OLS slope of \\(y\\) on \\(x\\). Here \\(0.8 \\cdot 2/1.6 = 1\\).",
+  "tags": [
+   "pairs trading",
+   "regression"
+  ]
+ },
+ {
+  "id": "yule-walker-ar2",
+  "level": 2,
+  "q": "Fit an AR(2) by Yule-Walker when the autocorrelations are \\(\\rho_1 = 0.5\\) and \\(\\rho_2 = 0.25\\). What are \\(\\phi_1\\) and \\(\\phi_2\\)?",
+  "a": "Solve \\(\\phi_1 + 0.5\\,\\phi_2 = 0.5\\) and \\(0.5\\,\\phi_1 + \\phi_2 = 0.25\\): \\(\\phi_1 = 0.5\\), \\(\\phi_2 = 0\\). Since \\(\\rho_2 = \\rho_1^2\\), this is the AR(1) pattern, and the second lag adds nothing (the PACF at lag 2 is 0).",
+  "tags": [
+   "yule-walker",
+   "pacf"
+  ]
+ },
+ {
+  "id": "kalman-hedge-gain",
+  "level": 2,
+  "q": "A Kalman filter tracks \\(\\beta_t\\) in \\(y_t = \\beta_t x_t + v_t\\) (noise variance \\(r\\)), with predicted variance \\(S\\). What is the gain, and what happens when \\(x_t = 0\\)?",
+  "a": "\\(K = S\\,x_t/(x_t^2 S + r)\\): the pair is worth \\(x_t^2/r\\) units of precision about \\(\\beta\\). At \\(x_t = 0\\) the gain is 0 and the belief only widens (\\(P = S\\)), because \\(y_t\\) carries no information about \\(\\beta\\).",
+  "tags": [
+   "kalman filter",
+   "pairs trading"
+  ]
+ },
+ {
+  "id": "full-sample-hedge-trap",
+  "level": 3,
+  "q": "A pairs backtest regresses \\(y\\) on \\(x\\) over the whole sample and then trades the spread's z-score from day one. What is wrong?",
+  "a": "Look-ahead: OLS chose the hedge ratio using future prices, so the in-sample spread is the smallest, most mean-reverting combination there is, and the early trades knew how the relationship would turn out. Refit on a trailing window, or filter \\(b\\) online, so each trade uses only the past.",
+  "tags": [
+   "pairs trading",
+   "look-ahead"
+  ]
+ },
+ {
+  "id": "spurious-regression",
+  "level": 3,
+  "q": "You regress one random walk on an independent one, 250 points. How often is \\(|t| > 1.96\\), and what half-life does the spread show?",
+  "a": "About 85% of the time in simulation, and the residual's \\(\\hat\\phi \\approx 0.97\\) suggests a half-life near 20 periods. Both are artefacts: the residual of two unrelated walks is itself a random walk. Test it for a unit root with Engle-Granger critical values (about \\(-3.34\\) at 5%, not \\(-2.86\\)).",
+  "tags": [
+   "pairs trading",
+   "unit root"
+  ]
+ },
+ {
+  "id": "yule-walker-stationary",
+  "level": 3,
+  "q": "Why is a Yule-Walker AR fit (autocovariances with divisor \\(n\\)) always stationary, when an OLS fit need not be?",
+  "a": "With divisor \\(n\\) the sample autocovariances form a positive definite sequence, so every Levinson step has \\(|\\kappa_k| < 1\\) and the prediction variance stays positive; reflection coefficients inside \\((-1, 1)\\) put every root outside the unit circle. OLS has no such constraint (it can return \\(\\hat\\phi > 1\\)), but it is less biased in short samples.",
+  "tags": [
+   "yule-walker",
+   "ar(p)"
+  ]
+ },
+ {
+  "id": "innovations-tuning",
+  "level": 3,
+  "q": "A Kalman filter's standardised innovations have lag-1 autocorrelation \\(+0.4\\). Is \\(q/r\\) too large or too small? And what if their variance is 4?",
+  "a": "Too small: the state adapts too slowly, so forecast errors persist. A variance of 4 means the assumed noise is too small overall: multiplying \\(q\\), \\(r\\) and \\(p_0\\) by \\(c\\) leaves the estimates unchanged and divides the innovation variance by \\(c\\), so scale them up by about 4.",
+  "tags": [
+   "kalman filter",
+   "online algorithms"
+  ]
+ },
+ {
+  "id": "garch-root-time",
+  "level": 3,
+  "q": "Right after a volatility spike, is \\(\\sigma_{t+1}\\sqrt{h}\\) a good \\(h\\)-day risk forecast under GARCH(1,1) with \\(\\alpha + \\beta < 1\\)?",
+  "a": "No, it is too high: the expected variance decays back toward the long-run level at rate \\(\\alpha + \\beta\\), so the \\(h\\)-day variance is the sum of declining forecasts, less than \\(h\\,\\sigma^2_{t+1}\\). Root-time scaling matches the EWMA (\\(\\alpha + \\beta = 1\\), flat forecasts), not a mean-reverting model.",
+  "tags": [
+   "garch",
+   "volatility scaling"
+  ]
+ },
+ {
+  "id": "homoskedastic-vr-test",
+  "level": 3,
+  "q": "Returns are uncorrelated but their volatility clusters. Does the homoskedastic variance-ratio z-test reject at the 5% level about 5% of the time?",
+  "a": "No, more often: in simulation (GARCH with \\(\\alpha = 0.1\\), \\(\\beta = 0.88\\), \\(T = 1000\\)) it rejects 10 to 13% of the time, because clustering inflates the variance of the sample autocorrelations. Use the heteroskedasticity-robust z-statistic.",
+  "tags": [
+   "variance ratio",
+   "autocorrelation",
+   "random walk"
+  ]
  }
 ]

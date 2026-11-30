@@ -1,0 +1,261 @@
+[
+ {
+  "id": "reference-vs-pointer",
+  "level": 1,
+  "q": "What is the difference between a reference `long long& r = x;` and a pointer `long long* p = &x;`?",
+  "a": "A reference is another name for `x`: bound once, never null, never re-seated. A pointer is a value holding an address: it can be null, can be changed to point elsewhere, and can outlive the object it points to.",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "heap-on-hot-path",
+  "level": 1,
+  "q": "Why does low-latency code avoid heap allocation after start-up?",
+  "a": "A stack allocation is one register adjustment. The heap allocator is usually tens of nanoseconds, but now and then it takes a lock or a page fault and costs microseconds, at a moment you do not choose. So containers are sized once and reused.",
+  "tags": [
+   "memory",
+   "fixed capacity"
+  ]
+ },
+ {
+  "id": "raii",
+  "level": 1,
+  "q": "What is RAII, and name three standard types that use it.",
+  "a": "Resource Acquisition Is Initialisation: an object owns a resource and its destructor releases it, on every way out of the scope, exceptions included. `std::vector` (memory), `std::unique_ptr` (an object), `std::lock_guard` (a mutex).",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "reserve",
+  "level": 1,
+  "q": "What does `v.reserve(n)` do to a `std::vector`, and what does it not do?",
+  "a": "It allocates capacity for at least `n` elements, so `push_back` will not reallocate until the size passes `n`. It does not change `size()` or construct any elements: that is `resize(n)`.",
+  "tags": [
+   "memory",
+   "fixed capacity"
+  ]
+ },
+ {
+  "id": "array-vs-vector",
+  "level": 1,
+  "q": "`std::array<long long, 8>` versus `std::vector<long long>(8)`: where does the data live?",
+  "a": "The array's size is a compile-time constant and its 64 bytes sit inline, on the stack or inside the object that holds it: no heap. The vector is a pointer, a size and a capacity, with the elements in a separate heap block.",
+  "tags": [
+   "memory",
+   "fixed capacity"
+  ]
+ },
+ {
+  "id": "optional-not-sentinel",
+  "level": 1,
+  "q": "Why return `std::optional<long long>` for \"best bid\" instead of \\(-1\\) when the side is empty?",
+  "a": "Every `long long` is a legal value somewhere (negative prices exist, 0 is a quantity), so a sentinel can collide with real data; `std::nullopt` is out of band and the type makes the caller check. It costs 16 bytes instead of 8: the value plus a flag, padded.",
+  "tags": [
+   "order book",
+   "data structures"
+  ]
+ },
+ {
+  "id": "const-reference",
+  "level": 1,
+  "q": "Why write `double vwap(const std::vector<Fill>& fills)` rather than `double vwap(std::vector<Fill> fills)`?",
+  "a": "Pass by value copies the vector on every call: an allocation plus \\(O(n)\\) copying. `const&` passes an address and promises not to modify the input, so the call is free whatever the size.",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "cache-line",
+  "level": 1,
+  "q": "How big is a cache line, and why should you care?",
+  "a": "64 bytes on x86 servers (Apple's M chips report 128). Memory moves between RAM and cache in whole lines, so touching one byte loads all 64: a contiguous array uses every byte it pays for (8 `long long`s per line), a linked structure wastes most of each line.",
+  "tags": [
+   "cache"
+  ]
+ },
+ {
+  "id": "constexpr",
+  "level": 1,
+  "q": "What does `constexpr` mean on a variable, and on a function?",
+  "a": "A `constexpr` variable is a compile-time constant, usable as an array size or template argument (`constexpr std::size_t N = 1 << 10;`). A `constexpr` function can be evaluated by the compiler when its arguments are constants, and runs normally otherwise.",
+  "tags": [
+   "fixed capacity"
+  ]
+ },
+ {
+  "id": "container-costs",
+  "level": 2,
+  "q": "Lookup and insert costs: `std::vector`, `std::map`, `std::unordered_map`?",
+  "a": "Vector: index \\(O(1)\\), `push_back` amortised \\(O(1)\\), insert in the middle \\(O(n)\\). Map: \\(O(\\log n)\\), one dependent pointer hop per tree level. Unordered map: \\(O(1)\\) on average (\\(O(n)\\) worst case), a hash then a pointer chase. Both maps allocate a node per insert.",
+  "tags": [
+   "data structures"
+  ]
+ },
+ {
+  "id": "map-order-book",
+  "level": 2,
+  "q": "Why is a `std::map<long long, long long>` a slow order book for a liquid instrument?",
+  "a": "Each level is a separate heap node: \\(\\log n\\) dependent pointer hops per lookup, each a likely cache miss (around 100 ns from main memory), plus an allocation per new level. With prices in a known band, `qty[price - min]` is one load and the best price a remembered index.",
+  "tags": [
+   "order book",
+   "cache"
+  ]
+ },
+ {
+  "id": "power-of-two-mask",
+  "level": 2,
+  "q": "Why give a ring buffer a power-of-two capacity \\(N\\)?",
+  "a": "For unsigned `i`, `i % N == (i & (N - 1))`: one AND instead of a division (tens of cycles on older x86 cores, several on the newest). And 64-bit counters that only ever increase can wrap harmlessly, because \\(2^{64}\\) is a multiple of \\(N\\).",
+  "tags": [
+   "powers of two",
+   "bit manipulation",
+   "queues"
+  ]
+ },
+ {
+  "id": "struct-padding",
+  "level": 2,
+  "q": "`struct S { char a; long long b; char c; };` What is `sizeof(S)` on a 64-bit machine, and how do you shrink it?",
+  "a": "24: `b` needs 8-byte alignment, so 7 bytes of padding follow `a`, and 7 more follow `c` so that the size is a multiple of 8. Ordering the members largest first (`b, a, c`) gives 16.",
+  "tags": [
+   "memory",
+   "cache"
+  ]
+ },
+ {
+  "id": "move-vs-copy",
+  "level": 2,
+  "q": "Cost of copying versus moving a `std::vector<long long>` of \\(10^6\\) elements?",
+  "a": "A copy allocates 8 MB and copies it: \\(O(n)\\). A move steals the pointer, size and capacity: \\(O(1)\\), leaving the source valid but unspecified (empty in practice). `std::move` itself only casts; the move happens in the constructor or assignment it selects.",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "noexcept-move",
+  "level": 2,
+  "q": "Why should a move constructor be marked `noexcept`?",
+  "a": "When a vector grows it must not lose elements if a move throws halfway, so it moves only if the move is `noexcept` and copies otherwise (checked here: a type with a plain move constructor was copied on growth). Also, an exception escaping a `noexcept` function calls `std::terminate`.",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "midpoint-in-ticks",
+  "level": 2,
+  "q": "Bid 10001 ticks, ask 10002 ticks. How do you keep the midpoint exact without floating point?",
+  "a": "Store it in half-ticks: `bid + ask` = 20003 half-ticks, that is 10001.5 ticks. `(bid + ask) / 2` truncates to 10001, which is the bid: a silent error.",
+  "tags": [
+   "integer arithmetic",
+   "prices"
+  ]
+ },
+ {
+  "id": "fee-intermediate-overflow",
+  "level": 2,
+  "q": "Why can't `fee = notional_nanos * bps / 100000000000` be computed in `long long`, even though the fee is small?",
+  "a": "A notional near \\(9 \\times 10^{18}\\) nanos times up to \\(10^4\\) bps is about \\(9 \\times 10^{22}\\), far past \\(2^{63} \\approx 9.2 \\times 10^{18}\\): the intermediate overflows (undefined for signed types). Use `__int128`, or split the notional as \\(q \\cdot 10^{11} + r\\) first.",
+  "tags": [
+   "integer overflow",
+   "integer arithmetic"
+  ]
+ },
+ {
+  "id": "branch-prediction",
+  "level": 2,
+  "q": "What does a mispredicted branch cost, and which branches are nearly free?",
+  "a": "Roughly 15 to 20 cycles on current cores: the pipeline is flushed and refilled. A branch that almost always goes the same way (an error check, \"book not crossed\") is predicted correctly and costs about nothing; data-dependent, random branches are the expensive ones.",
+  "tags": [
+   "latency"
+  ]
+ },
+ {
+  "id": "spsc-memory-order",
+  "level": 2,
+  "q": "Single-producer single-consumer ring: which memory orders do push and pop need?",
+  "a": "Producer: write the slot, then `tail.store(t + 1, release)`. Consumer: `tail.load(acquire)` before reading the slot, then `head.store(h + 1, release)`, which the producer reads with acquire. Release then acquire makes the slot's contents visible before the index that publishes it; each side reads its own index relaxed.",
+  "tags": [
+   "concurrency",
+   "atomics",
+   "queues"
+  ]
+ },
+ {
+  "id": "dangling-after-push-back",
+  "level": 3,
+  "q": "`long long& r = v[0]; v.push_back(x);` Is `r` still safe to read?",
+  "a": "Not if `push_back` exceeded the capacity: the elements moved to a new block and the old one was freed, so `r` dangles and reading it is undefined. In a test here it read 5 where the element was 1, and even the checked build said nothing. Reserve first, or keep an index.",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "id": "signed-overflow-folded",
+  "level": 3,
+  "q": "`bool grows(int x) { return x + 1 > x; }` What can it return for `x == INT_MAX`?",
+  "a": "`true`. Signed overflow is undefined behaviour, so the compiler may assume `x + 1` never wraps and fold the comparison to `true`; at `-O2` on this machine it did. Unsigned arithmetic wraps by definition, which is why bit tricks use `std::uint64_t`.",
+  "tags": [
+   "integer overflow"
+  ]
+ },
+ {
+  "id": "unsigned-countdown",
+  "level": 3,
+  "q": "What is wrong with `for (std::size_t i = n - 1; i >= 0; --i)`?",
+  "a": "An unsigned value is always \\(\\ge 0\\), so the loop never ends: after 0, `--i` wraps to \\(2^{64} - 1\\) and indexes far out of range. With `n == 0`, `n - 1` is already huge. Write `for (std::size_t i = n; i-- > 0;)`.",
+  "tags": [
+   "integer overflow"
+  ]
+ },
+ {
+  "id": "false-sharing",
+  "level": 3,
+  "q": "Two threads each increment their own atomic counter, and the counters are neighbouring members of one struct. Correct? Fast?",
+  "a": "Correct, and slow: both counters share a cache line, so every write steals the line from the other core (false sharing). Here, \\(5 \\times 10^7\\) increments each took 0.59 s with the counters 8 bytes apart and 0.08 s with them 64 bytes apart. Fix with `alignas(64)`.",
+  "tags": [
+   "cache",
+   "concurrency"
+  ]
+ },
+ {
+  "id": "unordered-map-rehash",
+  "level": 3,
+  "q": "An `std::unordered_map` rehashes. Are references to its elements still valid? Iterators? Compare with a `std::vector` that reallocates.",
+  "a": "References and pointers stay valid, because each element is its own node and does not move (checked here); iterators are invalidated. A vector's reallocation moves the elements, so it invalidates references, pointers and iterators alike.",
+  "tags": [
+   "hashing",
+   "memory"
+  ]
+ },
+ {
+  "id": "negative-division",
+  "level": 3,
+  "q": "What are `-7 / 2` and `-7 % 2` in C++, and in Python?",
+  "a": "C++ truncates toward zero: \\(-3\\) and \\(-1\\). Python floors: \\(-4\\) and \\(1\\). So rounding a negative price down to a grid with `/` is wrong in C++ unless you correct for the sign; testing \"is it a multiple\" with `% == 0` works in both.",
+  "tags": [
+   "integer arithmetic",
+   "prices"
+  ]
+ },
+ {
+  "id": "double-price-keys",
+  "level": 3,
+  "q": "How can a `std::map<double, long long>` book end up with two levels for one price?",
+  "a": "Two computations of the same decimal price can differ in the last bit (`0.1 + 0.2 != 0.3`; `1.15 / 0.05` is 22.999999999999996), so keys that should be equal are not. Integer ticks compare exactly.",
+  "tags": [
+   "prices",
+   "order book"
+  ]
+ },
+ {
+  "id": "division-by-zero-arm",
+  "level": 3,
+  "q": "What happens on integer division by zero?",
+  "a": "Undefined behaviour, and it shows up differently per platform: x86 raises a hardware exception (`SIGFPE`), while on this ARM Mac `7 / 0` quietly returned 0. A test that passes on one machine proves nothing about the other: check the divisor.",
+  "tags": [
+   "integer arithmetic"
+  ]
+ }
+]

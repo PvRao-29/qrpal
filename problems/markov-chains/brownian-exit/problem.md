@@ -1,7 +1,7 @@
 ---
 title: Brownian Exit
 difficulty: Medium
-order: 7
+order: 9
 minutes: 25
 tags: brownian motion, stopping time, martingale, reflection principle
 refs: Zhou, ch. 5.4 (Brownian motion; Stopping time/first passage time)

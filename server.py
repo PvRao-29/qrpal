@@ -107,7 +107,7 @@ def write_probe(body):
              f"- time on clock: {body.get('elapsed', '?')}",
              f"- help level: **{level}** — {LEVELS.get(level, '')}", "",
              "## Candidate's note", body.get("note") or "(none)", "",
-             "## Candidate's code", "```python", body.get("code", ""), "```", "", "## Last run"]
+             "## Candidate's code", "```" + p["language"], body.get("code", ""), "```", "", "## Last run"]
     if not res:
         lines.append("(not run yet)")
     elif res.get("compile_error"):
@@ -201,7 +201,8 @@ class Handler(BaseHTTPRequestHandler):
         def save():  # only called after problem_dir() has checked that topic/slug is a real problem
             d = os.path.join(WORK, topic)
             os.makedirs(d, exist_ok=True)
-            open(os.path.join(d, slug + ".py"), "w").write(body.get("code", ""))
+            ext = core.EXT[core.problem_language(core.problem_dir(topic, slug))]     # .py, or .cpp for a C++ problem
+            open(os.path.join(d, f"{slug}.{ext}"), "w").write(body.get("code", ""))
 
         if self.path == "/api/run":
             def go():

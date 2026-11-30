@@ -58,7 +58,11 @@ try { applyTheme(JSON.parse(localStorage.getItem('theme') || '"midnight"')); } c
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{display:flex;flex-direction:column}
+body{display:flex;flex-direction:column;overflow:hidden}
+html{overflow:hidden}
+/* The app scrolls inside its panels, never the window. Positioned scrollers also contain KaTeX's absolutely positioned
+   accessibility copies of each formula, which otherwise stretch the document and let the whole app scroll away. */
+#page,#panes,#bottom,#left,#right,#drawer,.modal .card{position:relative}
 [hidden]{display:none !important}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -146,15 +150,49 @@ h3{font-size:15px;margin:20px 0 6px}
 table.list{width:100%;border-collapse:collapse}
 table.list th{color:var(--muted);font-weight:500;font-size:12px;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
 table.list td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
-table.list tr.row{cursor:pointer}
+table.list tr.row{cursor:pointer;display:table-row;margin:0}   /* not the flex .row used for button rows */
 table.list tr.row:hover td{background:var(--panel2)}
-table.list .st{width:26px;text-align:center;font-weight:700}
+table.list .st{width:52px;text-align:center;font-weight:700}
+table.list .ttl{width:auto}
+table.list.fixed{table-layout:fixed}
+table.list.fixed .ttl{width:38%}
+table.list.fixed .tcol{width:17%}
+table.list.fixed .dcol{width:96px}
+table.list.fixed .lcol{width:76px;text-align:right}
+table.list.fixed td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.list.fixed .ttl{white-space:normal}
 .st.done{color:var(--green)}.st.help{color:var(--yellow)}.st.due{color:var(--accent)}.st.tried{color:var(--muted)}
 table.list .ttl{font-weight:550}
 table.list .tags{color:var(--muted);font-size:12px}
 table.list .num{color:var(--muted);font-size:12px;white-space:nowrap}
 .tier-h{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
-.tier-h span{color:var(--muted);font-size:13px}
+.tier-h span.cnt{color:var(--muted);font-size:13px;font-weight:600}
+.tier-h .bar{width:140px}
+/* ---------- completion: checkboxes, counts, bars ---------- */
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--gutter);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;font-weight:900;line-height:1;color:transparent;flex:none;vertical-align:middle;transition:background .1s,border-color .1s}
+.chk:hover{border-color:var(--green);color:color-mix(in srgb,var(--green) 55%,transparent)}
+.chk.done{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.chk.help{background:var(--yellow);border-color:var(--yellow);color:var(--on-accent)}
+.chk.tried{border-style:dashed}
+.chk.done:hover,.chk.help:hover{filter:brightness(1.1)}
+.pill.due{color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);font-weight:600;margin-left:8px}
+.bar.big{height:10px;border-radius:5px}
+.bar.Easy>i{background:var(--teal)}.bar.Medium>i{background:var(--yellow)}.bar.Hard>i{background:var(--red)}
+.prog{display:flex;flex-direction:column;gap:5px}
+.prog .row1{display:flex;align-items:baseline;gap:8px}
+.prog .pnum{font-weight:750;font-size:14px}
+.prog .pct{margin-left:auto;color:var(--muted);font-size:12px}
+.hero{display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:26px;align-items:center;margin:18px 0 6px}
+.hero .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.hero .bigcount{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.hero .bigcount span{font-size:17px;color:var(--muted);font-weight:600;letter-spacing:0}
+.hero .v{font-size:16px;font-weight:650;margin:0 0 10px}
+.tiers{display:grid;gap:12px}
+.tierline{display:grid;grid-template-columns:72px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.tierline .cnt{text-align:right;font-weight:650}
+.tierline .cnt span{color:var(--muted);font-weight:400}
+.donebadge{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--on-green);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:none}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px;align-items:center}
 .filters input{flex:1;min-width:200px}
 details.crib{margin-top:26px}
@@ -261,7 +299,7 @@ tr.bad td{background:color-mix(in srgb,var(--red) 15%,transparent)}
 #drawer li.on{background:var(--panel3)}
 #drawer .dd{width:8px;height:8px;border-radius:50%;flex:none}
 .dd.Easy{background:var(--teal)}.dd.Medium{background:var(--yellow)}.dd.Hard{background:var(--red)}
-#drawer .st{margin-left:auto}
+#drawer .chk{margin-left:auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal.on{display:flex}
 .modal .card{width:min(580px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px var(--shadow)}
@@ -354,7 +392,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--pan
   <section id="left">
     <div class="crumbs">
       <button class="iconbtn" id="listBtn" title="Problems in this topic">☰</button>
-      <a id="crumbTopic" href="#/"></a><span>›</span><span class="cur" id="crumbTitle"></span>
+      <a id="crumbTopic" href="#/"></a><span>›</span><span class="cur" id="crumbTitle"></span><span class="pill tag" id="crumbProg" title="Problems solved in this topic"></span>
       <span class="spacer"></span>
       <button class="iconbtn" id="prevBtn" title="Previous problem">‹</button>
       <button class="iconbtn" id="nextBtn" title="Next problem">›</button>
@@ -532,12 +570,39 @@ function statusOf(k){
   const st = store.get('stat:' + k, null);
   return st && st.submits ? 'tried' : 'todo';
 }
-const ST = {done:['✓','Solved'], help:['✓','Solved with help'], due:['↻','Due for review'], tried:['•','Attempted'], todo:['','Not started']};
-const stIcon = k => { const s = statusOf(k); return `<span class="st ${s}" title="${ST[s][1]}">${ST[s][0]}</span>`; };
+// Completion, NeetCode-style: a checkbox on every problem (click it to mark done or not done by hand), counts and bars
+// at every level. Review state is shown separately, so a solved problem never looks unfinished.
+const ST = {done:'Solved', help:'Solved with help', tried:'Attempted, not solved yet', todo:'Not started'};
+function chk(k){
+  const sv = solved(k), st = store.get('stat:' + k, null);
+  const s = sv ? (sv.assisted ? 'help' : 'done') : (st && st.submits ? 'tried' : 'todo');
+  return `<span class="chk ${s}" data-check="${k}" role="checkbox" aria-checked="${!!sv}" title="${ST[s]} · click to mark as ${sv ? 'not done' : 'done'}">✓</span>`;
+}
+const dueTag = k => isDue(k) ? '<span class="pill due" title="Solved; due for a review">↻ review due</span>' : '';
+const nSolved = (t, ps) => (ps || t.problems).filter(p => solved(t.slug + '/' + p.slug)).length;
+const pctOf = (n, tot) => tot ? Math.round(100 * n / tot) : 0;
+function prog(n, tot, cls=''){
+  return `<div class="prog"><div class="row1"><span class="pnum">${n} / ${tot}</span><span class="pct">${pctOf(n, tot)}%</span></div><div class="bar ${cls}"><i style="width:${tot ? 100 * n / tot : 0}%"></i></div></div>`;
+}
+function tierLines(list){   // list of {p, k}: one bar per difficulty
+  return TIERS.map(([d]) => { const ps = list.filter(x => x.p.difficulty === d); if (!ps.length) return '';
+    const n = ps.filter(x => solved(x.k)).length;
+    return `<div class="tierline"><span class="pill ${d}">${d}</span><div class="bar ${d}"><i style="width:${100 * n / ps.length}%"></i></div><span class="cnt">${n} <span>/ ${ps.length}</span></span></div>`; }).join('');
+}
+function toggleSolved(k){
+  if (solved(k)) { store.set('solved:' + k, null); store.set('reviewing:' + k, null); toast('Marked as not done.', 2500); }
+  else {
+    store.set('solved:' + k, {at: Date.now(), first: Date.now(), time: null, assisted: false, manual: true, box: 1, due: Date.now() + P_DAYS[1] * DAY});
+    toast('Marked as done by hand. It comes back for review in a week.', 3500);
+  }
+  refreshBadges();
+  if (view.name === 'problem') { if (key() === k) { renderDesc(); renderNotes(); } updateCrumb(); if ($('#drawer').classList.contains('on')) openDrawer(); }
+  else { const y = $('#page').scrollTop; route(); $('#page').scrollTop = y; }
+}
 function markSolved(k){
   const prev = solved(k) || {}, help = store.get('help:' + k, 0) || 0;
   const assisted = !!store.get('notes:' + k, false) || help >= 3;
-  const box = assisted ? 0 : Math.min((prev.box ?? -1) + 1, P_DAYS.length - 1);
+  const box = assisted ? 0 : Math.min((prev.box ?? 0) + 1, P_DAYS.length - 1);   // clean: 1 week, then 3 weeks, 2 months...
   const rec = {at: Date.now(), first: prev.first || prev.at || Date.now(), time: fmt(elapsedMs()), assisted, box, due: Date.now() + P_DAYS[box] * DAY};
   store.set('solved:' + k, rec);
   ['reviewing:', 'notes:', 'help:'].forEach(x => store.set(x + k, null));
@@ -627,45 +692,55 @@ function pageRoadmap(){
   showPage('roadmap', `
     <h1>Quant research, from the ground up</h1>
     <p class="lead">Each topic is a module: a lesson that starts from zero, concept drills that keep coming back until they stick, and problems from warm-up to hard. Derive the answer on paper, then prove it in code against hidden parameters.</p>
+    <div class="card hero">
+      <div><div class="k">Overall progress</div><div class="bigcount">${done} <span>/ ${all.length} solved</span></div>
+        <div class="bar big" style="margin-top:14px"><i style="width:${all.length ? 100 * done / all.length : 0}%"></i></div><div class="hint" style="margin-top:6px">${pctOf(done, all.length)}% complete</div></div>
+      <div class="tiers">${tierLines(all)}</div>
+      <div><div class="k">Next on the path</div><div class="v">${nx ? esc(nx.label) : 'Everything is solved 🎉'}</div>${nx ? `<button class="primary" data-go="${nx.href}">Continue</button>` : ''}</div>
+    </div>
     <div class="kpis">
-      <div class="card kpi"><div class="k">Next on the path</div><div class="v">${nx ? esc(nx.label) : 'Everything is solved'}</div>${nx ? `<button class="primary" data-go="${nx.href}">Continue</button>` : ''}</div>
-      <div class="card kpi"><div class="k">Problems solved</div><div class="v">${done} <span class="hint">of ${all.length}</span></div>${progress(done, all.length)}</div>
       <div class="card kpi"><div class="k">Due for review</div><div class="v">${dueP.length} <span class="hint">problem${dueP.length === 1 ? '' : 's'}</span></div>${dueP.length ? '<button data-go="#/review">Review</button>' : '<span class="hint">Solved problems return on a schedule.</span>'}</div>
       <div class="card kpi"><div class="k">Concept drills</div><div class="v">${dc.due} due <span class="hint">· ${dc.mastered}/${dc.total} mastered</span></div>${dc.total ? '<button data-go="#/drills">Drill</button>' : '<span class="hint">No cards yet.</span>'}</div>
     </div>
-    ${stages().map((s, i) => `<div class="stage"><div class="stage-h"><span class="n">${i + 1}</span><b>${esc(s.title)}</b><span class="hint">${esc(s.blurb)}</span></div>
-      <div class="grid g3">${s.ts.map(t => { n++; const tot = t.problems.length, d = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length, dk = t.drills ? drillCounts(t.slug) : null;
+    ${stages().map((s, i) => { const sp = s.ts.flatMap(t => t.problems.map(p => ({p, k: t.slug + '/' + p.slug}))), sd = sp.filter(x => solved(x.k)).length;
+      return `<div class="stage"><div class="stage-h"><span class="n">${i + 1}</span><b>${esc(s.title)}</b><span class="hint">${esc(s.blurb)}</span><span class="pill tag" style="margin-left:auto">${sd} / ${sp.length} solved</span></div>
+      <div class="grid g3">${s.ts.map(t => { n++; const tot = t.problems.length, d = nSolved(t), dk = t.drills ? drillCounts(t.slug) : null;
         const cpp = t.problems.some(p => p.language === 'cpp');
         return `<div class="card tcard ${tot && d === tot ? 'done' : ''}" data-go="#/topic/${t.slug}">
-          <div class="t"><span class="hint">${n}</span>${esc(t.name)}${cpp ? '<span class="pill lang">C++</span>' : ''}</div>
+          <div class="t"><span class="hint">${n}</span>${esc(t.name)}${cpp ? '<span class="pill lang">C++</span>' : ''}${tot && d === tot ? '<span class="donebadge" title="Every problem solved">✓</span>' : ''}</div>
           <div class="d">${esc(t.tagline)}</div>
-          ${progress(d, tot)}
-          <div class="m"><span>${d}/${tot} solved</span>${t.has_lesson ? `<span>· lesson${store.get('lesson:' + t.slug) ? ' ✓' : ''}</span>` : ''}${dk ? `<span>· ${dk.due ? dk.due + ' drills due' : dk.mastered + '/' + dk.total + ' drills'}</span>` : ''}</div>
-        </div>`; }).join('')}</div></div>`).join('')}
+          ${prog(d, tot)}
+          <div class="m">${t.has_lesson ? `<span>${store.get('lesson:' + t.slug) ? '✓ lesson read' : 'lesson not read'}</span>` : ''}${dk ? `<span>· ${dk.mastered}/${dk.total} drills mastered${dk.due ? ` · ${dk.due} due` : ''}</span>` : ''}</div>
+        </div>`; }).join('')}</div></div>`; }).join('')}
     ${topics.length ? '' : '<div class="empty" style="margin-top:20px">No topics found in problems/.</div>'}`);
 }
 
 // ================================================================ topic module
 function problemRows(list, showTopic){
-  return list.map(({t, p, k}) => `<tr class="row" data-go="#/p/${k}"><td class="st">${stIcon(k)}</td><td class="ttl">${esc(p.title)}</td>${showTopic ? `<td class="num">${esc(t.name)}</td>` : ''}<td><span class="pill ${p.difficulty}">${p.difficulty}</span></td><td class="tags">${p.tags.map(esc).join(' · ')}</td><td class="num">${LANG[p.language] || 'Python'}</td></tr>`).join('');
+  return list.map(({t, p, k}) => `<tr class="row" data-go="#/p/${k}"><td class="st">${chk(k)}</td><td class="ttl">${esc(p.title)}${dueTag(k)}</td>${showTopic ? `<td class="num tcol">${esc(t.name)}</td>` : ''}<td class="dcol"><span class="pill ${p.difficulty}">${p.difficulty}</span></td><td class="tags" title="${esc(p.tags.join(' · '))}">${p.tags.map(esc).join(' · ')}</td><td class="num lcol">${LANG[p.language] || 'Python'}</td></tr>`).join('');
 }
 function pageTopic(t){
-  const tot = t.problems.length, d = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length, dk = drillCounts(t.slug), nx = nextInTopic(t);
+  const tot = t.problems.length, d = nSolved(t), dk = drillCounts(t.slug), nx = nextInTopic(t);
   const read = store.get('lesson:' + t.slug);
   const ref = r => typeof r === 'string' ? esc(r) : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
   showPage('roadmap', `
     <div class="crumb"><a href="#/">Roadmap</a> › ${esc(t.name)}</div>
     <h1>${esc(t.name)}</h1><p class="lead">${esc(t.tagline)}</p>
-    <div style="max-width:420px">${progress(d, tot)}<div class="hint" style="margin-top:4px">${d} of ${tot} problems solved</div></div>
+    <div class="card hero" style="grid-template-columns:1fr 1.3fr">
+      <div><div class="k">Module progress</div><div class="bigcount">${d} <span>/ ${tot} solved</span></div>
+        <div class="bar big" style="margin-top:14px"><i style="width:${tot ? 100 * d / tot : 0}%"></i></div>
+        <div class="hint" style="margin-top:6px">${pctOf(d, tot)}% complete · ${t.has_lesson ? (read ? 'lesson read' : 'lesson not read yet') : 'no lesson'}${dk.total ? ` · ${dk.mastered}/${dk.total} drills mastered` : ''}</div></div>
+      <div class="tiers">${tierLines(t.problems.map(p => ({p, k: t.slug + '/' + p.slug})))}</div>
+    </div>
     <div class="steps">
       <div class="card step"><div class="n">Step 1 · Learn</div><div class="t">Lesson</div><div class="d">${t.has_lesson ? 'The topic from zero, with a reading plan into your books.' : 'No lesson written for this topic yet.'}</div>${t.has_lesson ? `<button class="${read ? '' : 'primary'}" data-go="#/lesson/${t.slug}">${read ? 'Read again ✓' : 'Read the lesson'}</button>` : ''}</div>
       <div class="card step"><div class="n">Step 2 · Drill</div><div class="t">Concept cards</div><div class="d">${dk.total ? `${dk.mastered} of ${dk.total} mastered${dk.due ? ` · ${dk.due} due now` : ''}${dk.fresh ? ` · ${dk.fresh} new` : ''}. Quick recall, spaced out over days.` : 'No drill cards for this topic yet.'}</div>${dk.total ? `<button class="${dk.due ? 'primary' : ''}" data-go="#/drills/${t.slug}">Start drilling</button>` : ''}</div>
       <div class="card step"><div class="n">Step 3 · Solve</div><div class="t">Problems</div><div class="d">${nx ? `Next: ${esc(nx.title)}` : 'No problems yet.'}</div>${nx ? `<button class="go" data-go="#/p/${t.slug}/${nx.slug}">${d ? 'Continue' : 'Start'}</button>` : ''}</div>
     </div>
     ${TIERS.map(([diff, name]) => { const ps = tierSort(t).filter(p => p.difficulty === diff); if (!ps.length) return '';
-      const n = ps.filter(p => solved(t.slug + '/' + p.slug)).length;
-      return `<div class="tier-h"><span class="pill ${diff}">${diff}</span><b>${name}</b><span>${n}/${ps.length}</span></div>
-        <table class="list">${problemRows(ps.map(p => ({t, p, k: t.slug + '/' + p.slug})), false)}</table>`; }).join('')}
+      const n = nSolved(t, ps);
+      return `<div class="tier-h"><span class="pill ${diff}">${diff}</span><b>${name}</b><span class="cnt">${n} / ${ps.length}</span><div class="bar ${diff}"><i style="width:${100 * n / ps.length}%"></i></div></div>
+        <table class="list fixed">${problemRows(ps.map(p => ({t, p, k: t.slug + '/' + p.slug})), false)}</table>`; }).join('')}
     ${t.notes ? `<details class="crib"><summary>What to know cold</summary><div class="md">${md(t.notes)}</div></details>` : ''}
     ${t.refs?.length ? `<h3>Read more</h3><ul>${t.refs.map(r => `<li>${ref(r)}</li>`).join('')}</ul>` : ''}`);
 }
@@ -695,7 +770,12 @@ const pf = store.get('pfilter', null) || {q:'', diff:'', status:'', topic:'', la
 function pageProblems(){
   const opts = (vals, sel) => vals.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
   showPage('problems', `
-    <h1>Problems</h1><p class="lead">Every problem in one list. Each asks for the general answer as a function and is graded against hidden parameters.</p>
+    <h1>Problems</h1><p class="lead">Every problem in one list. Each asks for the general answer as a function and is graded against hidden parameters. Tick a box to mark a problem done by hand (for example, solved on paper).</p>
+    <div class="card hero" style="grid-template-columns:1fr 1.3fr">
+      <div><div class="k">Solved</div><div class="bigcount">${allProblems().filter(x => solved(x.k)).length} <span>/ ${allProblems().length}</span></div>
+        <div class="bar big" style="margin-top:14px"><i style="width:${allProblems().length ? 100 * allProblems().filter(x => solved(x.k)).length / allProblems().length : 0}%"></i></div></div>
+      <div class="tiers">${tierLines(allProblems())}</div>
+    </div>
     <div class="filters">
       <input id="pfQ" placeholder="Search title, tag or topic…" value="${esc(pf.q)}">
       <select id="pfTopic">${opts([['', 'All topics'], ...pathTopics().map(t => [t.slug, t.name])], pf.topic)}</select>
@@ -705,7 +785,7 @@ function pageProblems(){
       <button id="mockBtn" title="A random unsolved problem with a fresh timer">🎲 Mock interview</button>
     </div>
     <div class="hint" id="pfCount"></div>
-    <table class="list"><thead><tr><th></th><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Tags</th><th>Language</th></tr></thead><tbody id="pfRows"></tbody></table>`);
+    <table class="list fixed"><thead><tr><th class="st">Status</th><th class="ttl">Problem</th><th class="tcol">Topic</th><th class="dcol">Difficulty</th><th>Tags</th><th class="lcol">Language</th></tr></thead><tbody id="pfRows"></tbody></table>`);
   const draw = () => {
     const q = pf.q.trim().toLowerCase();
     const rows = allProblems().filter(({t, p, k}) => {
@@ -738,7 +818,7 @@ function pageReview(){
   const upcoming = all.filter(x => solved(x.k) && solved(x.k).due && !isDue(x.k)).sort((a, b) => solved(a.k).due - solved(b.k).due).slice(0, 12);
   const byTier = TIERS.map(([d, name]) => { const ps = all.filter(x => x.p.difficulty === d); return [d, name, ps.filter(x => solved(x.k)).length, ps.length]; });
   const dc = drillCounts();
-  const line = x => `<tr class="row" data-go="#/p/${x.k}"><td class="st">${stIcon(x.k)}</td><td class="ttl">${esc(x.p.title)}</td><td class="num">${esc(x.t.name)}</td><td><span class="pill ${x.p.difficulty}">${x.p.difficulty}</span></td>`;
+  const line = x => `<tr class="row" data-go="#/p/${x.k}"><td class="st">${chk(x.k)}</td><td class="ttl">${esc(x.p.title)}</td><td class="num">${esc(x.t.name)}</td><td><span class="pill ${x.p.difficulty}">${x.p.difficulty}</span></td>`;
   showPage('review', `
     <h1>Review</h1><p class="lead">What you have solved comes back here so it stays solved: after 2 days if you needed help, otherwise after a week, then three weeks, then two months.</p>
     <div class="kpis">${byTier.map(([d, name, n, tot]) => `<div class="card kpi"><div class="k">${name} · ${d}</div><div class="v">${n} <span class="hint">of ${tot}</span></div>${progress(n, tot)}</div>`).join('')}
@@ -896,10 +976,10 @@ $$('.tab').forEach(b => b.onclick = () => showTab(b.dataset.t));
 function openDrawer(){
   if (!cur) return;
   const t = topicOf(cur.topic); if (!t) return;
-  $('#drawer').innerHTML = `<h4>${esc(t.name)}</h4><ul>
+  $('#drawer').innerHTML = `<h4>${esc(t.name)} <span class="hint">· ${nSolved(t)} / ${t.problems.length} solved</span></h4><ul>
     ${t.has_lesson ? `<li data-go="#/lesson/${t.slug}">📖 Lesson</li>` : ''}${t.drills ? `<li data-go="#/drills/${t.slug}">⚡ Drills</li>` : ''}<li data-go="#/topic/${t.slug}">▦ Module overview</li></ul>
     ${TIERS.map(([d, name]) => { const ps = tierSort(t).filter(p => p.difficulty === d); return ps.length ? `<h4>${name}</h4><ul>${ps.map(p => { const k = t.slug + '/' + p.slug;
-      return `<li class="${k === key() ? 'on' : ''}" data-go="#/p/${k}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${stIcon(k)}</li>`; }).join('')}</ul>` : ''; }).join('')}`;
+      return `<li class="${k === key() ? 'on' : ''}" data-go="#/p/${k}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${chk(k)}</li>`; }).join('')}</ul>` : ''; }).join('')}`;
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
 }
 function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
@@ -913,6 +993,10 @@ $('#prevBtn').onclick = () => { const p = neighbour(-1); if (p) go(`#/p/${cur.to
 $('#nextBtn').onclick = () => { const p = neighbour(1); if (p) go(`#/p/${cur.topic}/${p.slug}`); };
 
 // ================================================================ workspace: a problem
+function updateCrumb(){
+  const t = cur && topicOf(cur.topic);
+  $('#crumbProg').textContent = t ? `${nSolved(t)} / ${t.problems.length}` : '';
+}
 function leaveProblem(){
   if (!cur) return;
   const t = store.get('timer:' + key(), null);
@@ -944,7 +1028,7 @@ async function openProblem(topic, slug){
   const t = topicOf(topic);
   document.title = p.title + ' · QRPal';
   $('#crumbTopic').textContent = t ? t.name : topic; $('#crumbTopic').href = '#/topic/' + topic; $('#crumbTitle').textContent = p.title;
-  $('#prevBtn').disabled = !neighbour(-1); $('#nextBtn').disabled = !neighbour(1);
+  $('#prevBtn').disabled = !neighbour(-1); $('#nextBtn').disabled = !neighbour(1); updateCrumb();
   renderDesc(); renderCases(); renderNotes();
   cm._loading = true;
   cm.setOption('mode', p.language === 'cpp' ? 'text/x-c++src' : 'python');
@@ -1041,7 +1125,7 @@ async function run(mode){
           : rec.assisted ? `Solved in ${rec.time}, with help. It comes back for a clean attempt ${when}.`
           : `Solved in ${rec.time} 🎉 Notes unlocked. It comes back for review ${when}.`, 6000);
       }
-      if (key() === k) { renderDesc(); renderNotes(); }
+      if (key() === k) { renderDesc(); renderNotes(); updateCrumb(); }
       refreshBadges();
     }
     if (key() === k) renderResults(res);
@@ -1152,7 +1236,9 @@ $('#resetBtn').onclick = e => {   // two clicks instead of a browser dialog
   b.dataset.arm = 1; b.textContent = 'Click again to reset';
   setTimeout(() => { delete b.dataset.arm; b.textContent = 'Reset'; }, 3000);
 };
-document.addEventListener('click', e => {   // anything with data-go navigates
+document.addEventListener('click', e => {   // checkboxes toggle completion; anything else with data-go navigates
+  const box = e.target.closest('[data-check]');
+  if (box) { e.preventDefault(); e.stopPropagation(); toggleSolved(box.dataset.check); return; }
   const el = e.target.closest('[data-go]');
   if (el && !e.target.closest('[data-review]')) { e.preventDefault(); go(el.dataset.go); }
 });

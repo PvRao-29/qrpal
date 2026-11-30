@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Validate problems: generates expected outputs from each reference solution, then checks
 that the reference passes its own tests, the starter compiles, and the scaling benchmark runs.
+C++ problems (language: cpp) go through the same checks; their starter must compile with driver.cpp.
 
     python3 tools/validate.py                      # everything
     python3 tools/validate.py regression           # one topic
     python3 tools/validate.py regression/ols-fit   # one problem
     python3 tools/validate.py --no-bench           # skip complexity benchmarks
 """
-import os, sys, json, ast
+import os, sys, json, ast, textwrap
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from engine import core
@@ -23,6 +24,10 @@ for t in core.list_topics():
 if not targets:
     sys.exit(f"nothing matched {args}")
 
+def indent(text):          # compiler output under an issue line
+    return textwrap.indent(text.strip(), "       ")
+
+
 def has_float(x):
     if isinstance(x, float):
         return True
@@ -34,6 +39,10 @@ def has_float(x):
 
 
 bad = 0
+for key, miss in core.incomplete_problems():
+    if not args or any(key == a or key.split("/")[0] == a for a in args):
+        print(f"FAIL {key}: incomplete problem folder, missing {', '.join(miss)} (the app hides it until it is complete)")
+        bad += 1
 for topic, slug in targets:
     key = f"{topic}/{slug}"
     issues, notes = [], []
@@ -49,8 +58,14 @@ for topic, slug in targets:
         notes.append("no notes.md (concept notes)")
     if p["difficulty"] not in ("Easy", "Medium", "Hard"):
         issues.append("difficulty must be Easy, Medium or Hard")
+    cpp = p["language"] == "cpp"
+    ext = core.EXT[p["language"]]
+    run = dict(lang=p["language"], pdir=pdir)
+    if cpp and "qrpal" in p["starter"]:
+        issues.append("starter.cpp must be standard C++ only: qrpal.hpp belongs in driver.cpp")
     try:
-        ast.parse(p["starter"])
+        if not cpp:     # a C++ starter is checked further down, by compiling it with the driver
+            ast.parse(p["starter"])
     except SyntaxError as e:
         issues.append(f"starter.py does not parse: {e}")
     tests = p["tests"]
@@ -67,18 +82,25 @@ for topic, slug in targets:
     entries = {t.get("call") or t.get("cls") for t in tests}
     for e in entries:
         if e and e not in p["starter"]:
-            issues.append(f"starter.py doesn't define '{e}'")
-    sol = open(os.path.join(pdir, "solution.py")).read()
-    r = core.execute(sol, tests, "test", timeout=max(p["timeout"] * 3, 60))
+            issues.append(f"starter.{ext} doesn't define '{e}'")
+    sol = open(os.path.join(pdir, f"solution.{ext}")).read()
+    r = core.execute(sol, tests, "test", timeout=max(p["timeout"] * 3, 60), **run)
     failed = [t["name"] for t, res in zip(tests, r.get("results", [])) if res.get("status") != "pass"]
-    if r.get("compile_error") or failed:
+    if cpp and r.get("compile_error"):
+        issues.append("solution.cpp does not compile with driver.cpp:\n" + indent(r["compile_error"]))
+    elif r.get("compile_error") or failed:
         issues.append(f"reference fails its own tests: {failed or r.get('compile_error')}")
     slow = [(t["name"], res.get("ms")) for t, res in zip(tests, r.get("results", [])) if (res.get("ms") or 0) > p["timeout"] * 1000 / 3]
     if slow:
         notes.append(f"slow reference tests (vs {p['timeout']:g}s limit): {slow}")
-    starter = core.execute(p["starter"], tests[:1], "test", timeout=20)
-    if starter.get("compile_error"):
+    starter = core.execute(p["starter"], tests[:1], "test", timeout=20, **run)
+    if cpp and starter.get("compile_error"):
+        issues.append("starter.cpp does not compile with driver.cpp:\n" + indent(starter["compile_error"]))
+    elif starter.get("compile_error"):
         issues.append("starter.py raises on import:\n" + starter["compile_error"])
+    elif cpp and "not implemented" not in (starter["results"][0].get("error") or ""):
+        notes.append('starter.cpp should fail by throwing std::logic_error("not implemented"); its first test: '
+                     + str(starter["results"][0].get("error") or starter["results"][0]["status"]))
     cx = ""
     if bench and p["has_scale"]:
         c = core.complexity(topic, slug, sol)
@@ -121,5 +143,12 @@ for t in core.list_topics():
     print(f"{'FAIL' if issues else 'ok  '} {t['slug']} (topic): lesson {'yes' if t['has_lesson'] else 'no'}, {t['drills']} drills")
     for i in issues: print(f"     ✗ {i}")
     for n in notes: print(f"     · {n}")
+# ---- engine: C++ results are graded with engine/compare.py, which must match the functions in engine/harness.py
+def defs(path):
+    tree = ast.parse(open(os.path.join(ROOT, "engine", path)).read())
+    return {n.name: ast.dump(n) for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("canon", "tolerance", "same")}
+if defs("compare.py") != defs("harness.py"):
+    bad += 1
+    print("FAIL engine: canon / tolerance / same differ between engine/compare.py and engine/harness.py; copy them across")
 print("\nall valid" if not bad else f"\n{bad} with issues")
 sys.exit(1 if bad else 0)

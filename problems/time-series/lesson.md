@@ -21,6 +21,10 @@ from a single history: averages over time stand in for averages over the worlds 
 \(\sigma\) of 1%, the standard deviation after 100 days is 10%. Prices behave roughly like this, which is why we
 model returns (the differences) rather than prices.
 
+**Returns and timestamps.** The simple return of period \(t\) is \(R_t = P_t/P_{t-1} - 1\); the log return is
+\(\ln(P_t/P_{t-1})\). Over several periods simple returns compound and log returns add. Store every number at the
+time it becomes known: \(R_t\) at \(t\). A signal formed at \(t\) is scored against the return that comes after it.
+
 **AR(1).** \(Y_t = c + \phi\,Y_{t-1} + \varepsilon_t\): keep a fraction \(\phi\) of yesterday, add a constant and a
 fresh shock. If \(|\phi| < 1\), old shocks fade and the series is stationary, so the mean is the same on both sides
 of the equation. Take \(c = 1\), \(\phi = 0.5\), \(\sigma = 1\): \(\mu = 1 + 0.5\,\mu\) gives \(\mu = 2\). The shock
@@ -113,4 +117,4 @@ treating its consecutive values as separate observations overstates the evidence
    means anything at a given sample size.
 6. MIT Quant Bible, §5.1: the remark on Pearson versus Spearman rank correlation.
 
-Then do the two Easy problems, and run this topic's drills until the level-3 cards stop surprising you.
+Then do the three Easy problems, and run this topic's drills until the level-3 cards stop surprising you.
