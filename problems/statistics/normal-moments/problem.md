@@ -1,7 +1,7 @@
 ---
 title: Moments of a Normal
 difficulty: Medium
-order: 5
+order: 9
 minutes: 25
 tags: normal distribution, moments, bivariate normal, expectation
 refs: Bester, Interview Primer, questions 2 and 6; Zhou, ch. 4.4 (Moments of normal distribution); MIT Quant Bible, §7.5

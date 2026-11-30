@@ -73,26 +73,32 @@ THREE = [[0.7, 0.2, 0.1], [0.3, 0.4, 0.3], [0.2, 0.3, 0.5]]
 
 def tests():
     rng = random.Random(1111)
-    t = [
+    # small n first; the tests that need O(log n) go last, so a step-by-step loop still gets a verdict on the rest
+    light = [
         _rec("Fibonacci: the 10th term", 1, 1, 0, 1, 10, 1000, expected=55),
         _rec("Fibonacci: the 90th term, no reduction needed", 1, 1, 0, 1, 90, 10**30, expected=2880067194370816120),
-        _rec("Fibonacci at n = 10^18", 1, 1, 0, 1, BIG, M7, expected=209783453),
         _rec("n = 0 returns a0", 5, 3, 7, 11, 0, 1000, expected=7),
         _rec("n = 2 is one step of the rule", 5, 3, 7, 11, 2, 1000, expected=76),
-        _rec("Arithmetic progression: a_n = n", 2, -1, 0, 1, BIG, M7, expected=49),
-        _rec("Geometric progression: a_n = 3^n", 3, 0, 1, 3, BIG, M7, expected=pow(3, BIG, M7)),
-        _rec("Alternating sign: the answer is still in 0..mod-1", -1, 0, 1, -1, 10**18 - 1, 1000, expected=999),
+        _rec("Negative terms: the answer is still in 0..mod-1", -1, 0, 1, -1, 7, 1000, expected=999),
+        _rec("Random recurrence, small n", rng.randint(-9, 9), rng.randint(-9, 9), 3, -4, 37, 10**6 + 3, hidden=True),
+    ]
+    heavy = [
+        _rec("Fibonacci at n = 10^18", 1, 1, 0, 1, BIG, M7, expected=209783453),
+        _rec("Arithmetic progression at n = 10^18: a_n = n", 2, -1, 0, 1, BIG, M7, expected=49),
+        _rec("Geometric progression at n = 10^18: a_n = 3^n", 3, 0, 1, 3, BIG, M7, expected=pow(3, BIG, M7)),
+        _rec("Alternating sign at a huge odd n", -1, 0, 1, -1, BIG - 1, 1000, expected=999),
     ]
     for i in range(3):
         c1, c2, a0, a1 = (rng.randint(-50, 50) for _ in range(4))
         mod = rng.choice([M7, 998244353, 10**9, 2**61 - 1, 97])
-        t.append(_rec(f"Random recurrence #{i + 1}", c1, c2, a0, a1, rng.randint(10**17, 10**18), mod, hidden=True))
-    t.append(_rec("Random recurrence, small n", rng.randint(-9, 9), rng.randint(-9, 9), 3, -4, 37, 10**6 + 3,
-                  hidden=True))
+        heavy.append(_rec(f"Random recurrence #{i + 1}", c1, c2, a0, a1, rng.randint(10**17, 10**18), mod, hidden=True))
 
-    t += [
+    light += [
         _markov("Follow-up: zero steps is the identity", WEATHER, 0, expected=[[1.0, 0.0], [0.0, 1.0]]),
         _markov("Follow-up: two steps", WEATHER, 2, expected=[[0.86, 0.14], [0.7, 0.3]]),
+        _markov("Follow-up: random chain, 50 steps", _chain(rng, 3), 50, hidden=True),
+    ]
+    heavy += [
         _markov("Follow-up: a billion steps reaches the stationary distribution", WEATHER, 10**9,
                 expected=[[5 / 6, 1 / 6], [5 / 6, 1 / 6]]),
         _markov("Follow-up: three states, a billion steps", THREE, 10**9),
@@ -102,15 +108,16 @@ def tests():
                 expected=[[1.0, 0.0, 0.0, 0.0, 0.0], [0.75, 0.0, 0.0, 0.0, 0.25], [0.5, 0.0, 0.0, 0.0, 0.5],
                           [0.25, 0.0, 0.0, 0.0, 0.75], [0.0, 0.0, 0.0, 0.0, 1.0]]),
     ]
-    for i, (size, n) in enumerate([(3, 50), (4, rng.randint(10**5, 10**6)), (5, rng.randint(10**8, 10**9)),
-                                   (6, 10**9)]):
-        t.append(_markov(f"Follow-up: random chain #{i + 1}", _chain(rng, size), n, hidden=True))
-    return t
+    for i, (size, n) in enumerate([(4, rng.randint(10**6, 10**7)), (5, rng.randint(10**8, 10**9)), (6, 10**9)]):
+        heavy.append(_markov(f"Follow-up: random chain #{i + 1}", _chain(rng, size), n, hidden=True))
+    return light + heavy
 
 
 def scale(n):
     return fn(f"n={n}", "linear_recurrence", 3, -2, 5, 7, n, M7)
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [10**3, 10**4, 10**5, 10**6, 10**7, 10**9, 10**12, 10**15, 10**18], "label": "n = index of the term",
-         "per_op": False, "max_single": 0.3}
+         "per_op": False, "max_single": 0.25}

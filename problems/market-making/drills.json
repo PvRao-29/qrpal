@@ -281,5 +281,112 @@
    "conditioning",
    "market making"
   ]
+ },
+ {
+  "id": "effective-spread-def",
+  "level": 1,
+  "q": "Define the effective and the realised spread of a trade. The mid is 100, a buyer-initiated trade prints at 100.02, and a minute later the mid is 100.015: what are the two in basis points?",
+  "a": "Effective: twice the signed distance of the trade price from the mid at the time, \\(2 \\times 0.02/100 = 4\\) bp. Realised: the same against the later mid, \\(2 \\times 0.005/100 = 1\\) bp. The first is what the aggressor paid; the second is what the liquidity provider kept.",
+  "tags": [
+   "microstructure",
+   "slippage",
+   "market impact"
+  ]
+ },
+ {
+  "id": "trade-signing-rules",
+  "level": 1,
+  "q": "A trade print does not say who crossed the spread. How do you infer it from the tape?",
+  "a": "Quote rule: a trade above the prevailing mid is buyer-initiated, below it seller-initiated, because a marketable buy trades at the ask. For a trade exactly at the mid, the tick rule: an up-tick from the previous trade is a buy, a down-tick a sell, and an unchanged price keeps the previous label.",
+  "tags": [
+   "microstructure",
+   "order flow",
+   "imbalance"
+  ]
+ },
+ {
+  "id": "spread-decomposition",
+  "level": 2,
+  "q": "How are a trade's effective spread, realised spread and price impact related, and why?",
+  "a": "\\(\\text{effective} = \\text{realised} + 2 \\times \\text{impact}\\), where impact is the move in the mid in the aggressor's direction. Split price \\(-\\) mid into (price \\(-\\) later mid) \\(+\\) (later mid \\(-\\) mid) and double it. Example: 4 bp effective with 1.5 bp of impact leaves 1 bp realised.",
+  "tags": [
+   "microstructure",
+   "market impact",
+   "slippage"
+  ]
+ },
+ {
+  "id": "queue-race-binomial",
+  "level": 2,
+  "q": "Your bid needs \\(a\\) more bid-side events before \\(b\\) ask-side events empty the offer; each event is bid-side with probability \\(p\\). What is the fill probability? Evaluate it when you are first in line (\\(a = 1\\)) with \\(b = 3\\), \\(p = \\tfrac12\\).",
+  "a": "\\(\\Pr[\\mathrm{Bin}(a+b-1,\\,p) \\ge a]\\): the race is settled within \\(a+b-1\\) events, and you fill exactly when at least \\(a\\) of them are bid-side. First in line you miss only if \\(b\\) ask events come first: \\(1 - (1-p)^b = 1 - \\tfrac18 = 0.875\\).",
+  "tags": [
+   "order book",
+   "adverse selection",
+   "dynamic programming"
+  ]
+ },
+ {
+  "id": "ac-two-period",
+  "level": 2,
+  "q": "You must sell \\(X\\) over two periods, minimising \\(\\eta\\,(n_1^2 + n_2^2) + \\lambda\\sigma^2 x_1^2\\), where \\(x_1\\) is what you hold after the first trade. How much do you hold after the first period?",
+  "a": "\\(x_1 = X/(2 + c)\\) with \\(c = \\lambda\\sigma^2/\\eta\\): set the derivative \\(-2\\eta(X - x_1) + 2\\eta x_1 + 2\\lambda\\sigma^2 x_1\\) to zero. With \\(c = 0\\) that is \\(X/2\\), equal slices; with \\(c = \\tfrac12\\) it is \\(0.4X\\), so 60% goes first.",
+  "tags": [
+   "execution",
+   "optimisation",
+   "market impact"
+  ]
+ },
+ {
+  "id": "best-quote-distance",
+  "level": 2,
+  "q": "Fills arrive at rate \\(A e^{-k\\delta}\\) when you quote a distance \\(\\delta\\) from fair value, and each fill earns \\(\\delta\\). Where does a risk-neutral maker quote?",
+  "a": "At \\(\\delta = 1/k\\): \\(\\tfrac{d}{d\\delta}\\big[\\delta e^{-k\\delta}\\big] = (1 - k\\delta)e^{-k\\delta} = 0\\). The level \\(A\\) does not matter. One such quote on each side makes a spread of \\(2/k\\), which is the Avellaneda-Stoikov spread as risk aversion goes to zero.",
+  "tags": [
+   "market making",
+   "optimisation"
+  ]
+ },
+ {
+  "id": "reservation-price",
+  "level": 2,
+  "q": "A market maker is long 5 units with risk aversion \\(\\gamma = 0.1\\), variance \\(\\sigma^2 = 4\\) per unit time and one unit of time left. The mid is 100. Where is the reservation price, and what happens to the bid, the ask and the spread?",
+  "a": "\\(r = \\text{mid} - q\\,\\gamma\\,\\sigma^2\\tau = 100 - 5 \\times 0.1 \\times 4 = 98\\). Both quotes move down by 2 and the spread is unchanged: inventory changes what the asset is worth to you, not the margin you ask for.",
+  "tags": [
+   "market making",
+   "inventory"
+  ]
+ },
+ {
+  "id": "back-of-queue",
+  "level": 3,
+  "q": "Two buy orders rest at the same bid, one at the front of a long queue and one at the back. Both get filled. Why is the fill at the back worse news?",
+  "a": "The front order fills on the first sell, with the rest of the queue still standing behind it. The back order fills only once the whole level has been consumed, which is just before the price ticks down through it; and when it is not filled, the price went up without it. Same price, more adverse selection.",
+  "tags": [
+   "order book",
+   "adverse selection"
+  ]
+ },
+ {
+  "id": "negative-realised-spread",
+  "level": 3,
+  "q": "Your passive fills show an effective spread of 4 bp but a realised spread of \\(-2\\) bp one minute later. What is the price impact, and what does it say about a backtest that credits every passive fill with the half-spread?",
+  "a": "Impact is 3 bp, from \\(4 = -2 + 2 \\times 3\\). After each fill the mid moves 3 bp against you, more than the 2 bp half-spread you earned, so you lose 1 bp a share. The fills are adversely selected, and the backtest overstates each one by the 3 bp it ignores.",
+  "tags": [
+   "microstructure",
+   "adverse selection",
+   "market impact"
+  ]
+ },
+ {
+  "id": "risk-aversion-and-spread",
+  "level": 3,
+  "q": "In the Avellaneda-Stoikov spread \\(\\gamma\\sigma^2\\tau + \\tfrac{2}{\\gamma}\\ln(1 + \\gamma/k)\\), does more risk aversion always widen the spread?",
+  "a": "No. It raises the inventory-risk term but lowers the margin term, because a risk-averse maker prefers a smaller, surer profit per fill. For small \\(\\gamma\\) the spread is \\(\\tfrac2k + \\gamma\\,(\\sigma^2\\tau - \\tfrac{1}{k^2})\\), so it widens only when \\(\\sigma^2\\tau > 1/k^2\\). Volatility and time always widen it.",
+  "tags": [
+   "market making",
+   "inventory",
+   "optimisation"
+  ]
  }
 ]

@@ -1,7 +1,7 @@
 ---
 title: Maximum Drawdown and Time Under Water
 difficulty: Medium
-order: 2
+order: 5
 minutes: 20
 tags: drawdown, equity curve, running maximum
 refs: Palomar, Backtesting Portfolios (Backtesting Statistics: drawdown and time under water); Max Dama on Automated Trading, §4.10 (Checklist)

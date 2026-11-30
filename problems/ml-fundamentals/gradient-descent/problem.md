@@ -1,7 +1,7 @@
 ---
 title: Gradient Descent and Its Speed Limit
 difficulty: Medium
-order: 3
+order: 7
 minutes: 25
 tags: gradient descent, convexity, eigenvalues
 refs: Kolter & Do, Linear Algebra Review, §4.3 (gradients and Hessians of quadratic functions) and §3.13 (eigenvalues of symmetric matrices); Zhou, ch. 3.6 (Determinant, eigenvalue and eigenvector)

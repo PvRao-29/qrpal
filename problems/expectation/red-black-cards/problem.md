@@ -1,7 +1,7 @@
 ---
 title: Red and Black
 difficulty: Hard
-order: 9
+order: 12
 minutes: 35
 tags: optimal stopping, dynamic programming, cards
 refs: Zhou, ch. 5.3 (Dynamic card game); Max Dama on Automated Trading, §3.2

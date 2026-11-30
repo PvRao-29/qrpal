@@ -1,7 +1,7 @@
 ---
 title: Price the Bet
 difficulty: Medium
-order: 8
+order: 10
 minutes: 20
 tags: binomial, normal approximation, expected value
 refs: Bester, Interview Primer, question 10

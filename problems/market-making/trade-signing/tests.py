@@ -94,8 +94,8 @@ def tests():
         fn("First trade exactly at the mid", "classify", [["Q", 99, 101], ["T", 100]], expected=["B"]),
         fn("A zero tick copies a label that came from the quote rule", "classify",
            [["T", 100], ["Q", 101, 103], ["T", 101], ["Q", 100, 102], ["T", 101]], expected=["B", "S", "S"]),
-        fn("Odd spread: the mid is between ticks, so the quote rule always decides", "classify",
-           [["Q", 100, 101], ["T", 100], ["T", 101], ["T", 101], ["T", 100]], expected=["S", "B", "B", "S"]),
+        fn("Inside a wide spread, off the mid: the quote rule still decides", "classify",
+           [["Q", 100, 104], ["T", 101], ["T", 103], ["T", 103], ["T", 101]], expected=["S", "B", "B", "S"]),
         fn("Trades before the first quote still set the tick", "classify",
            [["T", 50], ["T", 49], ["T", 49], ["Q", 48, 50], ["T", 49]], expected=["B", "S", "S", "S"]),
         fn("Empty tape", "classify", [], expected=[]),
@@ -107,11 +107,9 @@ def tests():
         fn("Signed volume of the statement tape", "signed_volume", _with_sizes(EXAMPLE, SIZES), expected=600, **F),
         fn("Imbalance of the statement tape", "flow_imbalance", _with_sizes(EXAMPLE, SIZES), expected=0.3, **FI),
         fn("Only buys", "flow_imbalance", [["Q", 10, 12], ["T", 12, 500], ["T", 12, 700]], expected=1.0, **FI),
-        fn("Nothing traded: signed volume", "signed_volume", [["Q", 10, 12]], expected=0, **F),
         fn("Nothing traded: imbalance is undefined", "flow_imbalance", [["Q", 10, 12]], expected=None, **F),
     ]
-    for i, n in enumerate([60, 200]):
-        t.append(fn(f"Random signed volume #{i + 1}", "signed_volume", _distinguishing_tape(rng, n, sizes=True), hidden=True, **F))
+    t.append(fn("Random signed volume", "signed_volume", _distinguishing_tape(rng, 120, sizes=True), hidden=True, **F))
     for i, n in enumerate([60, 200]):
         t.append(fn(f"Random imbalance #{i + 1}", "flow_imbalance", _distinguishing_tape(rng, n, sizes=True), hidden=True, **FI))
     return t

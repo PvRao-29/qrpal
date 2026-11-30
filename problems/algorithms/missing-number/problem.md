@@ -3,7 +3,7 @@ title: The Dropped Packet
 difficulty: Easy
 order: 1
 minutes: 10
-tags: running aggregates, constant space
+tags: running aggregates, constant space, complexity
 refs: Bester, Interview Primer, question 7 (and 7.a for several missing numbers); Max Dama on Automated Trading, §3.6 (Math and Logic)
 ---
 A market-data feed stamps its messages with sequence numbers \(1, 2, \dots, n\). They reach you over a transport

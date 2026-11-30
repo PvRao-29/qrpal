@@ -1,7 +1,7 @@
 ---
 title: The Two Regression Lines
 difficulty: Easy
-order: 1
+order: 2
 minutes: 15
 tags: ols, correlation, regression to the mean
 refs: Bester, Interview Primer, ch. 3.2 (Simple linear regression); MIT Quant Bible, §4.4 (Brainteasers about Regression); Zhou, ch. 4.5 (Optimal hedge ratio)

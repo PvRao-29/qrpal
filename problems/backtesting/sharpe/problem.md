@@ -1,7 +1,7 @@
 ---
 title: Sharpe Ratio and How Long to Believe It
 difficulty: Easy
-order: 1
+order: 3
 minutes: 15
 tags: sharpe ratio, t-statistic, annualisation
 refs: Palomar, Backtesting Portfolios (Backtesting Statistics: Sharpe ratio, annualized SR, information ratio); Max Dama on Automated Trading, §4.10 (Checklist)

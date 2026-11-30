@@ -20,7 +20,7 @@ lstsq(X: list, y: list) -> list
 The catch is the data. Several designs are nearly collinear: two signals that agree to seven digits, a
 regressor that barely moves next to an intercept, powers of a raw calendar year. On paper
 \(\hat b = (X^\top X)^{-1} X^\top y\) is still the answer. In double precision it is not: forming \(X^\top X\)
-**squares the condition number**, and a solution through the normal equations comes back with two or three
+**squares the condition number**, and a solution through the normal equations comes back with two to four
 correct digits where six are required. Your method must never form \(X^\top X\).
 
 **Condition number.** \(\kappa(X) = \sigma_{\max}/\sigma_{\min}\) is the largest value of \(\lVert Xv \rVert\) over
@@ -82,9 +82,9 @@ The same trap is set: inverting \(X^\top X\) in floats gets the trace wrong on t
   given (as binary doubles), so they are the true least-squares solution, not the output of some float method.
   Doing the same with `fractions` would pass, but is not the point and does not scale.
 - Every coefficient is checked to a relative tolerance of \(10^{-6}\), and no coefficient is close to zero. The
-  ill-conditioned designs have \(\kappa(X)\) between \(2 \times 10^6\) and \(4 \times 10^7\) once their columns are
-  put on a common scale, and `y` close to the column space; a sound orthogonalisation gets \(10^{-9}\) or
-  better on all of them.
+  ill-conditioned designs have \(\kappa(X)\) between \(2 \times 10^6\) and \(7 \times 10^7\) once their columns are
+  put on a common scale, and `y` close to the column space; a sound orthogonalisation is accurate to about
+  \(10^{-9}\) on all of them.
 - The follow-up tests have \(\kappa_F(X) < 10^8\) and are checked to a relative tolerance of \(10^{-6}\).
 
 ### What the interviewer is probing

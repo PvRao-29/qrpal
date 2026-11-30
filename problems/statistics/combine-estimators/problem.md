@@ -1,7 +1,7 @@
 ---
 title: Combining Two Estimators
 difficulty: Medium
-order: 4
+order: 7
 minutes: 20
 tags: estimation, variance, correlation, weights
 refs: Bester, Interview Primer, question 29; Max Dama on Automated Trading, §6.2; Zhou, ch. 4.5 (Optimal hedge ratio)

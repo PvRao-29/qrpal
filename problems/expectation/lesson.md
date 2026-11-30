@@ -27,6 +27,13 @@ average \(\tfrac{48}{5} = 9.6\) cards come before the first ace, which therefore
 \(E[X] = \sum_i P(A_i)\,E[X \mid A_i]\). Roll a die, then flip that many coins: the expected number of heads is
 \(\sum_n \tfrac16 \cdot \tfrac n2 = 1.75\).
 
+**The distribution of a sum.** Conditioning also gives the whole distribution of a sum of independent pieces.
+Split on the first one: \(P(X + Y = t) = \sum_x P(X = x)\,P(Y = t - x)\), a *convolution*. Two dice total 4
+with probability \(\tfrac{3}{36}\) (1+3, 2+2, 3+1). Spread is measured by the variance,
+\(\mathrm{Var}(X) = E[X^2] - E[X]^2\); a coin flip scored 0 or 1 has variance \(\tfrac12 - \tfrac14 = \tfrac14\).
+Means always add, and for **independent** terms variances add too, so 100 flips have variance 25 and standard
+deviation 5.
+
 **Geometric waits.** Repeat a trial that succeeds with probability \(p\) until the first success, and let \(E\)
 be the expected number of trials. One trial is always made, and after a failure you face exactly the problem you
 started with:
@@ -108,10 +115,11 @@ Three routes, one number. Cross-checking like this is the habit to build.
    Card game.
 3. Mosteller, problems 4 (Trials until first success), 14 (Collecting coupons), 45 (Average number of matches)
    and 40 (The first ace).
-4. Conroy, A Collection of Dice Problems: problems 9, 12 and 32, then 34, 36 and 37 (running sums), 56 and 58
-   (turn games), 62 and 63 (craps).
+4. Conroy, A Collection of Dice Problems: problems 9, 12 and 32, then 27 with Appendix C (sums of dice), 34, 36
+   and 37 (running sums), 56 and 58 (turn games), 62 and 63 (craps).
 5. Zhou, ch. 5.3 (Dynamic programming): Dice game, World series, Dynamic dice game, Dynamic card game. Then
-   Conroy, problems 14 and 74, and Mosteller, problem 47 (Choosing the largest dowry).
+   Conroy, problems 14 and 74, and Mosteller, problem 47 (Choosing the largest dowry). For harder games,
+   Conroy, problems 66 (Drop Dead), 67 (Threes), 68 (Pig) and 75.
 6. Max Dama on Automated Trading, §3.2 (Probability): quick-fire versions to do against the clock.
 
 Then work the problems in order, and run this topic's drills until the level-3 cards stop surprising you.

@@ -29,7 +29,7 @@ works, in \(O(nr)\), provided you add up the mass that enters the absorbing stat
 rest from 1.
 
 **Longest run.** \(\{L \ge r\}\) is the event "a run of at least \(r\)", so the tail-sum formula gives
-\(E[L] = \sum_{r=1}^{n} P(L \ge r) = \sum_{r=1}^{n} \texttt{prob\_run}(n, r, p)\).
+\(E[L] = \sum_{r=1}^{n} P(L \ge r)\): add up `prob_run(n, r, p)` over \(r\).
 
 ### Sanity checks
 - \(r = 1\) gives \(1 - (1-p)^n\); \((5, 3, \tfrac16)\) gives \(\tfrac{1}{216}\big(1 + 2 \cdot \tfrac56\big) = \tfrac1{81}\).

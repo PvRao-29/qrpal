@@ -1,7 +1,7 @@
 ---
 title: Projection onto a Column Space
 difficulty: Medium
-order: 5
+order: 8
 minutes: 25
 tags: projection, least squares, hat matrix
 refs: Kolter & Do, Linear Algebra Review, §3.9 (range, nullspace and the projection formula), §4.4 (least squares); MIT Quant Bible, §4.2 (the hat matrix); Max Dama on Automated Trading, §3.3 (the least squares question)

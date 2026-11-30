@@ -25,6 +25,7 @@ def _ticks(rng, n, max_gap):
 
 def tests():
     rng = random.Random(404)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "rolling_min", [4.0, 2.0, 12.0, 11.0, 5.0, 8.0], 3, expected=[2.0, 2.0, 5.0, 5.0], **T),
         fn("Window of one", "rolling_min", [3.0, 1.0, 2.0], 1, expected=[3.0, 1.0, 2.0], **T),
@@ -39,7 +40,7 @@ def tests():
     ]
     t.append(fn("Random ticks, short window", "rolling_min", _noisy(rng, 300), 7, hidden=True, **T))
     t.append(fn("Random ticks, medium window", "rolling_min", _noisy(rng, 20000), 500, hidden=True, **T))
-    t.append(fn("A long climb, window of half the series (needs O(n))", "rolling_min", _rising(rng, 300000), 150000,
+    heavy.append(fn("A long climb, window of half the series (needs O(n))", "rolling_min", _rising(rng, 300000), 150000,
                 hidden=True, **T))
 
     t += [
@@ -57,9 +58,9 @@ def tests():
         t.append(fn(f"Follow-up: random ticks #{i + 1}", "rolling_min_time", _ticks(rng, n, gap), _noisy(rng, n),
                     horizon, hidden=True, **F, **T))
     n = 200000
-    t.append(fn("Follow-up: a long climb, about 80,000 ticks per horizon (needs O(n))", "rolling_min_time",
+    heavy.append(fn("Follow-up: a long climb, about 80,000 ticks per horizon (needs O(n))", "rolling_min_time",
                 _ticks(rng, n, 9), _rising(rng, n), 400000, hidden=True, **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -67,5 +68,7 @@ def scale(n):
     return fn(f"n={n}", "rolling_min", _rising(rng, n), n // 2)
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = len(xs), window = n // 2",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}

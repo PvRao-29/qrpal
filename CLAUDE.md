@@ -53,6 +53,11 @@ curl -s localhost:8765/api/run -d '{"topic":"markov-chains","slug":"streak","mod
 ```
 (Or use `engine.core.run_user(topic, slug, code, mode)` from Python.)
 
+**What to study next.** When the learner asks what to work on, read `progress/state.json` (read-only: never edit it
+while the server is running) and recommend from it: problems solved "with help" (`assisted: true`) or failing
+repeatedly (`stat` with `fails >= 2`), drill cards with misses that are not yet mastered (`box < 3`), and reviews that
+are due (`due` is a millisecond timestamp). Tie the advice to the topic's lesson and its easier problems.
+
 **Spoilers:** `problems/*/*/solution.py` are reference solutions and `problems/*/*/notes.md` are the concept notes
 (derivation, pitfalls, follow-ups; the app keeps them hidden until the problem is solved or the candidate reveals
 them). You may read both to check your reasoning, but never quote or paraphrase them below the `solution` level,
@@ -72,6 +77,8 @@ tools/validate.py       validates problems (reference passes, pinned answers agr
 tools/readme.py         regenerates the README topic table
 problems/<topic>/       topic.json, lesson.md, drills.json + one folder per problem (problem.md, starter.py,
                         solution.py, tests.py, notes.md)
+progress/state.json     the learner's saved progress (gitignored): keys solved:<t>/<p> {at, assisted, box, due},
+                        stat:<t>/<p> {submits, fails}, drill:<t>/<id> {box, due, misses}, lesson:<t>, code:<t>/<p>
 probes/, work/, .cache/ runtime output (gitignored)
 ```
 

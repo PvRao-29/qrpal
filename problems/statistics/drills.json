@@ -1,0 +1,279 @@
+[
+ {
+  "id": "parameter-statistic-estimator",
+  "level": 1,
+  "q": "What is the difference between a parameter, a statistic and an estimator?",
+  "a": "A **parameter** is a fixed unknown number describing the population (\\(\\mu\\), \\(\\sigma\\), \\(p\\)). A **statistic** is any function of the sample. An **estimator** is a statistic used as a guess for a parameter, so it is random and has a sampling distribution.",
+  "tags": [
+   "estimation"
+  ]
+ },
+ {
+  "id": "standard-error-def",
+  "level": 1,
+  "q": "What is a standard error, and how does it differ from a standard deviation?",
+  "a": "The standard error is the standard deviation of an **estimator** across repeated samples. The data's sd describes one observation and does not shrink as \\(n\\) grows; the standard error of the mean, \\(\\sigma/\\sqrt n\\), does.",
+  "tags": [
+   "standard error",
+   "variance"
+  ]
+ },
+ {
+  "id": "bias-and-mse",
+  "level": 1,
+  "q": "Define the bias and the mean squared error of an estimator \\(\\hat\\theta\\). How are they related?",
+  "a": "Bias is \\(E[\\hat\\theta] - \\theta\\). MSE is \\(E[(\\hat\\theta - \\theta)^2] = \\text{bias}^2 + \\text{variance}\\). So an unbiased estimator need not have the smallest error: a little bias can buy a lot of variance.",
+  "tags": [
+   "bias",
+   "estimation"
+  ]
+ },
+ {
+  "id": "p-value-def",
+  "level": 1,
+  "q": "State precisely what a p-value is.",
+  "a": "The probability, **computed assuming the null hypothesis is true**, of a test statistic at least as extreme as the one observed. It measures how surprising the data are under the null, nothing more.",
+  "tags": [
+   "p-value",
+   "hypothesis test"
+  ]
+ },
+ {
+  "id": "type-one-two-power",
+  "level": 1,
+  "q": "Define a Type I error, a Type II error and power.",
+  "a": "Type I: rejecting a true null (rate \\(\\alpha\\), the significance level). Type II: failing to reject a false null (rate \\(\\beta\\)). Power is \\(1 - \\beta\\): the chance of detecting a real effect of a given size.",
+  "tags": [
+   "hypothesis test",
+   "significance"
+  ]
+ },
+ {
+  "id": "likelihood-def",
+  "level": 1,
+  "q": "What is a likelihood, and what is a maximum-likelihood estimate?",
+  "a": "The likelihood is the probability (or density) of the observed data, viewed as a function of the parameter. The MLE is the parameter value that maximises it. For independent data you maximise the log-likelihood, which is a sum.",
+  "tags": [
+   "maximum likelihood",
+   "estimation"
+  ]
+ },
+ {
+  "id": "lln-and-clt",
+  "level": 1,
+  "q": "State the law of large numbers and the central limit theorem, one sentence each.",
+  "a": "LLN: the sample mean converges to the true mean as \\(n\\) grows. CLT: for draws with finite variance, \\((\\bar x - \\mu)/(\\sigma/\\sqrt n)\\) is approximately standard normal for large \\(n\\), whatever the distribution of the individual draws.",
+  "tags": [
+   "normal approximation",
+   "standard error"
+  ]
+ },
+ {
+  "id": "prior-posterior-conjugate",
+  "level": 1,
+  "q": "In Bayesian estimation, how are the prior, likelihood and posterior related, and what is a conjugate prior?",
+  "a": "Posterior \\(\\propto\\) prior \\(\\times\\) likelihood. A prior is conjugate when the posterior lands in the same family, so updating only changes the family's parameters: Beta with coin flips, Gamma with Poisson counts.",
+  "tags": [
+   "bayesian",
+   "posterior"
+  ]
+ },
+ {
+  "id": "variance-of-mean",
+  "level": 2,
+  "q": "Variance and standard error of the mean of \\(n\\) independent draws, each with variance \\(\\sigma^2\\)? Derive it.",
+  "a": "\\(\\mathrm{Var}(\\bar x) = \\sigma^2/n\\), so the standard error is \\(\\sigma/\\sqrt n\\): the sum has variance \\(n\\sigma^2\\) and dividing by \\(n\\) divides the variance by \\(n^2\\). Four times the data halves the error.",
+  "tags": [
+   "variance",
+   "standard error"
+  ]
+ },
+ {
+  "id": "se-of-proportion",
+  "level": 2,
+  "q": "Standard error of a sample proportion from \\(n\\) trials? What is the largest it can be?",
+  "a": "\\(\\sqrt{p(1-p)/n}\\), because one trial has variance \\(p(1-p)\\). It is largest at \\(p = \\tfrac12\\): \\(1/(2\\sqrt n)\\), which is 5% for \\(n = 100\\) and 0.5% for \\(n = 10{,}000\\).",
+  "tags": [
+   "binomial",
+   "standard error"
+  ]
+ },
+ {
+  "id": "rule-68-95-997",
+  "level": 2,
+  "q": "What is the 68/95/99.7 rule, and which z-values give two-sided 5% and 1%?",
+  "a": "A normal variable is within 1, 2 and 3 standard deviations of its mean 68.3%, 95.4% and 99.7% of the time. Two-sided 5% is \\(z = 1.96\\); two-sided 1% is \\(z = 2.58\\).",
+  "tags": [
+   "normal distribution",
+   "confidence interval"
+  ]
+ },
+ {
+  "id": "variance-of-combination",
+  "level": 2,
+  "q": "\\(\\mathrm{Var}(aX + bY)\\) in terms of the variances and the covariance? What about \\(\\mathrm{Var}(X - Y)\\)?",
+  "a": "\\(a^2\\mathrm{Var}(X) + b^2\\mathrm{Var}(Y) + 2ab\\,\\mathrm{Cov}(X, Y)\\), by expanding the covariance of the sum with itself. \\(\\mathrm{Var}(X - Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y) - 2\\,\\mathrm{Cov}(X, Y)\\): for independent variables the variances **add** even when you subtract.",
+  "tags": [
+   "variance",
+   "correlation"
+  ]
+ },
+ {
+  "id": "mle-common-families",
+  "level": 2,
+  "q": "Give the MLEs: Bernoulli \\(p\\), Poisson \\(\\lambda\\), exponential rate \\(\\lambda\\), normal \\(\\mu\\) and \\(\\sigma^2\\).",
+  "a": "\\(\\hat p\\), the Poisson \\(\\hat\\lambda\\) and \\(\\hat\\mu\\) are all the sample mean \\(\\bar x\\); the exponential rate is \\(1/\\bar x\\); \\(\\hat\\sigma^2 = \\frac1n\\sum(x_i - \\bar x)^2\\), dividing by \\(n\\). Each comes from setting the derivative of the log-likelihood to zero.",
+  "tags": [
+   "maximum likelihood",
+   "estimation"
+  ]
+ },
+ {
+  "id": "sample-size-for-edge",
+  "level": 2,
+  "q": "Each bet has standard deviation \\(\\sigma\\) and a small edge \\(\\epsilon\\). Roughly how many independent bets until the edge stands \\(z\\) standard errors clear of zero?",
+  "a": "\\(n \\approx (z\\sigma/\\epsilon)^2\\), from \\(\\epsilon = z\\,\\sigma/\\sqrt n\\). A 51% coin has \\(\\sigma = \\tfrac12\\) and \\(\\epsilon = 0.01\\): at \\(z = 2\\) that is 10,000 flips. Halving the edge quadruples the sample.",
+  "tags": [
+   "sample size",
+   "standard error"
+  ]
+ },
+ {
+  "id": "poisson-vs-binomial",
+  "level": 2,
+  "q": "Mean and variance of a Binomial\\((n, p)\\) and of a Poisson\\((\\lambda)\\)? When can the Poisson stand in for the binomial?",
+  "a": "Binomial: \\(np\\) and \\(np(1-p)\\). Poisson: \\(\\lambda\\) and \\(\\lambda\\). Use Poisson with \\(\\lambda = np\\) when \\(p\\) is small, so that \\(np(1-p) \\approx np\\); the error is of order \\(p\\), however large \\(n\\) is.",
+  "tags": [
+   "binomial",
+   "poisson",
+   "distributions"
+  ]
+ },
+ {
+  "id": "uniform-prior-coin",
+  "level": 2,
+  "q": "Uniform prior on a coin's bias, then \\(k\\) heads in \\(n\\) flips. Posterior and its mean?",
+  "a": "Beta\\((k+1,\\ n-k+1)\\), with mean \\((k+1)/(n+2)\\): Laplace's rule of succession. The uniform prior acts like two flips already seen, one head and one tail.",
+  "tags": [
+   "bayesian",
+   "beta distribution",
+   "posterior"
+  ]
+ },
+ {
+  "id": "t-statistic",
+  "level": 2,
+  "q": "Define the t-statistic for a sample mean against \\(\\mu_0\\). How does it relate to a Sharpe ratio?",
+  "a": "\\(t = (\\bar x - \\mu_0)/(s/\\sqrt n)\\): the distance from the null in standard errors; about 2 is significant at 5% for large \\(n\\). With \\(\\mu_0 = 0\\), \\(t = (\\bar x/s)\\sqrt n\\), the per-period Sharpe ratio times \\(\\sqrt n\\).",
+  "tags": [
+   "t-statistic",
+   "hypothesis test"
+  ]
+ },
+ {
+  "id": "law-of-total-variance",
+  "level": 2,
+  "q": "State the law of total variance. A day is calm (sd 1) or stressed (sd 3) with equal probability, mean zero in both: what is the sd of a day's P&L?",
+  "a": "\\(\\mathrm{Var}(X) = E[\\mathrm{Var}(X \\mid G)] + \\mathrm{Var}(E[X \\mid G])\\): within plus between. Here the means agree, so the variance is \\(\\tfrac12(1) + \\tfrac12(9) = 5\\) and the sd is \\(\\sqrt5 \\approx 2.24\\), not the average sd of 2.",
+  "tags": [
+   "law of total variance",
+   "variance",
+   "mixture"
+  ]
+ },
+ {
+  "id": "p-value-is-not",
+  "level": 3,
+  "q": "A backtest gives \\(p = 0.03\\). Is there a 97% chance the signal is real?",
+  "a": "No. The p-value is \\(P(\\text{data this extreme} \\mid \\text{no signal})\\), not \\(P(\\text{no signal} \\mid \\text{data})\\). The second needs a base rate: if 1 candidate in 20 is real and tests have 80% power at the 5% level, only \\(0.04/(0.04 + 0.0475) \\approx 46\\%\\) of significant results are real.",
+  "tags": [
+   "p-value",
+   "bayesian",
+   "multiple testing"
+  ]
+ },
+ {
+  "id": "ci-is-not-probability",
+  "level": 3,
+  "q": "You compute a 95% confidence interval \\([0.01, 0.99]\\) for a mean. Why is 'the mean is in there with probability 95%' wrong?",
+  "a": "The mean is a fixed number; this particular interval either contains it or does not. The 95% is the long-run success rate of the **procedure** over fresh samples. A probability statement about the mean itself needs a prior, which makes it a Bayesian credible interval.",
+  "tags": [
+   "confidence interval"
+  ]
+ },
+ {
+  "id": "n-versus-n-minus-1",
+  "level": 3,
+  "q": "Why does the sample variance divide by \\(n - 1\\)? When is dividing by \\(n\\) correct?",
+  "a": "Deviations are taken from \\(\\bar x\\), which was fitted to the same points, so \\(\\sum(x_i - \\bar x)^2\\) averages \\((n-1)\\sigma^2\\). Divide by \\(n\\) when the true mean is known, when the data are the whole population, or when you want the MLE (accepting a bias of \\(-\\sigma^2/n\\)).",
+  "tags": [
+   "variance",
+   "bias"
+  ]
+ },
+ {
+  "id": "t-versus-z",
+  "level": 3,
+  "q": "Five observations, \\(\\sigma\\) estimated by \\(s\\). Why is \\(\\bar x \\pm 1.96\\,s/\\sqrt n\\) not a 95% interval?",
+  "a": "\\(s\\) is itself noisy, which fattens the tails of \\((\\bar x - \\mu)/(s/\\sqrt n)\\): it follows Student's t with \\(n - 1 = 4\\) degrees of freedom, whose 95% multiplier is 2.78. Using 1.96 covers only about 88%. By \\(n = 30\\) the multiplier is 2.05 and the difference is minor.",
+  "tags": [
+   "confidence interval",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "hundred-signals",
+  "level": 3,
+  "q": "You test 100 worthless signals at the 5% level. How many pass? What is the chance that none does? What bar fixes it?",
+  "a": "Five on average, and \\(0.95^{100} \\approx 0.6\\%\\) that none passes (if independent), so a 'discovery' is all but guaranteed. Bonferroni asks each test for \\(p \\le 0.0005\\), about \\(|z| \\ge 3.5\\).",
+  "tags": [
+   "multiple testing",
+   "significance",
+   "false discovery rate"
+  ]
+ },
+ {
+  "id": "correlated-samples",
+  "level": 3,
+  "q": "You average \\(n\\) observations that have pairwise correlation \\(\\rho > 0\\). What happens to the variance of the mean and the effective sample size?",
+  "a": "\\(\\mathrm{Var}(\\bar x) = \\frac{\\sigma^2}{n}(1 + (n-1)\\rho)\\), which tends to \\(\\rho\\sigma^2\\), not zero. Effective size \\(n/(1 + (n-1)\\rho) \\to 1/\\rho\\): with \\(\\rho = 0.1\\), a thousand observations are worth fewer than ten independent ones. Shared noise does not average out.",
+  "tags": [
+   "correlation",
+   "variance",
+   "sample size"
+  ]
+ },
+ {
+  "id": "significant-is-not-large",
+  "level": 3,
+  "q": "With a million observations a correlation of 0.003 has \\(t \\approx 3\\). Is it worth trading? And what does an insignificant result from 20 observations tell you?",
+  "a": "Significant is not large: \\(t \\approx r\\sqrt n = 3\\) says the effect is probably real, but it explains \\(r^2 \\approx 0.001\\%\\) of the variance, and costs decide the rest. An insignificant result from 20 points is not evidence of no effect; the test simply had no power.",
+  "tags": [
+   "significance",
+   "correlation",
+   "sample size"
+  ]
+ },
+ {
+  "id": "peeking",
+  "level": 3,
+  "q": "You look at a running test every day and stop as soon as \\(p < 0.05\\). What is the real false-positive rate?",
+  "a": "Well above 5%: every look is another chance for noise to cross the line. Five equally spaced looks give about 14%, and unlimited looks give 100%. Fix the sample size in advance, or use a sequential test whose boundaries are built for repeated looks.",
+  "tags": [
+   "sequential test",
+   "p-value",
+   "hypothesis test"
+  ]
+ },
+ {
+  "id": "mle-can-be-biased",
+  "level": 3,
+  "q": "Is a maximum-likelihood estimator unbiased? Give two counterexamples.",
+  "a": "Not in general. The normal \\(\\hat\\sigma^2 = \\frac1n\\sum(x_i - \\bar x)^2\\) has mean \\(\\frac{n-1}{n}\\sigma^2\\), and for Uniform\\((0, \\theta)\\) the MLE \\(\\max x_i\\) has mean \\(\\frac{n}{n+1}\\theta\\) because it can never overshoot. MLEs are consistent, not unbiased.",
+  "tags": [
+   "maximum likelihood",
+   "bias",
+   "order statistics"
+  ]
+ }
+]

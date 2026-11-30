@@ -1,7 +1,7 @@
 ---
 title: The Two-Headed Coin
 difficulty: Easy
-order: 1
+order: 3
 minutes: 10
 tags: bayes, conditional probability, odds
 refs: Bester, Interview Primer, question 41; MIT Quant Bible, §2.1; Max Dama on Automated Trading, §3.2; Zhou, ch. 4.3 (Unfair coin)

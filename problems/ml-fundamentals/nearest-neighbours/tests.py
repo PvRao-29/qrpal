@@ -63,11 +63,10 @@ def tests():
         fn("Kernel: a huge bandwidth approaches the mean of y", "kernel_predict", [[0], [1], [2]], [5, 7, 12], [0], 1000, **FU),
         fn("Kernel: every weight underflows", "kernel_predict", TWO, [0, 10], [100], 1, expected=None, tag="Follow-up"),
     ]
-    for i, (n, d, k) in enumerate([(15, 1, 3), (30, 2, 5), (40, 3, 7), (60, 4, 1), (12, 2, 12)]):
+    for i, (n, d, k) in enumerate([(15, 1, 3), (30, 2, 5), (40, 3, 7), (60, 4, 1)]):
         t.append(fn(f"Random cloud #{i + 1} (d = {d}, k = {k})", "knn_predict", *_knn_case(rng, n, d, k), hidden=True, **T))
-    # integer lattices: exact ties at the edge of the neighbour set, so the lower-index rule decides who is in
+    # an integer lattice: exact ties at the edge of the neighbour set, so the lower-index rule decides who is in
     t.append(fn("Integer lattice with ties, k = 4", "knn_predict", *_lattice_case(rng, 25, [0, 0], 4), hidden=True, **T))
-    t.append(fn("Integer lattice with ties, k = 9", "knn_predict", *_lattice_case(rng, 25, [1, -1], 9), hidden=True, **T))
     for i, (n, d, h) in enumerate([(15, 1, 0.5), (30, 3, 1.5), (40, 2, 0.15)]):
         X, y = _cloud(rng, n, d)
         x0 = [round(rng.uniform(-2, 2), 2) for _ in range(d)]

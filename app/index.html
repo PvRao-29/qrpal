@@ -4,105 +4,209 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QRPal</title>
+<script>
+// Colour themes. Each sets the UI palette and the editor's syntax colours. Applied before first paint so there is no flash.
+const THEMES = [
+  {id:'midnight', name:'Cursor Dark Midnight', dark:true, v:{bg:'#191c22', panel:'#1e2127', panel2:'#232731', panel3:'#2c313c', border:'#2a2f39', text:'#d0d6e0', muted:'#7c818e', code:'#1e2127', sel:'#434c5e99', line:'#434c5e33', gutter:'#4c566a', cursor:'#d8dee9', accent:'#88c0d0', 'on-accent':'#191c22', green:'#a3be8c', 'on-green':'#191c22', red:'#bf616a', yellow:'#ebcb8b', blue:'#81a1c1', purple:'#b48ead', teal:'#8fbcbb', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#81a1c1', 'tk-str':'#a3be8c', 'tk-num':'#b48ead', 'tk-com':'#8597bca6', 'tk-def':'#88c0d0', 'tk-type':'#8fbcbb', 'tk-var':'#d8dee9', 'tk-op':'#81a1c1', 'tk-atom':'#81a1c1', 'tk-builtin':'#88c0d0', 'tk-meta':'#d08770', 'tk-punct':'#eceff4', 'tk-prop':'#d8dee9'}},
+  {id:'cursor-dark', name:'Cursor Dark', dark:true, v:{bg:'#141414', panel:'#181818', panel2:'#1f1f1f', panel3:'#2a2a2a', border:'#2b2b2b', text:'#f0f0f0', muted:'#a3a3a3', code:'#181818', sel:'#40404099', line:'#262626', gutter:'#646464', cursor:'#f0f0f0', accent:'#81a1c1', 'on-accent':'#141414', green:'#3fa266', 'on-green':'#0f0f0f', red:'#fc6b83', yellow:'#d2943e', blue:'#81a1c1', purple:'#b48ead', teal:'#82d2ce', shadow:'rgba(0,0,0,.55)',
+    'tk-kw':'#82d2ce', 'tk-str':'#e394dc', 'tk-num':'#ebc88d', 'tk-com':'#f0f0f099', 'tk-def':'#efb080', 'tk-type':'#87c3ff', 'tk-var':'#d6d6dd', 'tk-op':'#d6d6dd', 'tk-atom':'#82d2ce', 'tk-builtin':'#efb080', 'tk-meta':'#aaa0fa', 'tk-punct':'#d6d6dd', 'tk-prop':'#d6d6dd'}},
+  {id:'gruvbox-dark', name:'Gruvbox Dark', dark:true, v:{bg:'#1d2021', panel:'#282828', panel2:'#32302f', panel3:'#3c3836', border:'#3c3836', text:'#ebdbb2', muted:'#a89984', code:'#282828', sel:'#504945', line:'#32302f', gutter:'#7c6f64', cursor:'#ebdbb2', accent:'#fabd2f', 'on-accent':'#282828', green:'#b8bb26', 'on-green':'#282828', red:'#fb4934', yellow:'#fabd2f', blue:'#83a598', purple:'#d3869b', teal:'#8ec07c', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#fb4934', 'tk-str':'#b8bb26', 'tk-num':'#d3869b', 'tk-com':'#928374', 'tk-def':'#8ec07c', 'tk-type':'#fabd2f', 'tk-var':'#ebdbb2', 'tk-op':'#fe8019', 'tk-atom':'#d3869b', 'tk-builtin':'#fe8019', 'tk-meta':'#8ec07c', 'tk-punct':'#a89984', 'tk-prop':'#83a598'}},
+  {id:'tokyo-night', name:'Tokyo Night', dark:true, v:{bg:'#16161e', panel:'#1a1b26', panel2:'#1f2335', panel3:'#292e42', border:'#292e42', text:'#c0caf5', muted:'#737aa2', code:'#1a1b26', sel:'#283457', line:'#1e202e', gutter:'#3b4261', cursor:'#c0caf5', accent:'#7aa2f7', 'on-accent':'#16161e', green:'#9ece6a', 'on-green':'#16161e', red:'#f7768e', yellow:'#e0af68', blue:'#7aa2f7', purple:'#bb9af7', teal:'#73daca', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#bb9af7', 'tk-str':'#9ece6a', 'tk-num':'#ff9e64', 'tk-com':'#565f89', 'tk-def':'#7aa2f7', 'tk-type':'#2ac3de', 'tk-var':'#c0caf5', 'tk-op':'#89ddff', 'tk-atom':'#ff9e64', 'tk-builtin':'#2ac3de', 'tk-meta':'#7dcfff', 'tk-punct':'#9abdf5', 'tk-prop':'#73daca'}},
+  {id:'catppuccin-mocha', name:'Catppuccin Mocha', dark:true, v:{bg:'#181825', panel:'#1e1e2e', panel2:'#27273a', panel3:'#313244', border:'#313244', text:'#cdd6f4', muted:'#9399b2', code:'#1e1e2e', sel:'#45475a99', line:'#2a2b3c', gutter:'#6c7086', cursor:'#f5e0dc', accent:'#cba6f7', 'on-accent':'#1e1e2e', green:'#a6e3a1', 'on-green':'#1e1e2e', red:'#f38ba8', yellow:'#f9e2af', blue:'#89b4fa', purple:'#cba6f7', teal:'#94e2d5', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#cba6f7', 'tk-str':'#a6e3a1', 'tk-num':'#fab387', 'tk-com':'#9399b2', 'tk-def':'#89b4fa', 'tk-type':'#f9e2af', 'tk-var':'#cdd6f4', 'tk-op':'#89dceb', 'tk-atom':'#fab387', 'tk-builtin':'#94e2d5', 'tk-meta':'#fab387', 'tk-punct':'#9399b2', 'tk-prop':'#b4befe'}},
+  {id:'dracula', name:'Dracula', dark:true, v:{bg:'#21222c', panel:'#282a36', panel2:'#2f3241', panel3:'#44475a', border:'#3a3d4e', text:'#f8f8f2', muted:'#8b92b8', code:'#282a36', sel:'#44475a', line:'#44475a75', gutter:'#6272a4', cursor:'#f8f8f2', accent:'#bd93f9', 'on-accent':'#21222c', green:'#50fa7b', 'on-green':'#21222c', red:'#ff5555', yellow:'#f1fa8c', blue:'#8be9fd', purple:'#bd93f9', teal:'#8be9fd', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#ff79c6', 'tk-str':'#f1fa8c', 'tk-num':'#bd93f9', 'tk-com':'#6272a4', 'tk-def':'#50fa7b', 'tk-type':'#8be9fd', 'tk-var':'#f8f8f2', 'tk-op':'#ff79c6', 'tk-atom':'#bd93f9', 'tk-builtin':'#8be9fd', 'tk-meta':'#50fa7b', 'tk-punct':'#f8f8f2', 'tk-prop':'#f8f8f2'}},
+  {id:'one-dark', name:'One Dark', dark:true, v:{bg:'#21252b', panel:'#282c34', panel2:'#2c313a', panel3:'#3a3f4b', border:'#333842', text:'#c8ccd4', muted:'#7f848e', code:'#282c34', sel:'#3e4451', line:'#2c313c', gutter:'#495162', cursor:'#528bff', accent:'#61afef', 'on-accent':'#21252b', green:'#98c379', 'on-green':'#21252b', red:'#e06c75', yellow:'#e5c07b', blue:'#61afef', purple:'#c678dd', teal:'#56b6c2', shadow:'rgba(0,0,0,.5)',
+    'tk-kw':'#c678dd', 'tk-str':'#98c379', 'tk-num':'#d19a66', 'tk-com':'#7f848e', 'tk-def':'#61afef', 'tk-type':'#e5c07b', 'tk-var':'#abb2bf', 'tk-op':'#56b6c2', 'tk-atom':'#d19a66', 'tk-builtin':'#56b6c2', 'tk-meta':'#61afef', 'tk-punct':'#abb2bf', 'tk-prop':'#e06c75'}},
+  {id:'nord', name:'Nord', dark:true, v:{bg:'#272c36', panel:'#2e3440', panel2:'#353b49', panel3:'#3b4252', border:'#3b4252', text:'#d8dee9', muted:'#8f9bb3', code:'#2e3440', sel:'#434c5ecc', line:'#3b4252', gutter:'#4c566a', cursor:'#d8dee9', accent:'#88c0d0', 'on-accent':'#2e3440', green:'#a3be8c', 'on-green':'#2e3440', red:'#bf616a', yellow:'#ebcb8b', blue:'#81a1c1', purple:'#b48ead', teal:'#8fbcbb', shadow:'rgba(0,0,0,.45)',
+    'tk-kw':'#81a1c1', 'tk-str':'#a3be8c', 'tk-num':'#b48ead', 'tk-com':'#616e88', 'tk-def':'#88c0d0', 'tk-type':'#8fbcbb', 'tk-var':'#d8dee9', 'tk-op':'#81a1c1', 'tk-atom':'#81a1c1', 'tk-builtin':'#88c0d0', 'tk-meta':'#d08770', 'tk-punct':'#eceff4', 'tk-prop':'#d8dee9'}},
+  {id:'solarized-dark', name:'Solarized Dark', dark:true, v:{bg:'#00212b', panel:'#002b36', panel2:'#073642', panel3:'#0d4150', border:'#0e3f4c', text:'#93a1a1', muted:'#657b83', code:'#002b36', sel:'#073642', line:'#073642', gutter:'#586e75', cursor:'#93a1a1', accent:'#b58900', 'on-accent':'#002b36', green:'#859900', 'on-green':'#002b36', red:'#dc322f', yellow:'#b58900', blue:'#268bd2', purple:'#6c71c4', teal:'#2aa198', shadow:'rgba(0,0,0,.45)',
+    'tk-kw':'#859900', 'tk-str':'#2aa198', 'tk-num':'#d33682', 'tk-com':'#586e75', 'tk-def':'#268bd2', 'tk-type':'#b58900', 'tk-var':'#93a1a1', 'tk-op':'#859900', 'tk-atom':'#cb4b16', 'tk-builtin':'#b58900', 'tk-meta':'#cb4b16', 'tk-punct':'#93a1a1', 'tk-prop':'#268bd2'}},
+  {id:'gruvbox-light', name:'Gruvbox Light', dark:false, v:{bg:'#f2e5bc', panel:'#fbf1c7', panel2:'#f2e5bc', panel3:'#ebdbb2', border:'#d5c4a1', text:'#3c3836', muted:'#7c6f64', code:'#fbf1c7', sel:'#d5c4a1', line:'#f2e5bc', gutter:'#a89984', cursor:'#3c3836', accent:'#b57614', 'on-accent':'#fbf1c7', green:'#79740e', 'on-green':'#fbf1c7', red:'#9d0006', yellow:'#b57614', blue:'#076678', purple:'#8f3f71', teal:'#427b58', shadow:'rgba(60,56,54,.18)',
+    'tk-kw':'#9d0006', 'tk-str':'#79740e', 'tk-num':'#8f3f71', 'tk-com':'#928374', 'tk-def':'#427b58', 'tk-type':'#b57614', 'tk-var':'#3c3836', 'tk-op':'#af3a03', 'tk-atom':'#8f3f71', 'tk-builtin':'#af3a03', 'tk-meta':'#427b58', 'tk-punct':'#665c54', 'tk-prop':'#076678'}},
+  {id:'cursor-light', name:'Cursor Light', dark:false, v:{bg:'#f3f3f3', panel:'#fcfcfc', panel2:'#f3f3f3', panel3:'#e8e8e8', border:'#e2e2e2', text:'#141414', muted:'#6b6b6b', code:'#fcfcfc', sel:'#d6e4f5', line:'#f1f1f1', gutter:'#9a9a9a', cursor:'#141414', accent:'#2778c1', 'on-accent':'#fcfcfc', green:'#007041', 'on-green':'#ffffff', red:'#be1744', yellow:'#8b5700', blue:'#0064b0', purple:'#92156a', teal:'#176c74', shadow:'rgba(0,0,0,.12)',
+    'tk-kw':'#a30034', 'tk-str':'#7565cc', 'tk-num':'#92156a', 'tk-com':'#858585', 'tk-def':'#cd4500', 'tk-type':'#005293', 'tk-var':'#141414', 'tk-op':'#141414', 'tk-atom':'#92156a', 'tk-builtin':'#cd4500', 'tk-meta':'#176c74', 'tk-punct':'#141414', 'tk-prop':'#141414'}},
+];
+function applyTheme(id){
+  const t = THEMES.find(x => x.id === id) || THEMES[0], root = document.documentElement;
+  for (const [k, v] of Object.entries(t.v)) root.style.setProperty('--' + k, v);
+  root.style.colorScheme = t.dark ? 'dark' : 'light';
+  root.dataset.theme = t.id;
+  return t;
+}
+try { applyTheme(JSON.parse(localStorage.getItem('theme') || '"midnight"')); } catch(e) { applyTheme('midnight'); }
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
 :root{
-  --bg:#1a1a1a;--panel:#262626;--panel2:#303030;--panel3:#3a3a3a;--border:#3a3a3a;--text:#e6e6e6;--muted:#9a9a9a;
-  --accent:#ffa116;--green:#2cbb5d;--red:#ef4743;--yellow:#ffc01e;--blue:#4a9eff;--purple:#b48cff;--code:#1e1e1e;
+  --bg:#191c22;--panel:#1e2127;--panel2:#232731;--panel3:#2c313c;--border:#2a2f39;--text:#d0d6e0;--muted:#7c818e;--code:#1e2127;
+  --sel:#434c5e99;--line:#434c5e33;--gutter:#4c566a;--cursor:#d8dee9;--accent:#88c0d0;--on-accent:#191c22;--green:#a3be8c;--on-green:#191c22;
+  --red:#bf616a;--yellow:#ebcb8b;--blue:#81a1c1;--purple:#b48ead;--teal:#8fbcbb;--shadow:rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:6px 12px;color:var(--text);background:var(--panel2);white-space:nowrap}
-button:hover{filter:brightness(1.2)}
-button:disabled{opacity:.5;cursor:default}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+[hidden]{display:none !important}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:6px 12px;color:var(--text);background:var(--panel3);white-space:nowrap}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:default;filter:none}
+button.primary{background:var(--accent);color:var(--on-accent);font-weight:700}
+button.go{background:var(--green);color:var(--on-green);font-weight:700}
+button.ghost{background:none;border:1px solid var(--border);color:var(--muted)}
+button.ghost:hover{color:var(--text)}
+.iconbtn{background:none;color:var(--muted);font-size:17px;padding:2px 8px;line-height:1.2}
+.iconbtn:hover{color:var(--text)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--code);border:1px solid var(--border);border-radius:7px;padding:6px 9px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--accent);outline-offset:-1px}
 code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px}
-pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre}
-:not(pre)>code{background:var(--panel2);padding:1px 5px;border-radius:4px}
-a{color:var(--blue)}
-.hint{color:var(--muted);font-size:12px}
-
-/* ---------- header ---------- */
-header{height:50px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--border)}
-.brand{font-weight:700;color:var(--accent);margin-right:4px;white-space:nowrap;cursor:pointer}
+pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+:not(pre)>code{background:var(--panel3);padding:1px 5px;border-radius:4px}
+.hint{color:var(--muted);font-size:12.5px}
 .spacer{flex:1}
-.timer{display:flex;align-items:center;gap:2px;background:var(--panel2);border-radius:6px;padding:2px}
-.timer .clock{font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:2px 10px;min-width:78px;text-align:center}
-.timer .clock.over{color:var(--red)}
-.timer .clock.paused{color:var(--muted)}
-.timer button{background:none;padding:4px 7px;color:var(--muted)}
-.timer button:hover{color:var(--text)}
-#runBtn{background:var(--panel2)}
-#submitBtn{background:var(--green);color:#fff;font-weight:600}
-#cxBtn{background:var(--purple);color:#1a1a1a;font-weight:600}
-#probeBtn{background:var(--accent);color:#1a1a1a;font-weight:700}
-.iconbtn{background:none;color:var(--muted);font-size:18px;padding:2px 8px}
 
-/* ---------- layout ---------- */
-main{display:flex;height:calc(100% - 50px)}
-#side{width:250px;flex:none;overflow:auto;background:var(--panel)}
-#side.hide,#side.hide + .gutter{display:none}
-#left{width:42%;flex:none;min-width:0;overflow:auto;background:var(--panel)}
+/* ---------- top bar ---------- */
+header{height:50px;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--border)}
+.brand{font-weight:800;font-size:16px;color:var(--accent);margin-right:14px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+#nav{display:flex;gap:2px}
+#nav a{color:var(--muted);padding:6px 11px;border-radius:7px;font-weight:500;white-space:nowrap}
+#nav a:hover{color:var(--text);text-decoration:none;background:var(--panel2)}
+#nav a.on{color:var(--text);background:var(--panel3)}
+.badge{display:inline-block;min-width:17px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;text-align:center;line-height:17px}
+.badge:empty{display:none}
+#wsbar{display:flex;align-items:center;gap:6px}
+.timer{display:flex;align-items:center;background:var(--panel2);border-radius:7px;padding:2px;position:relative}
+.timer .clock{font-family:ui-monospace,Menlo,monospace;font-size:14px;padding:2px 8px;min-width:66px;text-align:center;cursor:pointer}
+.timer .clock.over{color:var(--red)}.timer .clock.paused{color:var(--muted)}
+.timer button{background:none;padding:3px 6px;color:var(--muted)}
+.pop{position:absolute;top:38px;right:0;z-index:30;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;width:230px;box-shadow:0 10px 30px var(--shadow)}
+.pop label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--muted);font-size:13px}
+.pop input[type=number]{width:70px}
+#cxBtn{background:var(--purple);color:var(--on-accent);font-weight:600}
+.themewrap{position:relative}
+.themes{width:270px;padding:6px;max-height:70vh;overflow:auto}
+.themes button{display:flex;align-items:center;gap:10px;width:100%;background:none;text-align:left;padding:7px 8px;border-radius:7px}
+.themes button:hover{background:var(--panel2);filter:none}
+.themes button.on{background:var(--panel3)}
+.sw{display:flex;gap:0;border-radius:5px;overflow:hidden;border:1px solid var(--border);flex:none}
+.sw i{display:block;width:11px;height:20px}
+.themes small{color:var(--muted);margin-left:auto;font-size:11px}
+
+/* ---------- pages ---------- */
+#page{flex:1;overflow:auto}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 26px 70px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:18px;margin:30px 0 4px}
+h3{font-size:15px;margin:20px 0 6px}
+.lead{color:var(--muted);font-size:15px;max-width:780px;margin:0 0 18px}
+.crumb{color:var(--muted);font-size:13px;margin-bottom:10px}
+.crumb a{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 6px}
+.kpi .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:17px;font-weight:650;margin:3px 0 10px;min-height:27px}
+.bar{height:6px;background:var(--panel3);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:3px}
+.pill{display:inline-block;font-weight:600;padding:1px 9px;border-radius:10px;background:var(--panel3);font-size:12px;white-space:nowrap}
+.pill.Easy{color:var(--teal)}.pill.Medium{color:var(--yellow)}.pill.Hard{color:var(--red)}
+.pill.tag{font-weight:400;color:var(--muted)}
+.pill.lang{color:var(--blue)}
+.stage{margin-top:30px}
+.stage-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stage-h .n{width:26px;height:26px;border-radius:50%;background:var(--panel3);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;align-self:center}
+.stage-h b{font-size:17px}
+.tcard{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .12s,transform .12s}
+.tcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tcard .t{font-weight:650;font-size:15px;display:flex;gap:8px;align-items:center}
+.tcard .d{color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:41px}
+.tcard .m{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tcard.done{border-color:color-mix(in srgb,var(--green) 55%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.step .n{color:var(--accent);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.step .t{font-weight:650;font-size:16px;margin:2px 0}
+.step .d{color:var(--muted);font-size:13px;min-height:42px;margin-bottom:10px}
+table.list{width:100%;border-collapse:collapse}
+table.list th{color:var(--muted);font-weight:500;font-size:12px;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
+table.list td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.list tr.row{cursor:pointer}
+table.list tr.row:hover td{background:var(--panel2)}
+table.list .st{width:26px;text-align:center;font-weight:700}
+.st.done{color:var(--green)}.st.help{color:var(--yellow)}.st.due{color:var(--accent)}.st.tried{color:var(--muted)}
+table.list .ttl{font-weight:550}
+table.list .tags{color:var(--muted);font-size:12px}
+table.list .num{color:var(--muted);font-size:12px;white-space:nowrap}
+.tier-h{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+.tier-h span{color:var(--muted);font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px;align-items:center}
+.filters input{flex:1;min-width:200px}
+details.crib{margin-top:26px}
+details.crib summary{cursor:pointer;font-weight:650;font-size:15px}
+.gaps{padding-left:18px}.gaps li{margin:5px 0}
+.empty{color:var(--muted);padding:18px;border:1px dashed var(--border);border-radius:10px}
+
+/* ---------- prose (lessons, statements, notes) ---------- */
+.md h1{font-size:21px;margin:0 0 6px}
+.md h2{font-size:18px;margin:26px 0 6px}
+.md h3{margin:18px 0 6px;font-size:15px}
+.md p{margin:9px 0}
+.md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--border);padding:4px 8px}
+.md .katex{font-size:1.07em}
+.md .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.md blockquote{margin:10px 0;padding:2px 12px;border-left:3px solid var(--accent);color:var(--muted)}
+.article{font-size:15px;line-height:1.7}
+.article h2{font-size:20px;margin-top:34px;padding-top:6px}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:34px;align-items:start}
+.toc{position:sticky;top:20px;font-size:13px;border-left:1px solid var(--border);padding-left:14px}
+.toc a{display:block;color:var(--muted);padding:3px 0}
+.toc a:hover{color:var(--text);text-decoration:none}
+@media (max-width:900px){.lesson{grid-template-columns:1fr}.toc{display:none}}
+
+/* ---------- workspace ---------- */
+#ws{flex:1;display:flex;min-height:0}
+#left{width:44%;flex:none;min-width:0;display:flex;flex-direction:column;background:var(--panel)}
 #right{flex:1;display:flex;flex-direction:column;min-width:0}
-/* draggable dividers: drag to resize, double-click to reset */
 .gutter{flex:none;background:var(--border);z-index:3;touch-action:none}
 .gutter.v{width:5px;cursor:col-resize}
 .gutter.h{height:5px;cursor:row-resize}
 .gutter:hover,.gutter.drag{background:var(--accent)}
 body.dragging{user-select:none;-webkit-user-select:none}
-main.focus #side,main.focus #left,main.focus #gSide,main.focus #gLeft{display:none}
+#ws.focus #left,#ws.focus #gLeft{display:none}
 #focusBtn.on{color:var(--accent)}
-#search{width:calc(100% - 16px);margin:8px;background:var(--code);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font:inherit}
-.tp{border-bottom:1px solid var(--border)}
-.tp-h{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;font-weight:600}
-.tp-h:hover{background:var(--panel2)}
-.tp-h .cnt{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px;flex:none}
-.tp-h .caret{color:var(--muted);width:10px;flex:none}
-.tp ul{list-style:none;margin:0;padding:0 0 6px}
-.tp.closed ul{display:none}
-.tp li{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 26px;cursor:pointer;font-size:13px}
-.tp li:hover{background:var(--panel2)}
-.tp li.on{background:var(--panel3)}
-.tp li .dd{width:7px;height:7px;border-radius:50%;flex:none}
-.dd.Easy{background:#00b8a3}.dd.Medium{background:var(--yellow)}.dd.Hard{background:var(--red)}
-.tp li .ok{margin-left:auto;color:var(--green);font-size:12px}
-.tp li .ok.help{color:var(--yellow)}.tp li .ok.due{color:var(--accent)}
-.tp li.aux{color:var(--muted)}.tp li.aux .ic{width:14px;margin-left:-5px;font-size:11px;flex:none}
-.tp li .cnt2{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
-
-.tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
-.tab{background:none;border-radius:6px 6px 0 0;color:var(--muted);padding:6px 12px}
+.crumbs{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);flex:none}
+.crumbs a{color:var(--muted)}
+.crumbs .cur{color:var(--text);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--border);flex:none}
+.tab{background:none;border-radius:7px 7px 0 0;color:var(--muted);padding:6px 13px}
 .tab.on{color:var(--text);background:var(--panel2)}
-.pane{padding:16px 20px}
-.md h1{font-size:20px;margin:0 0 6px}
-.md h3{margin:18px 0 6px;font-size:15px}
-.md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--border);padding:4px 8px}
-.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:12px}
-.pill{font-weight:600;padding:2px 8px;border-radius:10px;background:var(--panel2);font-size:12px}
-.pill.Easy{color:#00b8a3}.pill.Medium{color:var(--yellow)}.pill.Hard{color:var(--red)}
-.pill.tag{font-weight:400;color:var(--muted)}
-.md .katex{font-size:1.08em}
-.md .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
-.md blockquote{margin:10px 0;padding:2px 12px;border-left:3px solid var(--accent);color:var(--muted)}
-.spoiler{background:var(--panel2);border:1px dashed var(--border);border-radius:8px;padding:16px;max-width:560px}
-.spoiler button{background:var(--accent);color:#1a1a1a;font-weight:700}
-
+#panes{flex:1;overflow:auto}
+.pane{padding:18px 22px 40px}
+.meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:12px}
+.banner{background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid var(--accent);border-radius:9px;padding:8px 12px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner button{margin-left:auto}
 #editorWrap{flex:1;min-height:0;position:relative}
-.CodeMirror{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px}
-#bottom{height:40%;flex:none;overflow:auto;background:var(--panel)}
+#bottom{height:38%;flex:none;overflow:auto;background:var(--panel)}
 #bottom .pane{padding:12px 16px}
-
-.summary{font-size:17px;font-weight:600;margin-bottom:10px}
+.summary{font-size:17px;font-weight:650;margin-bottom:10px}
 .summary.ok{color:var(--green)}.summary.bad{color:var(--red)}
-.trow{border:1px solid var(--border);border-radius:6px;margin-bottom:6px;background:var(--panel2)}
+.trow{border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--panel2)}
 .thead{display:flex;gap:10px;align-items:center;padding:7px 10px;cursor:pointer}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted)}
 .pass .dot{background:var(--green)}.fail .dot,.error .dot{background:var(--red)}.tle .dot{background:var(--yellow)}
@@ -114,31 +218,86 @@ main.focus #side,main.focus #left,main.focus #gSide,main.focus #gLeft{display:no
 table.ops{border-collapse:collapse;width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 table.ops td,table.ops th{border-bottom:1px solid var(--border);padding:3px 6px;text-align:left;vertical-align:top;word-break:break-all}
 table.ops th{color:var(--muted);font-weight:500}
-tr.bad td{background:rgba(239,71,67,.15)}
-.err{color:#ff8a87;white-space:pre-wrap}
+tr.bad td{background:color-mix(in srgb,var(--red) 15%,transparent)}
+.err{color:var(--red);white-space:pre-wrap}
+.spoiler{background:var(--panel2);border:1px dashed var(--border);border-radius:10px;padding:16px;max-width:560px}
 
-/* ---------- modals ---------- */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+/* ---------- editor (CodeMirror), coloured by the active theme ---------- */
+.CodeMirror{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;line-height:1.55}
+.cm-s-qr.CodeMirror{background:var(--code);color:var(--tk-var)}
+.cm-s-qr .CodeMirror-gutters{background:var(--code);border-right:1px solid var(--border)}
+.cm-s-qr .CodeMirror-linenumber{color:var(--gutter)}
+.cm-s-qr .CodeMirror-cursor{border-left:2px solid var(--cursor)}
+.cm-s-qr div.CodeMirror-selected,.cm-s-qr.CodeMirror-focused div.CodeMirror-selected{background:var(--sel)}
+.cm-s-qr .CodeMirror-line::selection,.cm-s-qr .CodeMirror-line>span::selection,.cm-s-qr .CodeMirror-line>span>span::selection{background:var(--sel)}
+.cm-s-qr .CodeMirror-activeline-background{background:var(--line)}
+.cm-s-qr .CodeMirror-activeline .CodeMirror-linenumber{color:var(--text)}
+.cm-s-qr .CodeMirror-matchingbracket{outline:1px solid var(--accent);color:inherit !important}
+.cm-s-qr .cm-keyword{color:var(--tk-kw)}
+.cm-s-qr .cm-string,.cm-s-qr .cm-string-2{color:var(--tk-str)}
+.cm-s-qr .cm-number{color:var(--tk-num)}
+.cm-s-qr .cm-comment{color:var(--tk-com);font-style:italic}
+.cm-s-qr .cm-def{color:var(--tk-def)}
+.cm-s-qr .cm-variable,.cm-s-qr .cm-variable-2{color:var(--tk-var)}
+.cm-s-qr .cm-variable-3,.cm-s-qr .cm-type,.cm-s-qr .cm-qualifier,.cm-s-qr .cm-attribute{color:var(--tk-type)}
+.cm-s-qr .cm-builtin{color:var(--tk-builtin)}
+.cm-s-qr .cm-operator{color:var(--tk-op)}
+.cm-s-qr .cm-atom{color:var(--tk-atom)}
+.cm-s-qr .cm-meta{color:var(--tk-meta)}
+.cm-s-qr .cm-property{color:var(--tk-prop)}
+.cm-s-qr .cm-punctuation,.cm-s-qr .cm-bracket{color:var(--tk-punct)}
+.cm-s-qr .cm-tag{color:var(--tk-kw)}
+.cm-s-qr .cm-error{color:var(--red)}
+
+/* ---------- drawer, modals, toast ---------- */
+#drawer{position:fixed;top:50px;bottom:0;left:0;width:320px;max-width:86vw;background:var(--panel);border-right:1px solid var(--border);z-index:25;overflow:auto;transform:translateX(-102%);transition:transform .16s}
+#drawer.on{transform:none}
+#scrim{position:fixed;inset:50px 0 0 0;background:rgba(0,0,0,.45);z-index:24;display:none}
+#scrim.on{display:block}
+#drawer h4{margin:14px 16px 6px;font-size:14px}
+#drawer ul{list-style:none;margin:0;padding:0 0 12px}
+#drawer li{display:flex;align-items:center;gap:8px;padding:6px 16px;cursor:pointer;font-size:13.5px}
+#drawer li:hover{background:var(--panel2)}
+#drawer li.on{background:var(--panel3)}
+#drawer .dd{width:8px;height:8px;border-radius:50%;flex:none}
+.dd.Easy{background:var(--teal)}.dd.Medium{background:var(--yellow)}.dd.Hard{background:var(--red)}
+#drawer .st{margin-left:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal.on{display:flex}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto}
-.card.wide{width:min(980px,100%)}
-.card h3{margin:0 0 4px}
+.modal .card{width:min(580px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px var(--shadow)}
+.modal .card.wide{width:min(980px,100%)}
+.modal h3{margin:0 0 4px;font-size:16px}
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
-.levels label{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);padding:8px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.levels label{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .levels label:has(input:checked){border-color:var(--accent)}
 .levels small{display:block;color:var(--muted)}
-textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font:inherit}
+textarea{width:100%;min-height:84px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1a1a1a;font-weight:600;padding:10px 18px;border-radius:8px;display:none;z-index:20;max-width:90vw}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--on-accent);font-weight:600;padding:10px 18px;border-radius:9px;display:none;z-index:50;max-width:90vw;box-shadow:0 8px 24px var(--shadow)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
 
+/* ---------- drills ---------- */
+.deck{max-width:720px;margin:0 auto}
+.dprog{height:5px;background:var(--panel3);border-radius:3px;overflow:hidden;margin:6px 0 18px}
+.dprog>i{display:block;height:100%;background:var(--accent)}
+.dcard{min-height:230px}
+.dq{font-size:18px;line-height:1.55;margin:10px 0 18px}
+.da{background:var(--panel2);border-radius:10px;padding:4px 16px;margin:6px 0 16px;border-left:3px solid var(--green);font-size:15px}
+.grade{display:flex;gap:8px}
+.grade button{flex:1;font-weight:650;padding:10px}
+.g0{background:color-mix(in srgb,var(--red) 24%,var(--panel))}.g1{background:color-mix(in srgb,var(--yellow) 24%,var(--panel))}.g2{background:color-mix(in srgb,var(--green) 26%,var(--panel))}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--panel3);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+
+/* ---------- complexity ---------- */
 .cx-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-.chip{background:var(--panel2);border-radius:8px;padding:10px 12px}
+.chip{background:var(--panel2);border-radius:9px;padding:10px 12px}
 .chip .k{color:var(--muted);font-size:12px}
 .chip .v{font-size:20px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
 .chip .v.mine{color:var(--accent)}.chip .v.ref{color:var(--blue)}
 .chip .verdict{font-size:12px;margin-top:2px}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.chart{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:8px}
+.chart{background:var(--code);border:1px solid var(--border);border-radius:9px;padding:8px}
 .chart h4{margin:2px 4px 6px;font-size:13px}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:8px 2px}
@@ -146,84 +305,70 @@ textarea{width:100%;min-height:80px;background:var(--code);color:var(--text);bor
 .cx-table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin-top:10px}
 .cx-table td,.cx-table th{border-bottom:1px solid var(--border);padding:3px 6px;text-align:right}
 .cx-table th{color:var(--muted);font-weight:500}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:6px}
-@keyframes sp{to{transform:rotate(360deg)}}
 
-.home{max-width:900px}
-.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:14px 0}
-.today .chip .v2{font-size:15px;font-weight:600;margin:2px 0 8px}
-.today button{background:var(--accent);color:#1a1a1a;font-weight:700}
-.md table.path{width:100%;font-size:13px}
-.md table.path td,.md table.path th{border:0;border-bottom:1px solid var(--border);padding:7px 6px;text-align:left;vertical-align:top}
-.md table.path th{color:var(--muted);font-weight:500;font-size:12px}
-table.path .num{color:var(--muted);width:18px}
-table.path .tier{white-space:nowrap;width:52px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
-table.path .tier .full{color:var(--green)}
-table.path .acts{text-align:right}
-table.path .acts button{padding:3px 8px;font-size:12px;margin-left:4px}
-.gaps{padding-left:18px}.gaps li{margin:4px 0}
-.banner{background:rgba(255,161,22,.12);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.banner button{background:var(--accent);color:#1a1a1a;font-weight:700;margin-left:auto}
-.card.drill{width:min(700px,100%)}
-.dq{font-size:16px;margin:14px 0}
-.da{background:var(--panel2);border-radius:8px;padding:2px 14px;margin:10px 0;border-left:3px solid var(--green)}
-.grade button{flex:1;font-weight:600}
-.g0{background:rgba(239,71,67,.25)}.g1{background:rgba(255,192,30,.25)}.g2{background:rgba(44,187,93,.3)}
-.home .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
-.home .tile{background:var(--panel2);border-radius:8px;padding:12px;cursor:pointer;border:1px solid transparent}
-.home .tile:hover{border-color:var(--accent)}
-.home .tile b{display:block;margin-bottom:4px}
-.bar{height:5px;background:var(--panel3);border-radius:3px;margin-top:8px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green)}
-
-@media (max-width:900px){
-  main{flex-direction:column;height:auto}
-  #side{width:100% !important;max-height:35vh}
-  #left{width:100% !important;max-height:55vh;min-width:0}
+@media (max-width:860px){
+  header{height:auto;flex-wrap:wrap;padding:8px}
+  #ws{flex-direction:column}
+  #left{width:100% !important;height:46vh;flex:none}
   .gutter.v{display:none}
-  #right{height:85vh}
-  header{flex-wrap:wrap;height:auto;padding:8px}
   .charts,.cx-chips{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 <header>
-  <button class="iconbtn" id="sideBtn" title="Toggle problem list">☰</button>
-  <button class="iconbtn" id="focusBtn" title="Focus the editor: hide the problem and the list (Alt+F). Drag any divider to resize a pane.">⤢</button>
-  <span class="brand" id="brand">∑ QRPal</span>
-  <span class="spacer"></span>
-  <div class="timer" title="Problem timer">
-    <span class="clock" id="clock">20:00</span>
-    <button id="pauseBtn" title="Pause / resume (Alt+P)">⏸</button>
-    <button id="resetTimer" title="Reset timer">↺</button>
-    <button id="modeBtn" title="Switch countdown / stopwatch">⏱</button>
-    <button id="lenBtn" title="Set the time limit">⚙</button>
-  </div>
-  <button id="drillBtn" title="Concept drills: cards that are due first, then new ones">⚡ Drills</button>
-  <button id="mockBtn" title="Random unsolved problem from any topic, fresh timer">🎲 Mock interview</button>
-  <button id="resetBtn" title="Reset to starter code">Reset code</button>
-  <button id="runBtn" title="Cmd/Ctrl+Enter">▶ Run</button>
-  <button id="submitBtn" title="Cmd/Ctrl+Shift+Enter: also runs the hidden parameter sets">Submit</button>
-  <button id="cxBtn" title="Measure time & space complexity">📈 Complexity</button>
-  <button id="probeBtn" title="Ask Claude for help (Cmd/Ctrl+I)">Probe</button>
-</header>
-<main>
-  <nav id="side">
-    <input id="search" placeholder="Search problems, topics or tags…">
-    <div id="tree"></div>
+  <a class="brand" href="#/">∑ QRPal</a>
+  <nav id="nav">
+    <a href="#/" data-n="roadmap">Roadmap</a>
+    <a href="#/problems" data-n="problems">Problems</a>
+    <a href="#/drills" data-n="drills">Drills<span class="badge" id="navDrills"></span></a>
+    <a href="#/review" data-n="review">Review<span class="badge" id="navReview"></span></a>
   </nav>
-  <div class="gutter v" id="gSide" title="Drag to resize · double-click to reset"></div>
+  <span class="spacer"></span>
+  <div id="wsbar" hidden>
+    <div class="timer" title="Problem timer">
+      <span class="clock" id="clock" title="Click to pause or resume (Alt+P)">20:00</span>
+      <button id="timerBtn" title="Timer settings">⚙</button>
+      <div class="pop" id="timerPop" hidden>
+        <label>Minutes <input type="number" id="timerLen" min="1" max="600"></label>
+        <label><input type="checkbox" id="timerUp"> Count up (stopwatch)</label>
+        <div class="row" style="margin-top:4px"><button id="timerReset">Restart timer</button></div>
+      </div>
+    </div>
+    <button class="iconbtn" id="focusBtn" title="Focus the editor: hide the problem (Alt+F)">⤢</button>
+    <button id="resetBtn" class="ghost" title="Back to the starter code">Reset</button>
+    <button id="runBtn" title="Cmd/Ctrl+Enter: visible tests">▶ Run</button>
+    <button id="submitBtn" class="go" title="Cmd/Ctrl+Shift+Enter: also runs the hidden parameter sets">Submit</button>
+    <button id="cxBtn" title="Measure time and space complexity">Complexity</button>
+    <button id="probeBtn" class="primary" title="Ask Claude for help (Cmd/Ctrl+I)">Probe</button>
+  </div>
+  <div class="themewrap">
+    <button class="iconbtn" id="themeBtn" title="Colour theme">◐</button>
+    <div class="pop themes" id="themePop" hidden></div>
+  </div>
+</header>
+
+<div id="page"></div>
+
+<div id="ws" hidden>
   <section id="left">
+    <div class="crumbs">
+      <button class="iconbtn" id="listBtn" title="Problems in this topic">☰</button>
+      <a id="crumbTopic" href="#/"></a><span>›</span><span class="cur" id="crumbTitle"></span>
+      <span class="spacer"></span>
+      <button class="iconbtn" id="prevBtn" title="Previous problem">‹</button>
+      <button class="iconbtn" id="nextBtn" title="Next problem">›</button>
+    </div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="desc">Description</button>
-      <button class="tab" data-t="cases">Test cases</button>
+      <button class="tab" data-t="cases">Tests</button>
       <button class="tab" data-t="notes">Notes</button>
-      <button class="tab" data-t="topic">Topic</button>
     </div>
-    <div class="pane md" id="desc"></div>
-    <div class="pane" id="cases" style="display:none"></div>
-    <div class="pane md" id="notes" style="display:none"></div>
-    <div class="pane md" id="topic" style="display:none"></div>
+    <div id="panes">
+      <div class="pane md" id="desc"></div>
+      <div class="pane" id="cases" hidden></div>
+      <div class="pane md" id="notes" hidden></div>
+    </div>
   </section>
   <div class="gutter v" id="gLeft" title="Drag to resize · double-click to reset"></div>
   <section id="right">
@@ -231,12 +376,15 @@ table.path .acts button{padding:3px 8px;font-size:12px;margin-left:4px}
     <div class="gutter h" id="gBottom" title="Drag to resize · double-click to reset"></div>
     <div id="bottom"><div class="pane" id="out"></div></div>
   </section>
-</main>
+</div>
+
+<div id="scrim"></div>
+<aside id="drawer"></aside>
 
 <div class="modal" id="probeModal">
   <div class="card">
-    <h3>Probe the interviewer</h3>
-    <div class="hint">Sends your code, last test results and note to Claude Code running in this repo. Put your reasoning so far in the note: that's what gets coached. The prompt is also copied to your clipboard, so you can paste it into any AI chat.</div>
+    <h3>Probe the coach</h3>
+    <div class="hint">Sends your code, last test results and note to Claude Code running in this repo. Put your reasoning so far in the note: that is what gets coached. The prompt is also copied to your clipboard.</div>
     <div class="levels">
       <label><input type="radio" name="lvl" value="nudge" checked><span>Nudge<small>One line, no spoilers</small></span></label>
       <label><input type="radio" name="lvl" value="concept"><span>Concept<small>Teach me the theory, not the answer</small></span></label>
@@ -244,25 +392,19 @@ table.path .acts button{padding:3px 8px;font-size:12px;margin-left:4px}
       <label><input type="radio" name="lvl" value="debug"><span>Debug<small>Is it my math or my code?</small></span></label>
       <label><input type="radio" name="lvl" value="approach"><span>Approach<small>Outline the derivation</small></span></label>
       <label><input type="radio" name="lvl" value="complexity"><span>Complexity<small>Explain my Big-O</small></span></label>
-      <label><input type="radio" name="lvl" value="review"><span>Review<small>Interviewer feedback and follow-ups</small></span></label>
+      <label><input type="radio" name="lvl" value="review"><span>Review<small>Feedback and follow-ups</small></span></label>
       <label><input type="radio" name="lvl" value="solution"><span>Full solution<small>Derivation and code</small></span></label>
     </div>
+    <div class="hint" style="margin:-4px 0 8px">Approach and Full solution count the problem as solved with help, so it comes back for review sooner.</div>
     <textarea id="note" placeholder="Optional: your reasoning so far, or where you are stuck (Cmd/Ctrl+Enter to send)"></textarea>
-    <div class="row"><button id="cancelProbe">Cancel</button><button id="sendProbe" style="background:var(--accent);color:#1a1a1a;font-weight:700">Send probe</button></div>
-  </div>
-</div>
-
-<div class="modal" id="drillModal">
-  <div class="card drill">
-    <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1" id="drillTitle">Concept drills</h3><button id="drillClose">Close</button></div>
-    <div id="drillBody"></div>
+    <div class="row"><button id="cancelProbe" class="ghost">Cancel</button><button id="sendProbe" class="primary">Send probe</button></div>
   </div>
 </div>
 
 <div class="modal" id="cxModal">
   <div class="card wide">
-    <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">Time &amp; space complexity</h3><button id="cxClose">Close</button></div>
-    <div class="hint" id="cxSub">Runs your code on growing inputs and fits the curve. Measurements are empirical, so treat them as a sanity check on your own analysis.</div>
+    <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">Time and space complexity</h3><button id="cxClose" class="ghost">Close</button></div>
+    <div class="hint">Runs your code on growing inputs and fits the curve. Measurements are empirical, so treat them as a check on your own analysis.</div>
     <div id="cxBody"></div>
   </div>
 </div>
@@ -270,20 +412,59 @@ table.path .acts button{padding:3px 8px;font-size:12px;margin-left:4px}
 <div id="toast"></div>
 
 <script>
+// ================================================================ basics
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const J = x => { const s = JSON.stringify(x); return s && s.length > 600 ? s.slice(0, 600) + ' …' : s; };
+// ---- persistent state. The server's progress/state.json is the copy that survives between sessions; localStorage is a
+// fast local mirror (it also lets the theme apply before the page paints). Writes are batched and sent to the server.
+const mem = new Map();
+let pending = {}, flushT = null, syncFailed = false;
+const readLocal = k => { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch(e) { return null; } };
 const store = {
-  get(k, d=null){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  get(k, d=null){ const v = mem.has(k) ? mem.get(k) : readLocal(k); return v === null || v === undefined ? d : v; },
+  set(k, v){
+    if (v === undefined || v === null) { v = null; mem.delete(k); try { localStorage.removeItem(k); } catch(e) {} }
+    else { mem.set(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+    pending[k] = v; clearTimeout(flushT); flushT = setTimeout(flush, 400);
+  }
 };
+async function flush(){
+  clearTimeout(flushT);
+  const body = pending; pending = {};
+  if (!Object.keys(body).length) return;
+  try {
+    const r = await fetch('/api/state', {method:'POST', body: JSON.stringify({set: body})});
+    if (!r.ok) throw new Error(r.statusText);
+    if (syncFailed) { syncFailed = false; toast('Progress saved again.', 2500); }
+  } catch(e) {
+    pending = {...body, ...pending};                       // keep the changes and try again shortly
+    if (!syncFailed) { syncFailed = true; toast('Could not save progress to the server (is server.py running?). Retrying…', 5000); }
+    flushT = setTimeout(flush, 3000);
+  }
+}
+async function loadState(){
+  const local = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const v = readLocal(k); if (v !== null) local[k] = v; }
+  let server;
+  try { server = await api('/api/state'); } catch(e) { Object.entries(local).forEach(([k, v]) => mem.set(k, v)); return; }
+  Object.entries({...local, ...server}).forEach(([k, v]) => { if (v !== null) mem.set(k, v); });
+  const up = {};
+  for (const k in local) if (!(k in server)) up[k] = local[k];     // saved in this browser before the server kept progress
+  for (const k in server) try { localStorage.setItem(k, JSON.stringify(server[k])); } catch(e) {}
+  if (Object.keys(up).length) { Object.assign(pending, up); flush(); }
+  const th = store.get('theme'); if (th && th !== document.documentElement.dataset.theme) applyTheme(th);
+}
+addEventListener('pagehide', () => {
+  if (Object.keys(pending).length) { navigator.sendBeacon('/api/state', JSON.stringify({set: pending})); pending = {}; }
+});
 const api = (path, body) => fetch(path, body ? {method:'POST', body: JSON.stringify(body)} : undefined).then(async r => {
   const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
 });
-
-let topics = [], cur = null, curLesson = null, lastRun = {}, lastCx = {};
-const key = () => cur ? `${cur.topic}/${cur.slug}` : '';
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+function toast(msg, ms=4000){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
 
 // Markdown with math: \( inline \) and $$ display $$, rendered by KaTeX. A single $ is always a dollar sign.
 function md(src){
@@ -299,63 +480,60 @@ function md(src){
   });
 }
 
-// ---------------------------------------------------------------- editor
-const cm = CodeMirror.fromTextArea($('#code'), {
-  mode:'python', theme:'material-darker', lineNumbers:true, indentUnit:4, tabSize:4,
-  matchBrackets:true, autoCloseBrackets:true,
-  extraKeys:{
-    Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
-    'Shift-Tab': c => c.indentSelection('subtract'),
-    'Cmd-Enter': () => run('run'), 'Ctrl-Enter': () => run('run'),
-    'Shift-Cmd-Enter': () => run('submit'), 'Shift-Ctrl-Enter': () => run('submit'),
-    'Cmd-/': 'toggleComment', 'Ctrl-/': 'toggleComment',
-    'Cmd-I': () => openProbe(), 'Ctrl-I': () => openProbe(),
-  }
-});
-cm.on('change', () => store.set(cur ? 'code:' + key() : 'scratch', cm.getValue()));
-
-function toast(msg, ms=4000){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
-
-// ---------------------------------------------------------------- timer
-// per problem: {mode:'down'|'up', limit:minutes, acc:ms counted, since:timestamp|null (running)}
-function T(){ return store.get('timer:' + key(), null) || {mode:'down', limit: cur?.minutes || 20, acc:0, since:Date.now()}; }
-function saveT(t){ store.set('timer:' + key(), t); renderClock(); }
-function elapsedMs(t=T()){ return t.acc + (t.since ? Date.now() - t.since : 0); }
-function fmt(ms){ const s = Math.floor(Math.abs(ms)/1000); const h = Math.floor(s/3600), m = Math.floor(s/60)%60, ss = s%60;
-  return (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(ss).padStart(2,'0'); }
-function renderClock(){
-  if (!cur) return;
-  const t = T(), e = elapsedMs(t), c = $('#clock');
-  if (t.mode === 'down') {
-    const left = t.limit*60000 - e;
-    c.textContent = (left < 0 ? '+' : '') + fmt(left);
-    c.classList.toggle('over', left < 0);
-  } else { c.textContent = fmt(e); c.classList.remove('over'); }
-  c.classList.toggle('paused', !t.since);
-  $('#pauseBtn').textContent = t.since ? '⏸' : '▶';
-  $('#modeBtn').textContent = t.mode === 'down' ? '⏱' : '⏳';
+// ================================================================ theme picker
+function renderThemes(){
+  const curT = document.documentElement.dataset.theme;
+  const sw = t => ['panel', 'accent', 'tk-kw', 'tk-str', 'tk-def'].map(k => `<i style="background:${t.v[k]}"></i>`).join('');
+  $('#themePop').innerHTML = THEMES.map(t => `<button data-theme="${t.id}" class="${t.id === curT ? 'on' : ''}"><span class="sw">${sw(t)}</span>${esc(t.name)}<small>${t.dark ? '' : 'light'}</small></button>`).join('');
+  $$('#themePop [data-theme]').forEach(b => b.onclick = () => { applyTheme(b.dataset.theme); store.set('theme', b.dataset.theme); renderThemes(); cm.refresh(); });
 }
-function togglePause(){ const t = T(); if (t.since){ t.acc += Date.now() - t.since; t.since = null; } else t.since = Date.now(); saveT(t); }
-setInterval(() => { if (!document.hidden) renderClock(); }, 1000);
-$('#pauseBtn').onclick = togglePause;
-$('#resetTimer').onclick = () => { const t = T(); saveT({...t, acc:0, since:Date.now()}); };
-$('#modeBtn').onclick = () => { const t = T(); t.mode = t.mode === 'down' ? 'up' : 'down'; saveT(t); toast(t.mode === 'down' ? 'Countdown mode' : 'Stopwatch mode', 1500); };
-$('#lenBtn').onclick = () => { const t = T(); const v = prompt('Time limit in minutes', t.limit); if (v && +v > 0) { t.limit = +v; saveT(t); } };
-document.addEventListener('visibilitychange', renderClock);
+$('#themeBtn').onclick = e => { e.stopPropagation(); $('#timerPop').hidden = true; renderThemes(); $('#themePop').hidden = !$('#themePop').hidden; };
+$('#themePop').onclick = e => e.stopPropagation();
 
-// ---------------------------------------------------------------- sidebar
-function solved(k){ return store.get('solved:' + k, false); }
+// ================================================================ content + learning state
+// The path: stages in the order a learner should meet them. Topics not listed here appear under "More".
+const STAGES = [
+  {title:'Foundations', blurb:'The maths and the coding instincts everything else leans on.', topics:['math-toolkit','algorithms']},
+  {title:'Probability', blurb:'From conditional probability to stopping times: the language of every model you will build.', topics:['probability','expectation','markov-chains']},
+  {title:'Statistics and models', blurb:'Estimating things from noisy data, and knowing how far to trust the estimate.', topics:['statistics','linear-algebra','regression','ml-fundamentals']},
+  {title:'Research practice', blurb:'Turning a series into a signal and a signal into an honest backtest.', topics:['time-series','backtesting']},
+  {title:'Markets and systems', blurb:'How prices are made and how the code that trades them is written.', topics:['market-making','cpp-low-latency','order-books']},
+];
+const TIERS = [['Easy','Foundations'],['Medium','Core'],['Hard','Challenge']];
+const LANG = {python:'Python', cpp:'C++'};
+let topics = [], drills = [], cur = null, lastRun = {}, lastCx = {}, view = {name:''};
+const key = () => cur ? `${cur.topic}/${cur.slug}` : '';
+const topicOf = slug => topics.find(t => t.slug === slug);
+function stages(){   // STAGES resolved against the topics that exist, plus a "More" stage for the rest
+  const used = new Set(), out = [];
+  STAGES.forEach(s => { const ts = s.topics.map(topicOf).filter(Boolean); ts.forEach(t => used.add(t.slug)); if (ts.length) out.push({...s, ts}); });
+  const rest = topics.filter(t => !used.has(t.slug));
+  if (rest.length) out.push({title:'More', blurb:'', ts: rest});
+  return out;
+}
+const pathTopics = () => stages().flatMap(s => s.ts);
+const tierSort = t => [...t.problems].sort((a, b) => TIERS.findIndex(x => x[0] === a.difficulty) - TIERS.findIndex(x => x[0] === b.difficulty) || a.order - b.order);
+const allProblems = () => pathTopics().flatMap(t => tierSort(t).map(p => ({t, p, k: t.slug + '/' + p.slug})));
 
-// ---- learning state. solved:<k> = {at, first, time, assisted, box, due}: a solved problem comes back for review at
-// growing intervals, and sooner if you needed help (revealed the notes first, or probed at approach/solution level).
+// solved:<k> = {at, first, time, assisted, box, due}: a solved problem comes back for review at growing intervals,
+// and sooner if you needed help (revealed the notes first, or probed at approach/solution level).
 const DAY = 86400000;
 const P_DAYS = [2, 7, 21, 60, 120];        // problem review interval by box
 const D_DAYS = [0, 1, 3, 7, 16, 35];       // drill card interval by box
 const HELP = {nudge:1, concept:1, complexity:1, review:1, hint:2, debug:2, approach:3, solution:4};
-const allProblems = () => topics.flatMap(t => t.problems.map(p => ({t, p, k: t.slug + '/' + p.slug})));
+const solved = k => store.get('solved:' + k, false);
 const isDue = k => { const s = solved(k); return !!(s && s.due && s.due <= Date.now()); };
 const reviewing = k => !!store.get('reviewing:' + k, false);
 const inDays = ms => { const d = Math.round(ms / DAY); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; };
+function statusOf(k){
+  const s = solved(k);
+  if (isDue(k)) return 'due';
+  if (s) return s.assisted ? 'help' : 'done';
+  const st = store.get('stat:' + k, null);
+  return st && st.submits ? 'tried' : 'todo';
+}
+const ST = {done:['✓','Solved'], help:['✓','Solved with help'], due:['↻','Due for review'], tried:['•','Attempted'], todo:['','Not started']};
+const stIcon = k => { const s = statusOf(k); return `<span class="st ${s}" title="${ST[s][1]}">${ST[s][0]}</span>`; };
 function markSolved(k){
   const prev = solved(k) || {}, help = store.get('help:' + k, 0) || 0;
   const assisted = !!store.get('notes:' + k, false) || help >= 3;
@@ -367,52 +545,318 @@ function markSolved(k){
 }
 function bumpStat(k, passed){ const st = store.get('stat:' + k, null) || {submits:0, fails:0}; st.submits++; if (!passed) st.fails++; store.set('stat:' + k, st); }
 function startReview(k){
-  const [t, sl] = k.split('/'), code = store.get('code:' + k);
+  const code = store.get('code:' + k);
   if (code != null) store.set('stash:' + k, code);
   ['code:', 'timer:', 'notes:', 'help:'].forEach(x => store.set(x + k, null));
   store.set('reviewing:' + k, true); delete lastRun[k];
-  load(t, sl).then(() => toast('Review: blank page, clock running. Re-derive it before you look at anything.'));
+  go('#/p/' + k);
+  toast('Review: blank page, clock running. Re-derive it before you look at anything.');
 }
 function nextUp(){   // the path: each topic's lesson, then its Easy and Medium problems; Hard ones once the rest is done
-  for (const hard of [false, true]) for (const t of topics) {
-    if (!hard && t.has_lesson && !store.get('lesson:' + t.slug)) return {kind:'lesson', t};
-    const p = t.problems.find(p => (p.difficulty === 'Hard') === hard && !solved(t.slug + '/' + p.slug));
-    if (p) return {kind:'problem', t, p};
+  for (const hard of [false, true]) for (const t of pathTopics()) {
+    if (!hard && t.has_lesson && !store.get('lesson:' + t.slug)) return {kind:'lesson', t, href:'#/lesson/' + t.slug, label:'Lesson: ' + t.name};
+    const p = tierSort(t).find(p => (p.difficulty === 'Hard') === hard && !solved(t.slug + '/' + p.slug));
+    if (p) return {kind:'problem', t, p, href:`#/p/${t.slug}/${p.slug}`, label:p.title};
   }
   return null;
 }
-function goNext(){ const n = nextUp(); if (!n) return; n.kind === 'lesson' ? openLesson(n.t.slug) : load(n.t.slug, n.p.slug); }
+const nextInTopic = t => tierSort(t).find(p => !solved(t.slug + '/' + p.slug)) || tierSort(t)[0];
+const dueProblems = () => allProblems().filter(x => isDue(x.k)).sort((a, b) => solved(a.k).due - solved(b.k).due);
 
-function renderTree(){
-  const q = $('#search').value.trim().toLowerCase();
-  const open = store.get('open', {});
-  $('#tree').innerHTML = topics.map(t => {
-    const probs = t.problems.filter(p => !q || (t.name + ' ' + p.title + ' ' + p.tags.join(' ') + ' ' + p.difficulty).toLowerCase().includes(q));
-    if (q && !probs.length) return '';
-    const done = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length;
-    const isOpen = q || open[t.slug] !== false;
-    const dc = t.drills && drills ? drillCounts(t.slug) : null;
-    const aux = q ? '' : (t.has_lesson ? `<li class="aux ${curLesson === t.slug ? 'on' : ''}" data-lesson="${t.slug}"><span class="ic">📖</span>Lesson${store.get('lesson:' + t.slug) ? '<span class="ok">✓</span>' : ''}</li>` : '')
-      + (t.drills ? `<li class="aux" data-drills="${t.slug}"><span class="ic">⚡</span>Drills<span class="cnt2">${dc ? (dc.due ? dc.due + ' due · ' : '') + dc.mastered + '/' + dc.total : t.drills}</span></li>` : '');
-    return `<div class="tp ${isOpen ? '' : 'closed'}" data-c="${t.slug}">
-      <div class="tp-h"><span class="caret">${isOpen ? '▾' : '▸'}</span>${esc(t.name)}<span class="cnt">${done}/${t.problems.length}</span></div>
-      <ul>${aux}${probs.map(p => { const k = t.slug + '/' + p.slug, sv = solved(k);
-        const mark = isDue(k) ? '<span class="ok due" title="Due for review">↻</span>' : sv ? `<span class="ok ${sv.assisted ? 'help' : ''}" title="${sv.assisted ? 'Solved with help' : 'Solved'}">✓</span>` : '';
-        return `<li data-k="${k}" class="${key() === k ? 'on' : ''}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${mark}</li>`; }).join('')}</ul></div>`;
-  }).join('') || '<div class="pane hint">No matches.</div>';
-  $$('.tp-h').forEach(h => h.onclick = () => { const c = h.parentNode.dataset.c; const o = store.get('open', {}); o[c] = h.parentNode.classList.contains('closed'); store.set('open', o); renderTree(); });
-  wireLinks($('#tree'));
+// drill:<topic>/<id> = {box, due, seen, misses}. Missed cards return within the session; solid ones after days, then weeks.
+const dkey = c => 'drill:' + c.topic + '/' + c.id;
+const dstate = c => store.get(dkey(c), null);
+function drillCounts(topic){
+  const now = Date.now(), n = {total:0, due:0, fresh:0, mastered:0};
+  drills.forEach(c => { if (topic && c.topic !== topic) return; n.total++; const ds = dstate(c);
+    if (!ds) n.fresh++; else { if (ds.due <= now) n.due++; if (ds.box >= 3) n.mastered++; } });
+  return n;
 }
-$('#search').oninput = renderTree;
-$('#sideBtn').onclick = () => { $('#side').classList.toggle('hide'); store.set('sideHidden', $('#side').classList.contains('hide')); cm.refresh(); };
-if (store.get('sideHidden')) $('#side').classList.add('hide');
+// Weak spots, by tag: problems you needed help on or keep failing, and drill cards you have missed and not yet mastered.
+function gaps(){
+  const w = {}, add = (tag, f) => f(w[tag] = w[tag] || {p: [], d: 0, dt: null});
+  allProblems().forEach(({p, k}) => { const sv = solved(k), st = store.get('stat:' + k, null);
+    if ((sv && sv.assisted) || (!sv && st && st.fails >= 2)) p.tags.forEach(tag => add(tag, g => g.p.push(k))); });
+  drills.forEach(c => { const ds = dstate(c); if (ds && ds.misses && ds.box < 3) c.tags.forEach(tag => add(tag, g => { g.d++; g.dt = g.dt || c.topic; })); });
+  return Object.entries(w).map(([tag, g]) => ({tag, ...g, score: 2 * g.p.length + g.d})).sort((a, b) => b.score - a.score);
+}
+function gapsHTML(limit){
+  const rows = gaps().slice(0, limit);
+  if (!rows.length) return '<div class="empty">Nothing recorded yet. Gaps show up here as you work: problems you needed help on or keep failing, and drill cards you miss.</div>';
+  const pl = (n, w1) => n + ' ' + w1 + (n > 1 ? 's' : '');
+  return '<ul class="gaps">' + rows.map(r => `<li><b>${esc(r.tag)}</b> <span class="hint">${[r.p.length ? pl(r.p.length, 'problem') + ' not yet solved cleanly' : '', r.d ? pl(r.d, 'shaky drill card') : ''].filter(Boolean).join(' · ')}</span>${r.p.length ? ` · <a href="#/p/${r.p[0]}">retry a problem</a>` : ''}${r.dt ? ` · <a href="#/drills/${r.dt}">drill it</a>` : ''}</li>`).join('') + '</ul>';
+}
+function refreshBadges(){
+  const d = drillCounts().due, r = dueProblems().length;
+  $('#navDrills').textContent = d || ''; $('#navReview').textContent = r || '';
+}
 
-// ---------------------------------------------------------------- resizable panes + focus mode
-// Sizes are kept in pixels in localStorage: {side, left, bottom}. A missing key means "use the CSS default".
+// ================================================================ router
+function route(){
+  const h = location.hash.replace(/^#\/?/, ''), parts = h.split('/').filter(Boolean).map(decodeURIComponent);
+  closeDrawer(); $$('.modal').forEach(m => m.classList.remove('on')); $('#timerPop').hidden = true; $('#themePop').hidden = true;
+  if (!location.hash.startsWith('#/') && parts.length === 2 && topicOf(parts[0])) {   // links from the old layout
+    return go(parts[1] === '_lesson' ? '#/lesson/' + parts[0] : `#/p/${parts[0]}/${parts[1]}`);
+  }
+  const [a, b, c] = parts;
+  if (a === 'p' && b && c) return openProblem(b, c);
+  leaveProblem();
+  if (a === 'topic' && topicOf(b)) return pageTopic(topicOf(b));
+  if (a === 'lesson' && topicOf(b)) return pageLesson(topicOf(b));
+  if (a === 'problems') return pageProblems();
+  if (a === 'drills') return pageDrills(topicOf(b) ? b : null);
+  if (a === 'review') return pageReview();
+  return pageRoadmap();
+}
+window.addEventListener('hashchange', route);
+function showPage(name, html){
+  view = {name};
+  $('#ws').hidden = true; $('#wsbar').hidden = true; $('#page').hidden = false;
+  $('#page').innerHTML = `<div class="wrap">${html}</div>`;
+  $('#page').scrollTop = 0;
+  $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.n === name));
+  document.title = 'QRPal';
+  refreshBadges();
+}
+const progress = (n, total) => `<div class="bar"><i style="width:${total ? 100 * n / total : 0}%"></i></div>`;
+
+// ================================================================ roadmap
+function pageRoadmap(){
+  const all = allProblems(), done = all.filter(x => solved(x.k)).length, dueP = dueProblems(), dc = drillCounts(), nx = nextUp();
+  let n = 0;
+  showPage('roadmap', `
+    <h1>Quant research, from the ground up</h1>
+    <p class="lead">Each topic is a module: a lesson that starts from zero, concept drills that keep coming back until they stick, and problems from warm-up to hard. Derive the answer on paper, then prove it in code against hidden parameters.</p>
+    <div class="kpis">
+      <div class="card kpi"><div class="k">Next on the path</div><div class="v">${nx ? esc(nx.label) : 'Everything is solved'}</div>${nx ? `<button class="primary" data-go="${nx.href}">Continue</button>` : ''}</div>
+      <div class="card kpi"><div class="k">Problems solved</div><div class="v">${done} <span class="hint">of ${all.length}</span></div>${progress(done, all.length)}</div>
+      <div class="card kpi"><div class="k">Due for review</div><div class="v">${dueP.length} <span class="hint">problem${dueP.length === 1 ? '' : 's'}</span></div>${dueP.length ? '<button data-go="#/review">Review</button>' : '<span class="hint">Solved problems return on a schedule.</span>'}</div>
+      <div class="card kpi"><div class="k">Concept drills</div><div class="v">${dc.due} due <span class="hint">· ${dc.mastered}/${dc.total} mastered</span></div>${dc.total ? '<button data-go="#/drills">Drill</button>' : '<span class="hint">No cards yet.</span>'}</div>
+    </div>
+    ${stages().map((s, i) => `<div class="stage"><div class="stage-h"><span class="n">${i + 1}</span><b>${esc(s.title)}</b><span class="hint">${esc(s.blurb)}</span></div>
+      <div class="grid g3">${s.ts.map(t => { n++; const tot = t.problems.length, d = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length, dk = t.drills ? drillCounts(t.slug) : null;
+        const cpp = t.problems.some(p => p.language === 'cpp');
+        return `<div class="card tcard ${tot && d === tot ? 'done' : ''}" data-go="#/topic/${t.slug}">
+          <div class="t"><span class="hint">${n}</span>${esc(t.name)}${cpp ? '<span class="pill lang">C++</span>' : ''}</div>
+          <div class="d">${esc(t.tagline)}</div>
+          ${progress(d, tot)}
+          <div class="m"><span>${d}/${tot} solved</span>${t.has_lesson ? `<span>· lesson${store.get('lesson:' + t.slug) ? ' ✓' : ''}</span>` : ''}${dk ? `<span>· ${dk.due ? dk.due + ' drills due' : dk.mastered + '/' + dk.total + ' drills'}</span>` : ''}</div>
+        </div>`; }).join('')}</div></div>`).join('')}
+    ${topics.length ? '' : '<div class="empty" style="margin-top:20px">No topics found in problems/.</div>'}`);
+}
+
+// ================================================================ topic module
+function problemRows(list, showTopic){
+  return list.map(({t, p, k}) => `<tr class="row" data-go="#/p/${k}"><td class="st">${stIcon(k)}</td><td class="ttl">${esc(p.title)}</td>${showTopic ? `<td class="num">${esc(t.name)}</td>` : ''}<td><span class="pill ${p.difficulty}">${p.difficulty}</span></td><td class="tags">${p.tags.map(esc).join(' · ')}</td><td class="num">${LANG[p.language] || 'Python'}</td></tr>`).join('');
+}
+function pageTopic(t){
+  const tot = t.problems.length, d = t.problems.filter(p => solved(t.slug + '/' + p.slug)).length, dk = drillCounts(t.slug), nx = nextInTopic(t);
+  const read = store.get('lesson:' + t.slug);
+  const ref = r => typeof r === 'string' ? esc(r) : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+  showPage('roadmap', `
+    <div class="crumb"><a href="#/">Roadmap</a> › ${esc(t.name)}</div>
+    <h1>${esc(t.name)}</h1><p class="lead">${esc(t.tagline)}</p>
+    <div style="max-width:420px">${progress(d, tot)}<div class="hint" style="margin-top:4px">${d} of ${tot} problems solved</div></div>
+    <div class="steps">
+      <div class="card step"><div class="n">Step 1 · Learn</div><div class="t">Lesson</div><div class="d">${t.has_lesson ? 'The topic from zero, with a reading plan into your books.' : 'No lesson written for this topic yet.'}</div>${t.has_lesson ? `<button class="${read ? '' : 'primary'}" data-go="#/lesson/${t.slug}">${read ? 'Read again ✓' : 'Read the lesson'}</button>` : ''}</div>
+      <div class="card step"><div class="n">Step 2 · Drill</div><div class="t">Concept cards</div><div class="d">${dk.total ? `${dk.mastered} of ${dk.total} mastered${dk.due ? ` · ${dk.due} due now` : ''}${dk.fresh ? ` · ${dk.fresh} new` : ''}. Quick recall, spaced out over days.` : 'No drill cards for this topic yet.'}</div>${dk.total ? `<button class="${dk.due ? 'primary' : ''}" data-go="#/drills/${t.slug}">Start drilling</button>` : ''}</div>
+      <div class="card step"><div class="n">Step 3 · Solve</div><div class="t">Problems</div><div class="d">${nx ? `Next: ${esc(nx.title)}` : 'No problems yet.'}</div>${nx ? `<button class="go" data-go="#/p/${t.slug}/${nx.slug}">${d ? 'Continue' : 'Start'}</button>` : ''}</div>
+    </div>
+    ${TIERS.map(([diff, name]) => { const ps = tierSort(t).filter(p => p.difficulty === diff); if (!ps.length) return '';
+      const n = ps.filter(p => solved(t.slug + '/' + p.slug)).length;
+      return `<div class="tier-h"><span class="pill ${diff}">${diff}</span><b>${name}</b><span>${n}/${ps.length}</span></div>
+        <table class="list">${problemRows(ps.map(p => ({t, p, k: t.slug + '/' + p.slug})), false)}</table>`; }).join('')}
+    ${t.notes ? `<details class="crib"><summary>What to know cold</summary><div class="md">${md(t.notes)}</div></details>` : ''}
+    ${t.refs?.length ? `<h3>Read more</h3><ul>${t.refs.map(r => `<li>${ref(r)}</li>`).join('')}</ul>` : ''}`);
+}
+
+async function pageLesson(t){
+  showPage('roadmap', `<div class="crumb"><a href="#/">Roadmap</a> › <a href="#/topic/${t.slug}">${esc(t.name)}</a> › Lesson</div><span class="spin"></span>Loading…`);
+  let r;
+  try { r = await api('/api/lesson/' + t.slug); } catch(e) { return showPage('roadmap', `<pre class="err">${esc(e.message)}</pre>`); }
+  if (view.name !== 'roadmap' || !location.hash.startsWith('#/lesson/' + t.slug)) return;
+  store.set('lesson:' + t.slug, true);
+  const nx = nextInTopic(t), words = r.lesson.split(/\s+/).length;
+  showPage('roadmap', `
+    <div class="crumb"><a href="#/">Roadmap</a> › <a href="#/topic/${t.slug}">${esc(t.name)}</a> › Lesson</div>
+    <div class="lesson"><div>
+      <h1>${esc(t.name)}</h1><p class="lead">${esc(t.tagline)} <span class="hint">· about ${Math.max(1, Math.round(words / 200))} min read</span></p>
+      <div class="md article" id="article">${r.lesson.trim() ? md(r.lesson) : '<div class="empty">No lesson written for this topic yet.</div>'}</div>
+      <div class="row" style="justify-content:flex-start;margin-top:30px">${t.drills ? `<button data-go="#/drills/${t.slug}">Drill this topic</button>` : ''}${nx ? `<button class="go" data-go="#/p/${t.slug}/${nx.slug}">Start the problems</button>` : ''}<button class="ghost" data-go="#/topic/${t.slug}">Back to the module</button></div>
+    </div><div class="toc" id="toc"></div></div>`);
+  const hs = $$('#article h2');
+  hs.forEach((h, i) => h.id = 'sec' + i);
+  $('#toc').innerHTML = hs.map((h, i) => `<a href="#" data-sec="sec${i}">${esc(h.textContent)}</a>`).join('');
+  $$('#toc a').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.sec).scrollIntoView({behavior:'smooth', block:'start'}); });
+}
+
+// ================================================================ all problems
+const pf = store.get('pfilter', null) || {q:'', diff:'', status:'', topic:'', lang:''};
+function pageProblems(){
+  const opts = (vals, sel) => vals.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  showPage('problems', `
+    <h1>Problems</h1><p class="lead">Every problem in one list. Each asks for the general answer as a function and is graded against hidden parameters.</p>
+    <div class="filters">
+      <input id="pfQ" placeholder="Search title, tag or topic…" value="${esc(pf.q)}">
+      <select id="pfTopic">${opts([['', 'All topics'], ...pathTopics().map(t => [t.slug, t.name])], pf.topic)}</select>
+      <select id="pfDiff">${opts([['', 'Any difficulty'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']], pf.diff)}</select>
+      <select id="pfStatus">${opts([['', 'Any status'], ['todo', 'Not solved'], ['done', 'Solved'], ['help', 'Solved with help'], ['due', 'Due for review']], pf.status)}</select>
+      <select id="pfLang">${opts([['', 'Any language'], ['python', 'Python'], ['cpp', 'C++']], pf.lang)}</select>
+      <button id="mockBtn" title="A random unsolved problem with a fresh timer">🎲 Mock interview</button>
+    </div>
+    <div class="hint" id="pfCount"></div>
+    <table class="list"><thead><tr><th></th><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Tags</th><th>Language</th></tr></thead><tbody id="pfRows"></tbody></table>`);
+  const draw = () => {
+    const q = pf.q.trim().toLowerCase();
+    const rows = allProblems().filter(({t, p, k}) => {
+      const s = statusOf(k);
+      return (!q || (p.title + ' ' + t.name + ' ' + p.tags.join(' ')).toLowerCase().includes(q)) && (!pf.topic || t.slug === pf.topic)
+        && (!pf.diff || p.difficulty === pf.diff) && (!pf.lang || (p.language || 'python') === pf.lang)
+        && (!pf.status || (pf.status === 'todo' ? s === 'todo' || s === 'tried' : pf.status === 'done' ? s === 'done' || s === 'help' || s === 'due' : s === pf.status));
+    });
+    $('#pfRows').innerHTML = problemRows(rows, true) || '<tr><td colspan="6"><div class="empty">Nothing matches these filters.</div></td></tr>';
+    $('#pfCount').textContent = `${rows.length} problem${rows.length === 1 ? '' : 's'}`;
+    store.set('pfilter', pf);
+  };
+  [['#pfQ', 'q', 'input'], ['#pfTopic', 'topic', 'change'], ['#pfDiff', 'diff', 'change'], ['#pfStatus', 'status', 'change'], ['#pfLang', 'lang', 'change']]
+    .forEach(([sel, f, ev]) => $(sel).addEventListener(ev, e => { pf[f] = e.target.value; draw(); }));
+  $('#mockBtn').onclick = mock;
+  draw();
+}
+function mock(){
+  const all = allProblems(), pool = all.filter(x => !solved(x.k)), from = pool.length ? pool : all;
+  if (!from.length) return;
+  const x = from[Math.floor(Math.random() * from.length)];
+  store.set('timer:' + x.k, null);
+  go('#/p/' + x.k);
+  toast(`Mock interview: ${x.t.name}. Clock's running. Say your approach out loud before you write anything.`);
+}
+
+// ================================================================ review
+function pageReview(){
+  const all = allProblems(), due = dueProblems();
+  const upcoming = all.filter(x => solved(x.k) && solved(x.k).due && !isDue(x.k)).sort((a, b) => solved(a.k).due - solved(b.k).due).slice(0, 12);
+  const byTier = TIERS.map(([d, name]) => { const ps = all.filter(x => x.p.difficulty === d); return [d, name, ps.filter(x => solved(x.k)).length, ps.length]; });
+  const dc = drillCounts();
+  const line = x => `<tr class="row" data-go="#/p/${x.k}"><td class="st">${stIcon(x.k)}</td><td class="ttl">${esc(x.p.title)}</td><td class="num">${esc(x.t.name)}</td><td><span class="pill ${x.p.difficulty}">${x.p.difficulty}</span></td>`;
+  showPage('review', `
+    <h1>Review</h1><p class="lead">What you have solved comes back here so it stays solved: after 2 days if you needed help, otherwise after a week, then three weeks, then two months.</p>
+    <div class="kpis">${byTier.map(([d, name, n, tot]) => `<div class="card kpi"><div class="k">${name} · ${d}</div><div class="v">${n} <span class="hint">of ${tot}</span></div>${progress(n, tot)}</div>`).join('')}
+      <div class="card kpi"><div class="k">Concept drills</div><div class="v">${dc.mastered} <span class="hint">of ${dc.total} mastered</span></div>${progress(dc.mastered, dc.total)}</div></div>
+    <h2>Due now</h2>
+    ${due.length ? `<table class="list">${due.map(x => line(x) + `<td class="num">${solved(x.k).assisted ? 'needed help last time' : 'clean last time'}</td><td style="text-align:right"><button class="primary" data-review="${x.k}">Start review</button></td></tr>`).join('')}</table>`
+      : '<div class="empty">Nothing is due. Come back tomorrow, or pick something new from the roadmap.</div>'}
+    <h2>Your gaps</h2><p class="hint" style="margin-top:0">Concepts where you needed help, keep failing, or miss drill cards.</p>${gapsHTML(10)}
+    <h2>Coming up</h2>
+    ${upcoming.length ? `<table class="list">${upcoming.map(x => line(x) + `<td class="num">${inDays(solved(x.k).due - Date.now())}</td></tr>`).join('')}</table>` : '<div class="empty">Solve a problem and it will be scheduled here.</div>'}`);
+  $$('[data-review]').forEach(b => b.onclick = e => { e.stopPropagation(); startReview(b.dataset.review); });
+}
+
+// ================================================================ drills
+let dq = [], dcur = null, dshown = false, dscope = null, dsess = null;
+function pageDrills(topic){
+  dcur = null; dsess = null;
+  if (topic) return startDrills(topic);
+  const dc = drillCounts();
+  showPage('drills', `
+    <h1>Concept drills</h1><p class="lead">Rapid-fire questions you answer in your head, the way an interviewer fires them. Say the answer out loud, reveal, and grade yourself honestly. Cards you miss come back the same session; cards you know come back after days, then weeks.</p>
+    <div class="kpis">
+      <div class="card kpi"><div class="k">Due now</div><div class="v">${dc.due}</div>${dc.due || dc.fresh ? '<button class="primary" id="drillAllDue">Start a session</button>' : '<span class="hint">Nothing due.</span>'}</div>
+      <div class="card kpi"><div class="k">Not seen yet</div><div class="v">${dc.fresh}</div><span class="hint">Ten new cards are added to each session.</span></div>
+      <div class="card kpi"><div class="k">Mastered</div><div class="v">${dc.mastered} <span class="hint">of ${dc.total}</span></div>${progress(dc.mastered, dc.total)}</div>
+    </div>
+    <h2>Decks</h2>
+    <div class="grid g3" style="margin-top:10px">${pathTopics().filter(t => t.drills).map(t => { const c = drillCounts(t.slug);
+      return `<div class="card tcard" data-go="#/drills/${t.slug}"><div class="t">${esc(t.name)}</div>${progress(c.mastered, c.total)}<div class="m"><span>${c.mastered}/${c.total} mastered</span>${c.due ? `<span>· ${c.due} due</span>` : ''}${c.fresh ? `<span>· ${c.fresh} new</span>` : ''}</div></div>`; }).join('') || '<div class="empty">No drill cards yet.</div>'}</div>`);
+  $('#drillAllDue') && ($('#drillAllDue').onclick = () => startDrills(null));
+}
+function startDrills(topic, everything){
+  const cs = drills.filter(c => !topic || c.topic === topic), now = Date.now();
+  const due = cs.filter(c => { const ds = dstate(c); return ds && ds.due <= now; }).sort((a, b) => dstate(a).due - dstate(b).due);
+  const fresh = cs.filter(c => !dstate(c)).sort((a, b) => a.level - b.level);   // stable sort: syllabus order within a level
+  dq = everything ? [...cs].sort((a, b) => (dstate(a)?.box ?? -1) - (dstate(b)?.box ?? -1)) : [...due, ...fresh.slice(0, 10)];
+  dscope = topic || null; dsess = {n:0, got:0, shaky:0, missed:0, total: dq.length};
+  nextDrill();
+}
+function nextDrill(){ dcur = dq.shift() || null; dshown = false; renderDrill(); }
+function renderDrill(){
+  const t = dscope ? topicOf(dscope) : null;
+  const head = `<div class="crumb"><a href="#/drills">Drills</a>${t ? ` › ${esc(t.name)}` : ' › All topics'}</div>`;
+  if (!dcur) {
+    const c = drillCounts(dscope), seen = drills.filter(x => !dscope || x.topic === dscope).map(dstate).filter(Boolean);
+    const next = seen.length ? Math.min(...seen.map(x => x.due)) : null;
+    showPage('drills', `<div class="deck">${head}<div class="card dcard">
+      <div class="summary ${dsess.n ? 'ok' : ''}">${dsess.n ? `Session done: ${dsess.got} solid · ${dsess.shaky} shaky · ${dsess.missed} missed` : 'Nothing due right now.'}</div>
+      <p class="hint">${c.mastered}/${c.total} cards mastered${c.fresh ? ` · ${c.fresh} not seen yet` : ''}${next && !c.due && !c.fresh ? ` · next card due ${inDays(next - Date.now())}` : ''}</p>
+      <div class="row" style="justify-content:flex-start">${c.fresh || c.due ? '<button class="primary" id="drillMore">More cards</button>' : ''}<button id="drillAll">Practise every card anyway</button>${t ? `<button class="ghost" data-go="#/topic/${t.slug}">Back to ${esc(t.name)}</button>` : ''}<button class="ghost" data-go="#/drills">All decks</button></div></div></div>`);
+    $('#drillMore') && ($('#drillMore').onclick = () => startDrills(dscope));
+    $('#drillAll').onclick = () => startDrills(dscope, true);
+    return;
+  }
+  const c = dcur, left = dq.length + 1, doneN = Math.max(0, dsess.total - left);
+  showPage('drills', `<div class="deck">${head}
+    <div class="dprog"><i style="width:${dsess.total ? 100 * doneN / Math.max(dsess.total, doneN + left) : 0}%"></i></div>
+    <div class="card dcard">
+      <div class="meta"><span class="pill tag">${esc(c.topic_name)}</span><span class="pill tag">level ${c.level}</span>${c.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}<span style="margin-left:auto">${left} left</span></div>
+      <div class="md dq">${md(c.q)}</div>
+      ${dshown ? `<div class="md da">${md(c.a)}</div>
+        <div class="grade"><button data-g="0" class="g0">Missed <kbd>1</kbd></button><button data-g="1" class="g1">Shaky <kbd>2</kbd></button><button data-g="2" class="g2">Got it <kbd>3</kbd></button></div>`
+      : `<button class="primary" id="drillShow" style="padding:10px 18px">Show answer <kbd>Space</kbd></button>`}
+    </div>
+    <p class="hint" style="margin-top:12px">Say the answer out loud before you reveal it. <a href="#/drills">End session</a></p></div>`);
+  if (dshown) $$('[data-g]').forEach(b => b.onclick = () => gradeDrill(+b.dataset.g));
+  else $('#drillShow').onclick = () => { dshown = true; renderDrill(); };
+}
+function gradeDrill(g){
+  const c = dcur, ds = dstate(c) || {box:0, misses:0, seen:0};
+  ds.seen++; dsess.n++;
+  if (g === 0) { ds.box = 0; ds.misses++; ds.due = Date.now() + 10 * 60000; dsess.missed++; dq.push(c); }
+  else if (g === 1) { ds.box = Math.max(1, Math.min(ds.box, 2)); ds.due = Date.now() + DAY; dsess.shaky++; }
+  else { ds.box = Math.min(ds.box + 1, D_DAYS.length - 1); ds.due = Date.now() + D_DAYS[ds.box] * DAY; dsess.got++; }
+  store.set(dkey(c), ds); nextDrill();
+}
+
+// ================================================================ workspace: editor, timer, layout
+const cm = CodeMirror.fromTextArea($('#code'), {
+  mode:'python', theme:'qr', lineNumbers:true, indentUnit:4, tabSize:4, matchBrackets:true, autoCloseBrackets:true, styleActiveLine:true,
+  extraKeys:{
+    Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
+    'Shift-Tab': c => c.indentSelection('subtract'),
+    'Cmd-Enter': () => run('run'), 'Ctrl-Enter': () => run('run'),
+    'Shift-Cmd-Enter': () => run('submit'), 'Shift-Ctrl-Enter': () => run('submit'),
+    'Cmd-/': 'toggleComment', 'Ctrl-/': 'toggleComment',
+    'Cmd-I': () => openProbe(), 'Ctrl-I': () => openProbe(),
+  }
+});
+cm.on('change', () => { if (cur && !cm._loading) store.set('code:' + key(), cm.getValue()); });
+
+// per problem: {mode:'down'|'up', limit:minutes, acc:ms counted, since:timestamp|null (running), auto:true if paused by leaving}
+function T(){ return store.get('timer:' + key(), null) || {mode:'down', limit: cur?.minutes || 20, acc:0, since:Date.now()}; }
+function saveT(t){ store.set('timer:' + key(), t); renderClock(); }
+function elapsedMs(t=T()){ return t.acc + (t.since ? Date.now() - t.since : 0); }
+function fmt(ms){ const s = Math.floor(Math.abs(ms)/1000); const h = Math.floor(s/3600), m = Math.floor(s/60)%60, ss = s%60;
+  return (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(ss).padStart(2,'0'); }
+function renderClock(){
+  if (!cur) return;
+  const t = T(), e = elapsedMs(t), c = $('#clock');
+  if (t.mode === 'down') { const left = t.limit*60000 - e; c.textContent = (left < 0 ? '+' : '') + fmt(left); c.classList.toggle('over', left < 0); }
+  else { c.textContent = fmt(e); c.classList.remove('over'); }
+  c.classList.toggle('paused', !t.since);
+}
+function togglePause(){ if (!cur) return; const t = T(); if (t.since){ t.acc += Date.now() - t.since; t.since = null; } else t.since = Date.now(); t.auto = false; saveT(t); }
+setInterval(() => { if (!document.hidden) renderClock(); }, 1000);
+$('#clock').onclick = togglePause;
+$('#timerBtn').onclick = e => { e.stopPropagation(); $('#themePop').hidden = true; const t = T(); $('#timerLen').value = t.limit; $('#timerUp').checked = t.mode === 'up'; $('#timerPop').hidden = !$('#timerPop').hidden; };
+$('#timerPop').onclick = e => e.stopPropagation();
+$('#timerLen').onchange = e => { const v = +e.target.value; if (v > 0) { const t = T(); t.limit = v; saveT(t); } };
+$('#timerUp').onchange = e => { const t = T(); t.mode = e.target.checked ? 'up' : 'down'; saveT(t); };
+$('#timerReset').onclick = () => { const t = T(); saveT({...t, acc:0, since:Date.now(), auto:false}); $('#timerPop').hidden = true; };
+document.addEventListener('click', () => { $('#timerPop').hidden = true; $('#themePop').hidden = true; });
+
+// pane sizes in pixels, kept in localStorage: {left, bottom}. A missing key means "use the CSS default".
 const layout = store.get('layout', null) || {};
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
 function applyLayout(){
-  $('#side').style.width = layout.side ? layout.side + 'px' : '';
   $('#left').style.width = layout.left ? layout.left + 'px' : '';
   $('#bottom').style.height = layout.bottom ? layout.bottom + 'px' : '';
   cm.refresh();
@@ -432,140 +876,89 @@ function gutter(id, k, measure){
   });
   g.addEventListener('dblclick', () => { delete layout[k]; store.set('layout', layout); applyLayout(); });
 }
-gutter('#gSide', 'side', e => clamp(e.clientX - $('#side').getBoundingClientRect().left, 140, 520));
-gutter('#gLeft', 'left', e => { const r = $('#left').getBoundingClientRect(); return clamp(e.clientX - r.left, 200, $('main').getBoundingClientRect().right - r.left - 240); });
+gutter('#gLeft', 'left', e => { const r = $('#ws').getBoundingClientRect(); return clamp(e.clientX - r.left, 240, r.width - 280); });
 gutter('#gBottom', 'bottom', e => { const r = $('#right').getBoundingClientRect(); return clamp(r.bottom - e.clientY, 40, r.height - 90); });
-applyLayout();
 function setFocus(on){
-  $('main').classList.toggle('focus', on); $('#focusBtn').classList.toggle('on', on);
+  $('#ws').classList.toggle('focus', on); $('#focusBtn').classList.toggle('on', on);
   $('#focusBtn').textContent = on ? '⤡' : '⤢';
   cm.refresh(); if (on) cm.focus();
 }
-$('#focusBtn').onclick = () => setFocus(!$('main').classList.contains('focus'));
+$('#focusBtn').onclick = () => setFocus(!$('#ws').classList.contains('focus'));
 
-// ---------------------------------------------------------------- views
 function showTab(t){
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  ['desc','cases','notes','topic'].forEach(id => $('#' + id).style.display = id === t ? '' : 'none');
+  ['desc','cases','notes'].forEach(id => $('#' + id).hidden = id !== t);
+  $('#panes').scrollTop = 0;
 }
 $$('.tab').forEach(b => b.onclick = () => showTab(b.dataset.t));
-function setTabs(mode){   // 'problem' | 'lesson' | 'home'
-  $('.tab[data-t="desc"]').textContent = {problem:'Description', lesson:'Lesson', home:'Path'}[mode];
-  $('.tab[data-t="cases"]').style.display = $('.tab[data-t="notes"]').style.display = mode === 'problem' ? '' : 'none';
-  $('.tab[data-t="topic"]').style.display = mode === 'home' ? 'none' : '';
-}
 
-function topicHTML(t){
-  const ref = r => typeof r === 'string' ? esc(r) : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
-  return `<h1>${esc(t.name)}</h1><p>${esc(t.tagline)}</p>
-    <p>${t.has_lesson ? `<a href="#" data-lesson="${t.slug}">📖 Lesson: from zero</a>` : ''}${t.has_lesson && t.drills ? ' · ' : ''}${t.drills ? `<a href="#" data-drills="${t.slug}">⚡ Concept drills (${t.drills})</a>` : ''}</p>
-    ${t.notes ? `<h3>What to know cold</h3>${md(t.notes)}` : ''}
-    <h3>Problems</h3><ul>${t.problems.map(p => `<li><a href="#" data-k="${t.slug}/${p.slug}">${esc(p.title)}</a> <span class="pill ${p.difficulty}">${p.difficulty}</span>${solved(t.slug+'/'+p.slug) ? ' ✓' : ''}</li>`).join('')}</ul>
-    ${t.refs?.length ? `<h3>Read more</h3><ul>${t.refs.map(r => `<li>${ref(r)}</li>`).join('')}</ul>` : ''}`;
+// ---- drawer: the current topic's problems
+function openDrawer(){
+  if (!cur) return;
+  const t = topicOf(cur.topic); if (!t) return;
+  $('#drawer').innerHTML = `<h4>${esc(t.name)}</h4><ul>
+    ${t.has_lesson ? `<li data-go="#/lesson/${t.slug}">📖 Lesson</li>` : ''}${t.drills ? `<li data-go="#/drills/${t.slug}">⚡ Drills</li>` : ''}<li data-go="#/topic/${t.slug}">▦ Module overview</li></ul>
+    ${TIERS.map(([d, name]) => { const ps = tierSort(t).filter(p => p.difficulty === d); return ps.length ? `<h4>${name}</h4><ul>${ps.map(p => { const k = t.slug + '/' + p.slug;
+      return `<li class="${k === key() ? 'on' : ''}" data-go="#/p/${k}"><span class="dd ${p.difficulty}"></span>${esc(p.title)}${stIcon(k)}</li>`; }).join('')}</ul>` : ''; }).join('')}`;
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
 }
-function wireLinks(el){
-  const on = (attr, fn) => el.querySelectorAll('[' + attr + ']').forEach(a => a.onclick = e => { e.preventDefault(); fn(a.getAttribute(attr)); });
-  on('data-k', v => { const [c, pr] = v.split('/'); load(c, pr); });
-  on('data-lesson', v => openLesson(v));
-  on('data-drills', v => openDrills(v));
-  on('data-open', v => { const t = topics.find(x => x.slug === v), pr = t && (t.problems.find(q => !solved(v + '/' + q.slug)) || t.problems[0]); if (pr) load(v, pr.slug); });
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+$('#listBtn').onclick = openDrawer;
+$('#scrim').onclick = closeDrawer;
+function neighbour(step){
+  const t = cur && topicOf(cur.topic), ps = t ? tierSort(t) : [], i = ps.findIndex(p => p.slug === cur.slug);
+  return i < 0 ? null : ps[i + step] || null;
 }
-function scratch(){
-  cm.setValue(store.get('scratch') ?? '# Scratchpad. Nothing here is graded.\n'); cm.clearHistory();
-  $('#out').innerHTML = '<span class="hint">Open a problem to run and submit code. This editor is a scratchpad until then.</span>';
-  $('#cxBtn').disabled = true;
-}
+$('#prevBtn').onclick = () => { const p = neighbour(-1); if (p) go(`#/p/${cur.topic}/${p.slug}`); };
+$('#nextBtn').onclick = () => { const p = neighbour(1); if (p) go(`#/p/${cur.topic}/${p.slug}`); };
 
-// Weak spots, by tag: problems you needed help on or keep failing, and drill cards you have missed and not yet mastered.
-function gapsHTML(){
-  const w = {}, add = (tag, f) => f(w[tag] = w[tag] || {p: [], d: 0, dt: null});
-  allProblems().forEach(({p, k}) => { const sv = solved(k), st = store.get('stat:' + k, null);
-    if ((sv && sv.assisted) || (!sv && st && st.fails >= 2)) p.tags.forEach(tag => add(tag, g => g.p.push(k))); });
-  (drills || []).forEach(c => { const ds = dstate(c); if (ds && ds.misses && ds.box < 3) c.tags.forEach(tag => add(tag, g => { g.d++; g.dt = g.dt || c.topic; })); });
-  const rows = Object.entries(w).map(([tag, g]) => ({tag, ...g, score: 2 * g.p.length + g.d})).sort((a, b) => b.score - a.score).slice(0, 6);
-  if (!rows.length) return '<p class="hint">Nothing recorded yet. Gaps show up here as you work: problems you needed help on or keep failing, and drill cards you miss.</p>';
-  const pl = (n, w1) => n + ' ' + w1 + (n > 1 ? 's' : '');
-  return '<ul class="gaps">' + rows.map(r => `<li><b>${esc(r.tag)}</b> <span class="hint">${[r.p.length ? pl(r.p.length, 'problem') + ' not yet solved cleanly' : '', r.d ? pl(r.d, 'shaky drill card') : ''].filter(Boolean).join(' · ')}</span>${r.p.length ? ` · <a href="#" data-k="${r.p[0]}">retry a problem</a>` : ''}${r.dt ? ` · <a href="#" data-drills="${r.dt}">drill it</a>` : ''}</li>`).join('') + '</ul>';
+// ================================================================ workspace: a problem
+function leaveProblem(){
+  if (!cur) return;
+  const t = store.get('timer:' + key(), null);
+  if (t && t.since) { t.acc += Date.now() - t.since; t.since = null; t.auto = true; store.set('timer:' + key(), t); }   // the clock stops when you walk away
+  cur = null;
 }
-
-function home(){
-  cur = null; curLesson = null; location.hash = '';
-  setFocus(false); setTabs('home');
-  const all = allProblems(), done = all.filter(x => solved(x.k)).length, dueP = all.filter(x => isDue(x.k));
-  const dc = drillCounts(), nx = nextUp();
-  const tier = (t, d) => { const ps = t.problems.filter(p => p.difficulty === d); if (!ps.length) return '<td class="tier">—</td>';
-    const n = ps.filter(p => solved(t.slug + '/' + p.slug)).length;
-    return `<td class="tier"><span class="${n === ps.length ? 'full' : ''}">${n}/${ps.length}</span><div class="bar"><i style="width:${100*n/ps.length}%"></i></div></td>`; };
-  $('#desc').innerHTML = `<div class="home"><h1>∑ QRPal</h1><p><i>Derive it on paper. Prove it in code.</i></p>
-    <p>Quant research training from the ground up: probability, statistics, regression, linear algebra, time series, backtesting and market making, built around what a quant researcher at a firm like Jump Trading is expected to know cold. Each topic has a lesson that starts from zero, concept drills on a spaced-repetition schedule, and problems from warm-up to hard. Problems ask for the <b>general</b> answer as a function and grade it against hidden parameters, so a memorised number doesn't pass.</p>
-    <div class="today">
-      <div class="chip"><div class="k">Next on the path</div><div class="v2">${nx ? esc(nx.kind === 'lesson' ? 'Lesson: ' + nx.t.name : nx.p.title) : 'Everything is solved'}</div>${nx ? '<button id="goNext">Continue</button>' : ''}</div>
-      <div class="chip"><div class="k">Problems due for review</div><div class="v2">${dueP.length}</div>${dueP.length ? '<button id="goReview">Start review</button>' : '<span class="hint">Solved problems come back on a schedule, sooner if you needed help.</span>'}</div>
-      <div class="chip"><div class="k">Concept drills</div><div class="v2">${dc.due} due · ${dc.fresh} new</div>${dc.total ? '<button id="goDrill">Drill</button>' : '<span class="hint">No cards yet.</span>'}</div>
-    </div>
-    <h3>The path</h3>
-    <table class="path"><tr><th></th><th>Topic</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Drills</th><th></th></tr>
-    ${topics.map((t, i) => { const d = t.drills ? drillCounts(t.slug) : null;
-      return `<tr title="${esc(t.tagline)}"><td class="num">${i + 1}</td><td><b>${esc(t.name)}</b></td>${tier(t,'Easy')}${tier(t,'Medium')}${tier(t,'Hard')}<td class="tier">${d ? `<span class="${d.total && d.mastered === d.total ? 'full' : ''}">${d.mastered}/${d.total}</span>` : '—'}</td><td class="acts">${t.has_lesson ? `<button data-lesson="${t.slug}">Lesson</button>` : ''}${t.drills ? `<button data-drills="${t.slug}">Drill</button>` : ''}<button data-open="${t.slug}">Problems</button></td></tr>`; }).join('')}</table>
-    <h3>Your gaps</h3>${gapsHTML()}
-    <p class="hint">${done}/${all.length} solved · Cmd+Enter run · Cmd+Shift+Enter submit · Cmd+I probe · Alt+P pause timer · Alt+F focus the editor · drag the dividers to resize</p></div>`;
-  wireLinks($('#desc'));
-  $('#goNext') && ($('#goNext').onclick = goNext);
-  $('#goReview') && ($('#goReview').onclick = () => startReview(dueP.sort((a, b) => solved(a.k).due - solved(b.k).due)[0].k));
-  $('#goDrill') && ($('#goDrill').onclick = () => openDrills(null));
-  showTab('desc');
-  $('#topic').innerHTML = ''; $('#cases').innerHTML = ''; $('#notes').innerHTML = '';
-  scratch(); renderTree();
-}
-$('#brand').onclick = home;
-
-async function openLesson(slug){
-  const t = topics.find(x => x.slug === slug);
-  if (!t) return home();
-  cur = null; curLesson = slug; location.hash = slug + '/_lesson'; store.set('last', slug + '/_lesson');
-  setFocus(false); setTabs('lesson'); showTab('desc');
-  $('#desc').innerHTML = '<span class="spin"></span>Loading…';
-  let r;
-  try { r = await api('/api/lesson/' + slug); }
-  catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
-  if (curLesson !== slug) return;
-  store.set('lesson:' + slug, true);
-  const first = t.problems.find(p => !solved(slug + '/' + p.slug)) || t.problems[0];
-  $('#desc').innerHTML = `<h1>${esc(t.name)}</h1><div class="meta"><span class="pill tag">Lesson · from zero</span><span>${esc(t.tagline)}</span></div>` + md(r.lesson)
-    + `<div class="row" style="justify-content:flex-start;margin-bottom:24px">${t.drills ? `<button data-drills="${slug}">⚡ Drill this topic</button>` : ''}${first ? `<button data-k="${slug}/${first.slug}" style="background:var(--green);color:#fff;font-weight:600">▶ Start the problems</button>` : ''}</div>`;
-  wireLinks($('#desc'));
-  $('#topic').innerHTML = topicHTML(t); wireLinks($('#topic'));
-  $('#cases').innerHTML = ''; $('#notes').innerHTML = '';
-  scratch(); $('#left').scrollTop = 0; renderTree();
-}
-
 function renderDesc(){
   const p = cur, k = key(), sv = solved(k);
   const banner = reviewing(k) ? '<div class="banner">↻ Review in progress. The notes are locked again until you re-solve it from a blank page.</div>'
-    : isDue(k) ? '<div class="banner">↻ Due for review. Re-derive it from a blank page before you look at your old solution.<button id="startReview">Start review</button></div>' : '';
+    : isDue(k) ? '<div class="banner">↻ Due for review. Re-derive it from a blank page before you look at your old solution.<button class="primary" id="startReview">Start review</button></div>' : '';
   const pill = !sv ? '' : `<span class="pill" style="color:var(--${sv.assisted ? 'yellow' : 'green'})" title="${sv.due ? 'Next review ' + inDays(sv.due - Date.now()) : ''}">✓ Solved${sv.assisted ? ' with help' : ''}</span>`;
-  $('#desc').innerHTML = banner + `<h1>${esc(p.title)}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span><span class="pill tag">~${p.minutes} min</span>${p.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}${pill}</div>` + md(p.description)
+  $('#desc').innerHTML = banner + `<h1>${esc(p.title)}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span><span class="pill lang">${LANG[p.language] || 'Python'}</span><span class="pill tag">~${p.minutes} min</span>${p.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}${pill}</div>` + md(p.description)
     + (p.refs ? `<p class="hint">Read more: ${esc(p.refs)}</p>` : '');
   $('#startReview') && ($('#startReview').onclick = () => startReview(k));
 }
-async function load(topic, slug){
+async function openProblem(topic, slug){
+  const k = topic + '/' + slug;
+  if (cur && key() !== k) leaveProblem();
+  view = {name:'problem'};
+  $('#page').hidden = true; $('#ws').hidden = false; $('#wsbar').hidden = false;
+  $$('#nav a').forEach(x => x.classList.remove('on'));
+  $('#desc').innerHTML = '<span class="spin"></span>Loading… (the first load generates the expected outputs)';
+  showTab('desc');
   let p;
-  $('#desc').innerHTML = '<span class="spin"></span>Loading… (first load generates the expected outputs)';
   try { p = await api(`/api/problem/${topic}/${slug}`); }
-  catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
-  cur = p; curLesson = null; location.hash = `${topic}/${slug}`; store.set('last', `${topic}/${slug}`);
-  setTabs('problem');
-  const t = topics.find(x => x.slug === topic);
-  renderDesc();
-  $('#topic').innerHTML = t ? topicHTML(t) : ''; wireLinks($('#topic'));
-  renderCases(); renderNotes();
-  const saved = store.get('code:' + key());
-  cm.setValue(saved ?? p.starter); cm.clearHistory();
-  if (!store.get('timer:' + key())) saveT({mode:'down', limit:p.minutes || 20, acc:0, since:Date.now()});
+  catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre><p><a href="#/">Back to the roadmap</a></p>`; $('#crumbTitle').textContent = ''; return; }
+  if (location.hash !== '#/p/' + k) return;
+  cur = p; store.set('last', '#/p/' + k);
+  const t = topicOf(topic);
+  document.title = p.title + ' · QRPal';
+  $('#crumbTopic').textContent = t ? t.name : topic; $('#crumbTopic').href = '#/topic/' + topic; $('#crumbTitle').textContent = p.title;
+  $('#prevBtn').disabled = !neighbour(-1); $('#nextBtn').disabled = !neighbour(1);
+  renderDesc(); renderCases(); renderNotes();
+  cm._loading = true;
+  cm.setOption('mode', p.language === 'cpp' ? 'text/x-c++src' : 'python');
+  cm.setValue(store.get('code:' + k) ?? p.starter); cm.clearHistory();
+  cm._loading = false;
+  const tm = store.get('timer:' + k);
+  if (!tm) saveT({mode:'down', limit:p.minutes || 20, acc:0, since:Date.now()});
+  else if (tm.auto && !tm.since) saveT({...tm, since:Date.now(), auto:false});   // resume a clock that stopped when you left
   renderClock();
-  lastRun[key()] ? renderResults(lastRun[key()]) : ($('#out').innerHTML = `<span class="hint">▶ Run (Cmd+Enter) runs the visible tests. Submit also runs the hidden parameter sets. 📈 Complexity measures your Big-O. Probe asks Claude for help.</span>`);
-  $('#cxBtn').disabled = !p.has_scale; $('#cxBtn').title = p.has_scale ? 'Measure time & space complexity' : 'No benchmark for this problem (fixed-size input)';
-  setFocus(false); showTab('desc'); $('#left').scrollTop = 0; renderTree();
+  const stash = store.get('stash:' + k);
+  lastRun[k] ? renderResults(lastRun[k]) : ($('#out').innerHTML = `<span class="hint">▶ Run (Cmd+Enter) runs the visible tests. Submit (Cmd+Shift+Enter) also runs the hidden parameter sets.${p.language === 'cpp' ? ' C++ is compiled on the first run of each change, which takes a second or two.' : ''}${stash != null && reviewing(k) ? ' <a href="#" id="unstash">Show my previous solution</a>' : ''}</span>`);
+  $('#unstash') && ($('#unstash').onclick = e => { e.preventDefault(); cm.setValue(stash); toast('Previous solution restored. This review now counts as "with help".'); store.set('notes:' + k, true); });
+  $('#cxBtn').disabled = !p.has_scale; $('#cxBtn').title = p.has_scale ? 'Measure time and space complexity' : 'No benchmark for this problem (fixed-size input)';
+  setFocus(false); applyLayout(); refreshBadges();
 }
 
 // Concept notes give the derivation away, so they stay hidden until the problem is solved (or re-solved, in a review) or you ask.
@@ -598,21 +991,21 @@ function opsTable(t, got, offset=0){
 const tolStr = t => t.rtol !== undefined || t.atol !== undefined ? `Numbers match within ${t.rtol ?? 1e-6} relative or ${t.atol ?? 1e-12} absolute.`
   : t.float ? 'Numbers match within 1e-6 (relative or absolute).' : '';
 function renderCases(){
-  $('#cases').innerHTML = cur.tests.map(t => `<div class="trow open"><div class="thead"><b>${esc(t.name)}</b><span class="tg">${t.tag}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}</div><div class="tbody">` +
+  $('#cases').innerHTML = cur.tests.map(t => `<div class="trow open"><div class="thead"><b>${esc(t.name)}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}</div><div class="tbody">` +
     (t.hidden ? '<span class="hint">Hidden test. Runs on Submit.</span>'
       : (t.kind === 'function' ? `<div class="lbl">input</div><pre>${esc(callStr(t.call, t.args))}</pre><div class="lbl">expected</div><pre>${esc(J(t.expected))}</pre>`
       : opsTable(t)) + (tolStr(t) ? `<div class="hint">${tolStr(t)}</div>` : '')) + '</div></div>').join('');
 }
-
 function renderResults(r){
   if (r.compile_error) {
-    $('#out').innerHTML = `<div class="summary bad">Compile / import error</div><pre class="err">${esc(r.compile_error)}</pre>` + (r.stdout ? `<div class="lbl">stdout</div><pre>${esc(r.stdout)}</pre>` : '');
+    $('#out').innerHTML = `<div class="summary bad">${cur && cur.language === 'cpp' ? 'Compile error' : 'Compile / import error'}</div><pre class="err">${esc(r.compile_error)}</pre>` + (r.stdout ? `<div class="lbl">stdout</div><pre>${esc(r.stdout)}</pre>` : '');
     return;
   }
   const n = r.results.length, ok = r.results.filter(x => x.status === 'pass').length;
   let firstOpen = false;
   let h = `<div class="summary ${ok === n ? 'ok' : 'bad'}">${ok === n ? (r.mode === 'submit' ? 'Accepted 🎉' : 'All visible tests pass') : r.timed_out ? 'Time limit exceeded' : 'Wrong answer'} · ${ok}/${n} passed <span class="hint">(${r.mode}, ${r.elapsed}s)</span></div>`;
   if (ok === n && r.mode === 'run') h += '<div class="hint" style="margin:-6px 0 10px">Hit Submit to run the hidden parameter sets too.</div>';
+  if (ok === n && r.mode === 'submit' && cur) { const nx = neighbour(1); h += `<div class="row" style="justify-content:flex-start;margin:-2px 0 12px">${nx ? `<button class="go" data-go="#/p/${cur.topic}/${nx.slug}">Next problem ›</button>` : ''}<button data-tab="notes">Read the notes</button><button class="ghost" data-go="#/topic/${cur.topic}">Back to the module</button></div>`; }
   r.results.forEach(t => {
     const open = t.status !== 'pass' && !firstOpen; if (open) firstOpen = true;
     h += `<div class="trow ${t.status}${open ? ' open' : ''}"><div class="thead" onclick="this.parentNode.classList.toggle('open')"><span class="dot"></span><b>${esc(t.name)}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}<span class="ms">${t.status === 'tle' ? 'TLE' : (t.ms ?? '') + ' ms'}</span></div><div class="tbody">`;
@@ -628,8 +1021,8 @@ function renderResults(r){
     h += '</div></div>';
   });
   $('#out').innerHTML = h;
+  $$('#out [data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 }
-
 async function run(mode){
   if (!cur) return;
   const k = key(), p = cur;
@@ -648,14 +1041,15 @@ async function run(mode){
           : rec.assisted ? `Solved in ${rec.time}, with help. It comes back for a clean attempt ${when}.`
           : `Solved in ${rec.time} 🎉 Notes unlocked. It comes back for review ${when}.`, 6000);
       }
-      renderTree(); if (key() === k) { renderDesc(); renderNotes(); }
+      if (key() === k) { renderDesc(); renderNotes(); }
+      refreshBadges();
     }
     if (key() === k) renderResults(res);
   } catch(e) { $('#out').innerHTML = `<pre class="err">Server error: ${esc(e.message)}. Is server.py running?</pre>`; }
   ['#runBtn','#submitBtn'].forEach(s => $(s).disabled = false);
 }
 
-// ---------------------------------------------------------------- complexity view
+// ================================================================ complexity view
 function logTicks(lo, hi){ const out = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) out.push(10 ** e); return out; }
 function chartSVG(series, ylab, yfmt, xlab){
   const W = 440, H = 260, L = 58, R = 12, Tp = 10, B = 38;
@@ -667,13 +1061,13 @@ function chartSVG(series, ylab, yfmt, xlab){
   y0 /= 1.5; y1 *= 1.5;
   const lx = v => L + (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) * (W - L - R);
   const ly = v => H - B - (Math.log(Math.max(v,1e-9)) - Math.log(y0)) / (Math.log(y1) - Math.log(y0)) * (H - Tp - B);
+  const grid = 'style="stroke:var(--border)"', lab = 'style="fill:var(--muted)"';
   let g = '';
-  logTicks(y0, y1).filter(v => v >= y0 && v <= y1).forEach(v => { g += `<line x1="${L}" x2="${W-R}" y1="${ly(v)}" y2="${ly(v)}" stroke="#333"/><text x="${L-6}" y="${ly(v)+4}" fill="#888" font-size="10" text-anchor="end">${yfmt(v)}</text>`; });
-  [...new Set(xs)].forEach(v => { g += `<text x="${lx(v)}" y="${H-B+14}" fill="#888" font-size="10" text-anchor="middle">${v >= 1000 ? (v/1000) + 'k' : v}</text>`; });
-  g += `<text x="${(L+W-R)/2}" y="${H-6}" fill="#888" font-size="11" text-anchor="middle">${esc(xlab)} (log scale)</text>`;
-  g += `<text x="12" y="${(Tp+H-B)/2}" fill="#888" font-size="11" text-anchor="middle" transform="rotate(-90 12 ${(Tp+H-B)/2})">${esc(ylab)}</text>`;
+  logTicks(y0, y1).filter(v => v >= y0 && v <= y1).forEach(v => { g += `<line x1="${L}" x2="${W-R}" y1="${ly(v)}" y2="${ly(v)}" ${grid}/><text x="${L-6}" y="${ly(v)+4}" ${lab} font-size="10" text-anchor="end">${yfmt(v)}</text>`; });
+  [...new Set(xs)].forEach(v => { g += `<text x="${lx(v)}" y="${H-B+14}" ${lab} font-size="10" text-anchor="middle">${v >= 1000 ? (v/1000) + 'k' : v}</text>`; });
+  g += `<text x="${(L+W-R)/2}" y="${H-6}" ${lab} font-size="11" text-anchor="middle">${esc(xlab)} (log scale)</text>`;
+  g += `<text x="12" y="${(Tp+H-B)/2}" ${lab} font-size="11" text-anchor="middle" transform="rotate(-90 12 ${(Tp+H-B)/2})">${esc(ylab)}</text>`;
   series.forEach(s => {
-    if (s.fit) g += `<path d="${s.fit.map((p,i) => (i ? 'L' : 'M') + lx(p[0]).toFixed(1) + ' ' + ly(p[1]).toFixed(1)).join(' ')}" stroke="${s.color}" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".6"/>`;
     if (s.pts.length) g += `<path d="${s.pts.map((p,i) => (i ? 'L' : 'M') + lx(p[0]).toFixed(1) + ' ' + ly(p[1]).toFixed(1)).join(' ')}" stroke="${s.color}" stroke-width="2.5" fill="none"/>`;
     s.pts.forEach(p => g += `<circle cx="${lx(p[0])}" cy="${ly(p[1])}" r="3.5" fill="${s.color}"><title>n=${p[0]}: ${yfmt(p[1])}</title></circle>`);
   });
@@ -683,11 +1077,6 @@ const fmtT = v => v >= 1 ? v.toFixed(2) + 's' : v >= 1e-3 ? (v*1e3).toFixed(v >=
 const fmtB = v => v >= 1048576 ? (v/1048576).toFixed(1) + 'MB' : v >= 1024 ? (v/1024).toFixed(0) + 'KB' : Math.round(v) + 'B';
 const RANK = ['O(1)','O(log n)','O(n)','O(n log n)','O(n²)','O(n³)','O(2ⁿ)'];
 const PER_OP = {'O(1)':'O(1)','O(log n)':'O(1)','O(n)':'O(1)','O(n log n)':'O(log n)','O(n²)':'O(n)','O(n³)':'O(n²)','O(2ⁿ)':'O(2ⁿ)'};
-const fitCurve = (pts, fit) => {
-  if (!fit || !fit.c || pts.length < 2) return null;
-  const f = {'O(1)':n=>1,'O(log n)':n=>Math.log2(Math.max(n,2)),'O(n)':n=>n,'O(n log n)':n=>n*Math.log2(Math.max(n,2)),'O(n²)':n=>n*n,'O(n³)':n=>n**3,'O(2ⁿ)':n=>2**n}[fit.label];
-  return f ? pts.map(p => [p[0], fit.c * f(p[0])]) : null;
-};
 function verdict(mine, ref){
   if (!mine || !ref) return '';
   const a = RANK.indexOf(mine.label), b = RANK.indexOf(ref.label);
@@ -707,8 +1096,8 @@ async function complexity(){
   lastCx[k] = r;
   if (r.compile_error) { $('#cxBody').innerHTML = `<pre class="err">${esc(r.compile_error)}</pre>`; return; }
   if (r.error) { $('#cxBody').innerHTML = `<p>${esc(r.error)}</p>`; return; }
-  const M = r.mine, Rf = r.ref;
-  const pts = (x, key) => x.points.map(q => [q.n, q[key]]);
+  const M = r.mine, Rf = r.ref, cMine = cssv('accent'), cRef = cssv('blue');
+  const pts = (x, f) => x.points.map(q => [q.n, q[f]]);
   const lab = f => f ? f.label : '—';
   const perop = f => r.per_op && f ? ` <span class="hint">(${PER_OP[f.label]} per op)</span>` : '';
   let h = '';
@@ -720,31 +1109,31 @@ async function complexity(){
   </div>
   <div class="legend"><span><i style="background:var(--accent)"></i>your code</span><span><i style="background:var(--blue)"></i>reference solution</span></div>
   <div class="charts">
-    <div class="chart"><h4>Runtime</h4>${chartSVG([{pts:pts(Rf,'time'), color:'#4a9eff'}, {pts:pts(M,'time'), color:'#ffa116'}], 'time', fmtT, r.label)}</div>
-    <div class="chart"><h4>Peak extra memory</h4>${chartSVG([{pts:pts(Rf,'mem').map(q => [q[0], Math.max(q[1],1)]), color:'#4a9eff'}, {pts:pts(M,'mem').map(q => [q[0], Math.max(q[1],1)]), color:'#ffa116'}], 'memory', fmtB, r.label)}</div>
+    <div class="chart"><h4>Runtime</h4>${chartSVG([{pts:pts(Rf,'time'), color:cRef}, {pts:pts(M,'time'), color:cMine}], 'time', fmtT, r.label)}</div>
+    <div class="chart"><h4>Peak extra memory</h4>${chartSVG([{pts:pts(Rf,'mem').map(q => [q[0], Math.max(q[1],1)]), color:cRef}, {pts:pts(M,'mem').map(q => [q[0], Math.max(q[1],1)]), color:cMine}], 'memory', fmtB, r.label)}</div>
   </div>
   <table class="cx-table"><tr><th>n</th><th>your time</th><th>ref time</th><th>your memory</th><th>ref memory</th></tr>
   ${r.sizes.map(n => { const a = M.points.find(q => q.n === n), b = Rf.points.find(q => q.n === n);
     return `<tr><td>${n}</td><td>${a ? fmtT(a.time) : '—'}</td><td>${b ? fmtT(b.time) : '—'}</td><td>${a ? fmtB(a.mem) : '—'}</td><td>${b ? fmtB(b.mem) : '—'}</td></tr>`; }).join('')}
   </table>
-  <p class="hint">${esc(r.label)}. Memory is the peak allocated during the call (input excluded), measured with tracemalloc. Small timings are noisy; trust the shape of the curve more than single points. Want the reasoning? Probe with "Complexity".</p>`;
+  <p class="hint">${esc(r.label)}. Memory is the peak allocated during the call (input excluded). Small timings are noisy; trust the shape of the curve more than single points. Want the reasoning? Probe with "Complexity".</p>`;
   $('#cxBody').innerHTML = h;
 }
 $('#cxBtn').onclick = complexity;
 $('#cxClose').onclick = () => $('#cxModal').classList.remove('on');
 
-// ---------------------------------------------------------------- probe
+// ================================================================ probe
 function openProbe(){ if (!cur) return; $('#probeModal').classList.add('on'); setTimeout(() => $('#note').focus(), 0); }
 async function probe(){
-  const level = document.querySelector('input[name=lvl]:checked').value;
+  const level = document.querySelector('input[name=lvl]:checked').value, k = key();
   const body = {topic:cur.topic, slug:cur.slug, code:cm.getValue(), note:$('#note').value, level,
-                elapsed: fmt(elapsedMs()), last_run: lastRun[key()] || null, complexity: lastCx[key()] || null};
+                elapsed: fmt(elapsedMs()), last_run: lastRun[k] || null, complexity: lastCx[k] || null};
   try {
     const r = await api('/api/probe', body);
     $('#probeModal').classList.remove('on'); $('#note').value = '';
     let copied = false;
     try { await navigator.clipboard.writeText(r.prompt); copied = true; } catch(e) {}
-    store.set('help:' + key(), Math.max(store.get('help:' + key(), 0) || 0, HELP[level] || 0));
+    store.set('help:' + k, Math.max(store.get('help:' + k, 0) || 0, HELP[level] || 0));
     toast(`Probe #${r.probe} sent to Claude Code${copied ? ' · prompt also copied to clipboard' : ''}`);
   } catch(e) { toast('Could not send probe: ' + e.message); }
 }
@@ -753,99 +1142,47 @@ $('#cancelProbe').onclick = () => $('#probeModal').classList.remove('on');
 $('#sendProbe').onclick = probe;
 $('#note').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') probe(); };
 
-// ---------------------------------------------------------------- concept drills (spaced repetition)
-// drill:<topic>/<id> = {box, due, seen, misses}. Missed cards return within the session; solid ones after days, then weeks.
-let drills = [], dq = [], dcur = null, dshown = false, dscope = null, dsess = null;
-const dkey = c => 'drill:' + c.topic + '/' + c.id;
-const dstate = c => store.get(dkey(c), null);
-function drillCounts(topic){
-  const now = Date.now(), n = {total:0, due:0, fresh:0, mastered:0};
-  drills.forEach(c => { if (topic && c.topic !== topic) return; n.total++; const ds = dstate(c);
-    if (!ds) n.fresh++; else { if (ds.due <= now) n.due++; if (ds.box >= 3) n.mastered++; } });
-  return n;
-}
-function openDrills(topic, everything){
-  const cs = drills.filter(c => !topic || c.topic === topic), now = Date.now();
-  if (!cs.length) return toast('No drill cards here yet.');
-  const due = cs.filter(c => { const ds = dstate(c); return ds && ds.due <= now; }).sort((a, b) => dstate(a).due - dstate(b).due);
-  const fresh = cs.filter(c => !dstate(c)).sort((a, b) => a.level - b.level);   // stable sort: syllabus order within a level
-  dq = everything ? [...cs].sort((a, b) => (dstate(a)?.box ?? -1) - (dstate(b)?.box ?? -1)) : [...due, ...fresh.slice(0, 10)];
-  dscope = topic || null; dsess = {n:0, got:0, shaky:0, missed:0};
-  $('#drillModal').classList.add('on'); nextDrill();
-}
-function closeDrills(){ $('#drillModal').classList.remove('on'); dcur = null; renderTree(); if (!cur && !curLesson) home(); }
-function nextDrill(){ dcur = dq.shift() || null; dshown = false; renderDrill(); }
-function renderDrill(){
-  const t = dscope ? topics.find(x => x.slug === dscope) : null;
-  $('#drillTitle').textContent = 'Concept drills' + (t ? ' · ' + t.name : '');
-  if (!dcur) {
-    const c = drillCounts(dscope), seen = drills.filter(x => !dscope || x.topic === dscope).map(dstate).filter(Boolean);
-    const next = seen.length ? Math.min(...seen.map(x => x.due)) : null;
-    $('#drillBody').innerHTML = `<p class="summary ${dsess.n ? 'ok' : ''}">${dsess.n ? `Session done: ${dsess.got} solid · ${dsess.shaky} shaky · ${dsess.missed} missed` : 'Nothing due right now.'}</p>
-      <p class="hint">${c.mastered}/${c.total} cards mastered${c.fresh ? ` · ${c.fresh} not seen yet` : ''}${next && !c.due && !c.fresh ? ` · next card due ${inDays(next - Date.now())}` : ''}</p>
-      <div class="row">${c.fresh || c.due ? '<button id="drillMore">More cards</button>' : ''}<button id="drillAll">Practise every card anyway</button></div>`;
-    $('#drillMore') && ($('#drillMore').onclick = () => openDrills(dscope));
-    $('#drillAll').onclick = () => openDrills(dscope, true);
-    return;
-  }
-  const c = dcur;
-  $('#drillBody').innerHTML = `<div class="meta" style="margin-top:8px"><span class="pill tag">${esc(c.topic_name)}</span><span class="pill tag">level ${c.level}</span>${c.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}<span style="margin-left:auto">${dq.length + 1} left</span></div>
-    <div class="md dq">${md(c.q)}</div>` + (dshown ? `<div class="md da">${md(c.a)}</div>
-    <div class="row grade"><button data-g="0" class="g0">1 · Missed</button><button data-g="1" class="g1">2 · Shaky</button><button data-g="2" class="g2">3 · Got it</button></div>
-    <p class="hint">Say the answer out loud before you reveal it, then grade yourself honestly. Missed cards come back this session; solid ones come back after days, then weeks.</p>`
-    : `<div class="row"><button id="drillShow" style="background:var(--accent);color:#1a1a1a;font-weight:700">Show answer (Space)</button></div>`);
-  if (dshown) $$('#drillBody [data-g]').forEach(b => b.onclick = () => gradeDrill(+b.dataset.g));
-  else $('#drillShow').onclick = () => { dshown = true; renderDrill(); };
-}
-function gradeDrill(g){
-  const c = dcur, ds = dstate(c) || {box:0, misses:0, seen:0};
-  ds.seen++; dsess.n++;
-  if (g === 0) { ds.box = 0; ds.misses++; ds.due = Date.now() + 10 * 60000; dsess.missed++; dq.push(c); }
-  else if (g === 1) { ds.box = Math.max(1, Math.min(ds.box, 2)); ds.due = Date.now() + DAY; dsess.shaky++; }
-  else { ds.box = Math.min(ds.box + 1, D_DAYS.length - 1); ds.due = Date.now() + D_DAYS[ds.box] * DAY; dsess.got++; }
-  store.set(dkey(c), ds); nextDrill();
-}
-$('#drillBtn').onclick = () => openDrills(cur ? cur.topic : curLesson);
-$('#drillClose').onclick = closeDrills;
-
-// ---------------------------------------------------------------- misc buttons
+// ================================================================ buttons, keys, boot
 $('#runBtn').onclick = () => run('run');
 $('#submitBtn').onclick = () => run('submit');
-$('#resetBtn').onclick = () => { if (cur && confirm('Reset to starter code? Your current code will be lost.')) cm.setValue(cur.starter); };
-$('#mockBtn').onclick = () => {
-  const all = topics.flatMap(t => t.problems.map(p => ({t, p})));
-  if (!all.length) return;
-  const pool = all.filter(x => !solved(x.t.slug + '/' + x.p.slug));
-  const from = pool.length ? pool : all;
-  const {t, p} = from[Math.floor(Math.random() * from.length)];
-  store.set('timer:' + t.slug + '/' + p.slug, null);
-  store.set('code:' + t.slug + '/' + p.slug, null);
-  load(t.slug, p.slug).then(() => toast(`Mock interview: ${t.name}. Clock's running. Say your approach out loud before you write anything.`));
+$('#resetBtn').onclick = e => {   // two clicks instead of a browser dialog
+  const b = e.currentTarget;
+  if (!cur) return;
+  if (b.dataset.arm) { cm.setValue(cur.starter); delete b.dataset.arm; b.textContent = 'Reset'; return; }
+  b.dataset.arm = 1; b.textContent = 'Click again to reset';
+  setTimeout(() => { delete b.dataset.arm; b.textContent = 'Reset'; }, 3000);
 };
+document.addEventListener('click', e => {   // anything with data-go navigates
+  const el = e.target.closest('[data-go]');
+  if (el && !e.target.closest('[data-review]')) { e.preventDefault(); go(el.dataset.go); }
+});
 document.addEventListener('keydown', e => {
-  const drilling = $('#drillModal').classList.contains('on');
-  if (drilling && dcur && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  if (view.name === 'drills' && dcur && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
     if (!dshown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); dshown = true; renderDrill(); return; }
     if (dshown && ['1','2','3'].includes(e.key)) { e.preventDefault(); gradeDrill(+e.key - 1); return; }
   }
-  if (e.key === 'Escape') { $$('.modal').forEach(m => m.classList.remove('on')); if (drilling) closeDrills(); }
-  if (e.altKey && (e.key === 'p' || e.key === 'π')) { e.preventDefault(); togglePause(); }
-  if (e.altKey && e.code === 'KeyF') { e.preventDefault(); setFocus(!$('main').classList.contains('focus')); }
+  if (e.key === 'Escape') { $$('.modal').forEach(m => m.classList.remove('on')); closeDrawer(); $('#timerPop').hidden = true; $('#themePop').hidden = true; }
+  if (e.altKey && e.code === 'KeyP') { e.preventDefault(); togglePause(); }
+  if (e.altKey && e.code === 'KeyF' && cur) { e.preventDefault(); setFocus(!$('#ws').classList.contains('focus')); }
 });
-$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.id === 'drillModal' ? closeDrills() : m.classList.remove('on'); });
+$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
 
-// ---------------------------------------------------------------- boot
 const fetchContent = () => Promise.all([api('/api/topics'), api('/api/drills').catch(() => [])]).then(([ts, ds]) => { topics = ts; drills = ds; });
-fetchContent().then(() => {
-  const want = (location.hash.slice(1) || store.get('last', '') || '').split('/');
-  const t = topics.find(x => x.slug === want[0]);
-  if (t && want[1] === '_lesson' && t.has_lesson) openLesson(t.slug);
-  else if (t && t.problems.some(p => p.slug === want[1])) load(want[0], want[1]);
-  else home();
-  renderTree();
-}).catch(e => { $('#desc').innerHTML = `<pre class="err">Could not reach the server: ${esc(e.message)}</pre>`; });
+Promise.all([loadState(), fetchContent()]).then(() => {
+  if (!location.hash || location.hash === '#') { const last = store.get('last', ''); if (typeof last === 'string' && last.startsWith('#/p/')) return go(last); }
+  route();
+}).catch(e => { $('#page').innerHTML = `<div class="wrap"><pre class="err">Could not reach the server: ${esc(e.message)}</pre></div>`; });
 // New problems, lessons and drills are picked up when you come back to the tab: no restart, no reload.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchContent().then(() => { renderTree(); if (!cur && !curLesson && !$('#drillModal').classList.contains('on')) home(); }).catch(() => {}); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { flush(); return; }
+  fetchContent().then(() => {
+    refreshBadges();
+    const busy = view.name === 'problem' || location.hash.startsWith('#/lesson/') || (view.name === 'drills' && dsess && (dcur || dsess.n))
+      || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    if (!busy) { const y = $('#page').scrollTop; route(); $('#page').scrollTop = y; }
+  }).catch(() => {});
+});
 </script>
 </body>
 </html>

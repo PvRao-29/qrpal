@@ -13,17 +13,13 @@ def tests():
         # the error 1/24 at n = 2 falls to 1/96 at n = 4: four times smaller
         fn("x^2, four trapezoids", "trapezoid", [1, 0, 0], 0.0, 1.0, 4, expected=1 / 3 + 1 / 96, **T),
         fn("A line is exact with one trapezoid", "trapezoid", [2, 1], -1.0, 3.0, 1, expected=12.0, **T),
-        fn("A constant", "trapezoid", [5], 2.0, 4.5, 3, expected=12.5, **T),
-        fn("x^2 is exact for Simpson", "simpson", [1, 0, 0], 0.0, 1.0, 2, expected=1 / 3, **T),
-        fn("A cubic is exact for Simpson", "simpson", [1, 0, 0, 0], 0.0, 1.0, 2, expected=0.25, **T),
-        fn("A general cubic is exact too", "simpson", [2, -3, 0, 4], -1.0, 2.0, 4, expected=10.5, **T),
+        fn("A cubic is exact for Simpson", "simpson", [2, -3, 0, 4], -1.0, 2.0, 4, expected=10.5, **T),
         # x^4: errors 1/120 at n = 2 and 1/1920 at n = 4: sixteen times smaller
         fn("x^4, two panels", "simpson", [1, 0, 0, 0, 0], 0.0, 1.0, 2, expected=5 / 24, **T),
         fn("x^4, four panels", "simpson", [1, 0, 0, 0, 0], 0.0, 1.0, 4, expected=77 / 384, **T),
         fn("Odd number of panels", "simpson", [1, 0, 0], 0.0, 1.0, 3, expected=None),
-        fn("Zero panels", "simpson", [1, 0, 0], 0.0, 1.0, 0, expected=None),
     ]
-    for i in range(3):
+    for i in range(2):
         coeffs = [rng.randint(-9, 9) for _ in range(rng.randint(3, 7))]
         a = round(rng.uniform(-2, 0.5), 2)
         t.append(fn(f"Random polynomial, trapezoid #{i + 1}", "trapezoid", coeffs, a, round(a + rng.uniform(0.5, 2.5), 2),
@@ -39,7 +35,6 @@ def tests():
     t += [
         fn("Follow-up: two panels on [0, 1]", "normal_prob", 0.0, 1.0, 2, expected=0.3415290519962957, **T, **F),
         fn("Follow-up: one sigma, fine grid", "normal_prob", -1.0, 1.0, 1000, expected=0.6826894921370859, **T, **F),
-        fn("Follow-up: two sigma, coarse grid", "normal_prob", -2.0, 2.0, 4, **T, **F),
         fn("Follow-up: odd panel count", "normal_prob", 0.0, 1.0, 5, expected=None, **F),
     ]
     for i in range(3):

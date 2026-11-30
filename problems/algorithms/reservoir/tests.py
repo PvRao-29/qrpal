@@ -20,9 +20,9 @@ def _harmonic_tail(n, k):
 def tests():
     rng = random.Random(808)
     t = [
-        # c overwrites slot 1, d overwrites slot 0, e draws slot 3 (no slot), f overwrites slot 0
-        fn("Statement example", "reservoir", ["a", "b", "c", "d", "e", "f"], 2, [0.9, 0.1, 0.5, 0.2, 0.7, 0.05],
-           expected=["f", "c"]),
+        # c overwrites slot 1, d overwrites slot 1 again, e draws 3 (not a slot), f overwrites slot 0
+        fn("Statement example", "reservoir", ["a", "b", "c", "d", "e", "f"], 2, [0.9, 0.1, 0.5, 0.3, 0.7, 0.05],
+           expected=["f", "d"]),
         fn("Fewer items than slots", "reservoir", [7, 8], 5, [0.3, 0.6], expected=[7, 8]),
         fn("Exactly k items", "reservoir", [7, 8, 9], 3, [0.3, 0.6, 0.0], expected=[7, 8, 9]),
         fn("Empty stream", "reservoir", [], 3, [], expected=[]),
@@ -70,5 +70,7 @@ def scale(n):
     return fn(f"n={n}", "reservoir", stream, 16, uniforms)
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [2000, 4000, 8000, 16000, 32000, 64000, 128000], "label": "n = len(stream), k = 16",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}

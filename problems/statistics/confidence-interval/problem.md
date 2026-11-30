@@ -1,7 +1,7 @@
 ---
 title: Confidence Interval for a Mean
 difficulty: Easy
-order: 1
+order: 3
 minutes: 15
 tags: confidence interval, standard error, t-statistic
 refs: MIT Quant Bible, §3.2 (Confidence Intervals) and §4.5 (The Econometrics Perspective)

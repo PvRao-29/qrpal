@@ -1,7 +1,7 @@
 ---
 title: Bets, Holding Periods and Concentration
 difficulty: Medium
-order: 3
+order: 6
 minutes: 20
 tags: backtest statistics, bets, hit ratio, concentration
 refs: Palomar, Backtesting Portfolios (Backtesting Statistics: ratio of longs, frequency of bets, average holding period, hit ratio, returns concentration)

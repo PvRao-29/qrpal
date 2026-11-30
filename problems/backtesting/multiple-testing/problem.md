@@ -1,7 +1,7 @@
 ---
 title: The Best of N Backtests
 difficulty: Hard
-order: 8
+order: 14
 minutes: 30
 timeout: 30
 tags: multiple testing, order statistics, numerical integration

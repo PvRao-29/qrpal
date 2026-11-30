@@ -1,7 +1,7 @@
 ---
 title: Kelly Sizing
 difficulty: Medium
-order: 7
+order: 12
 minutes: 25
 tags: kelly criterion, log utility, position sizing
 refs: Max Dama on Automated Trading, §6.1 (Single Strategy Allocation), §6.4 (Empirical Kelly Code), §6.5 (Kelly and Markowitz)

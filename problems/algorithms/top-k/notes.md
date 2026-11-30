@@ -15,11 +15,11 @@ is step 2, `current` is step 3 on a copy.
 
 Honest comparison with `sorted(values, reverse=True)[:k]`, which is \(O(n \log n)\) time and \(O(n)\) space:
 
-- For small fixed \(k\) most values fail the single comparison `x > heap[0]`, so the heap pass is close to one
-  comparison per element. Measured in CPython on random data it is several times faster than the full sort, but
-  both curves look like straight lines on the Complexity chart: \(n\) and \(n \log n\) are hard to tell apart by
-  eye. The gap you can see clearly is **memory**: \(O(k)\) against \(O(n)\).
-- For \(k\) comparable to \(n\) the full sort (C code, one call) wins.
+- For small fixed \(k\) most values fail the single test `x > heap[0]`, so the heap pass is close to one comparison
+  per element. On the Complexity profile (\(k = 10\)) it is roughly ten times faster than the full sort at
+  \(n = 128{,}000\). That factor is the \(\log n\) plus a constant; it grows very slowly, and both curves look
+  almost straight. The difference that is impossible to miss is **memory**: \(O(k)\) against \(O(n)\).
+- For \(k\) comparable to \(n\) the full sort (one call into C) is faster than the heap.
 - On a stream there is no choice: you cannot sort what you cannot store.
 
 ### Sanity checks

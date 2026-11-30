@@ -1,7 +1,7 @@
 ---
 title: Hedging a Series
 difficulty: Medium
-order: 5
+order: 6
 minutes: 25
 tags: dynamic programming, replication, binomial tree
 refs: Zhou, ch. 5.3 (World series)

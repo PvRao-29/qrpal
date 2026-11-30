@@ -17,6 +17,7 @@ def _positions(rng, n, span, max_len):
 
 def tests():
     rng = random.Random(1010)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "merge_intervals", EXAMPLE, expected=[[1, 6], [8, 9], [12, 15]]),
         fn("Touching intervals merge", "merge_intervals", [[1, 4], [4, 6]], expected=[[1, 6]]),
@@ -30,7 +31,7 @@ def tests():
     ]
     t.append(fn("Random book, crowded", "merge_intervals", _positions(rng, 40, 60, 8), hidden=True))
     t.append(fn("Random book, sparse", "merge_intervals", _positions(rng, 3000, 100000, 20), hidden=True))
-    t.append(fn("150,000 positions (needs a sort and one sweep)", "merge_intervals",
+    heavy.append(fn("150,000 positions (needs a sort and one sweep)", "merge_intervals",
                 _positions(rng, 150000, 3000000, 12), hidden=True))
 
     t += [
@@ -45,9 +46,9 @@ def tests():
     ]
     t.append(fn("Follow-up: random book, crowded", "max_overlap", _positions(rng, 60, 40, 10), hidden=True, **F))
     t.append(fn("Follow-up: random book, medium", "max_overlap", _positions(rng, 4000, 20000, 300), hidden=True, **F))
-    t.append(fn("Follow-up: 100,000 positions (needs a sweep)", "max_overlap", _positions(rng, 100000, 2000000, 400),
+    heavy.append(fn("Follow-up: 100,000 positions (needs a sweep)", "max_overlap", _positions(rng, 100000, 2000000, 400),
                 hidden=True, **F))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -55,4 +56,7 @@ def scale(n):
     return fn(f"n={n}", "merge_intervals", _positions(rng, n, 20 * n, 12))
 
 
-SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = number of intervals", "per_op": False}
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
+SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = number of intervals",
+         "per_op": False, "max_single": 0.25}

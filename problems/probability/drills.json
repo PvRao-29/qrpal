@@ -1,0 +1,294 @@
+[
+ {
+  "id": "sample-space",
+  "level": 1,
+  "q": "What are a sample space and an event? If all outcomes are equally likely, what is \\(P(A)\\)?",
+  "a": "The sample space \\(\\Omega\\) is the set of all possible outcomes, and an event is a set of outcomes. With equally likely outcomes \\(P(A) = |A| / |\\Omega|\\): two dice have 36 ordered outcomes and 6 of them total seven, so \\(1/6\\).",
+  "tags": [
+   "definitions",
+   "counting"
+  ]
+ },
+ {
+  "id": "complement-rule",
+  "level": 1,
+  "q": "State the complement rule. When do you reach for it?",
+  "a": "\\(P(\\text{not } A) = 1 - P(A)\\). Use it for \"at least one\": \\(P(\\text{at least one success in } n \\text{ trials}) = 1 - (1-p)^n\\), because \"none\" is a single product while \"at least one\" is many cases.",
+  "tags": [
+   "definitions",
+   "complement"
+  ]
+ },
+ {
+  "id": "union-rule",
+  "level": 1,
+  "q": "\\(P(A \\cup B)\\) in terms of \\(P(A)\\), \\(P(B)\\) and the overlap? Why the subtraction?",
+  "a": "\\(P(A) + P(B) - P(A \\cap B)\\). Adding counts the outcomes that lie in both events twice. If the events cannot both happen the overlap is 0 and the probabilities simply add.",
+  "tags": [
+   "definitions",
+   "inclusion-exclusion"
+  ]
+ },
+ {
+  "id": "conditional-def",
+  "level": 1,
+  "q": "Define \\(P(A \\mid B)\\) and say what it means in words.",
+  "a": "\\(P(A \\mid B) = P(A \\cap B) / P(B)\\), for \\(P(B) > 0\\): keep only the outcomes in \\(B\\) and renormalise. Two dice, given that they total 8: five outcomes remain and two contain a six, so \\(2/5\\).",
+  "tags": [
+   "definitions",
+   "conditional probability"
+  ]
+ },
+ {
+  "id": "independence-def",
+  "level": 1,
+  "q": "When are two events independent? Give the product form and the conditional form.",
+  "a": "\\(P(A \\cap B) = P(A)\\,P(B)\\), equivalently \\(P(A \\mid B) = P(A)\\): learning \\(B\\) does not change the chance of \\(A\\). For one card, \"heart\" and \"king\" are independent: \\(\\tfrac{1}{52} = \\tfrac14 \\cdot \\tfrac1{13}\\).",
+  "tags": [
+   "definitions",
+   "independence"
+  ]
+ },
+ {
+  "id": "total-probability",
+  "level": 1,
+  "q": "State the law of total probability.",
+  "a": "If the cases \\(B_1, \\dots, B_k\\) are mutually exclusive and cover everything, \\(P(A) = \\sum_i P(B_i)\\,P(A \\mid B_i)\\): a weighted average of the case-by-case answers. Pick a fair coin or a two-headed coin at random and flip it: \\(P(\\text{heads}) = \\tfrac12 \\cdot \\tfrac12 + \\tfrac12 \\cdot 1 = \\tfrac34\\).",
+  "tags": [
+   "definitions",
+   "conditional probability"
+  ]
+ },
+ {
+  "id": "bayes-odds",
+  "level": 1,
+  "q": "State Bayes' rule in odds form. What is the likelihood ratio?",
+  "a": "Posterior odds = prior odds \\(\\times\\) likelihood ratio, where the ratio is \\(P(E \\mid H) / P(E \\mid \\text{not } H)\\): how many times likelier the evidence is when \\(H\\) is true. Odds \\(a : b\\) mean probability \\(a/(a+b)\\), and independent pieces of evidence multiply.",
+  "tags": [
+   "bayes",
+   "odds",
+   "likelihood ratio"
+  ]
+ },
+ {
+  "id": "binomial-def",
+  "level": 1,
+  "q": "Binomial\\((n, p)\\): what does it count, and what are its pmf, mean and variance?",
+  "a": "The number of successes in \\(n\\) independent trials that each succeed with probability \\(p\\). \\(P(X = k) = \\binom nk p^k (1-p)^{n-k}\\), mean \\(np\\), variance \\(np(1-p)\\): each trial contributes \\(p(1-p)\\) and independent variances add.",
+  "tags": [
+   "definitions",
+   "binomial"
+  ]
+ },
+ {
+  "id": "geometric-def",
+  "level": 1,
+  "q": "Geometric\\((p)\\): pmf and mean? What does \"memoryless\" mean?",
+  "a": "\\(P(X = k) = (1-p)^{k-1}p\\) for the trial on which the first success comes; mean \\(1/p\\) (six rolls for a six). Memoryless: \\(P(X > m + k \\mid X > m) = (1-p)^k\\), so the failures so far bring success no closer.",
+  "tags": [
+   "definitions",
+   "expectation"
+  ]
+ },
+ {
+  "id": "normal-basics",
+  "level": 1,
+  "q": "How much of a normal distribution lies within one, two and three standard deviations of its mean? Which normal approximates Binomial\\((n, p)\\)?",
+  "a": "About 68%, 95% and 99.7%. A binomial with large \\(n\\) is close to a normal with mean \\(np\\) and standard deviation \\(\\sqrt{np(1-p)}\\): 100 fair flips have mean 50 and standard deviation 5, so 60 heads is two standard deviations out.",
+  "tags": [
+   "definitions",
+   "binomial",
+   "normal approximation"
+  ]
+ },
+ {
+  "id": "two-children",
+  "level": 2,
+  "q": "Among families with two children, you look only at those with at least one boy. What fraction have two boys?",
+  "a": "\\(1/3\\). Of BB, BG, GB, GG the information removes only GG, and the three that remain are equally likely.",
+  "tags": [
+   "conditional probability",
+   "counting"
+  ]
+ },
+ {
+  "id": "monty-hall",
+  "level": 2,
+  "q": "Monty Hall: you pick one of three doors. The host, who knows where the car is, opens another door to show a goat and offers you the remaining one. Probability of winning if you switch?",
+  "a": "\\(2/3\\). Your first pick is right with probability \\(1/3\\), and the host can always show a goat, so his move does not change that. Switching wins exactly when the first pick was wrong.",
+  "tags": [
+   "conditional probability",
+   "bayes"
+  ]
+ },
+ {
+  "id": "three-cards",
+  "level": 2,
+  "q": "Three cards: red on both sides, red on one side and black on the other, black on both sides. A random card lies with a random side up, and it is red. Probability that the other side is red?",
+  "a": "\\(2/3\\). You are looking at one of three equally likely red faces, and two of them belong to the red/red card. In odds: \\(1 : 1\\) between the two cards that have a red face, times a likelihood ratio of 2.",
+  "tags": [
+   "conditional probability",
+   "bayes",
+   "odds"
+  ]
+ },
+ {
+  "id": "six-in-four",
+  "level": 2,
+  "q": "Probability of at least one six in four rolls of a die?",
+  "a": "\\(1 - (5/6)^4 = 671/1296 \\approx 0.518\\), the complement of \"no six, four times\". Not \\(4/6\\): that is the expected number of sixes.",
+  "tags": [
+   "complement",
+   "counting"
+  ]
+ },
+ {
+  "id": "dice-differ",
+  "level": 2,
+  "q": "Two dice: probability that they show different faces? Three dice all different?",
+  "a": "\\(5/6\\): whatever the first die shows, the second avoids it with probability \\(5/6\\). For three dice, \\(\\tfrac56 \\cdot \\tfrac46 = \\tfrac59\\).",
+  "tags": [
+   "counting",
+   "complement"
+  ]
+ },
+ {
+  "id": "base-rate-odds",
+  "level": 2,
+  "q": "A condition affects 1% of people. A test catches it 90% of the time and gives a false alarm 9% of the time. Probability of having it after one positive? Do it in odds.",
+  "a": "Prior odds \\(1 : 99\\), likelihood ratio \\(0.9 / 0.09 = 10\\), posterior odds \\(10 : 99\\), so \\(10/109 \\approx 9\\%\\). The positive made the condition ten times likelier, starting from a very low base.",
+  "tags": [
+   "bayes",
+   "odds",
+   "base rates",
+   "likelihood ratio"
+  ]
+ },
+ {
+  "id": "birthday-23",
+  "level": 2,
+  "q": "How many people give an even chance that two of them share a birthday (365 days)? Why so few?",
+  "a": "23 (probability 0.507). You are counting pairs, not people: 23 people make \\(\\binom{23}{2} = 253\\) pairs, each a match with probability \\(1/365\\), and the chance that none matches is about \\(e^{-253/365} \\approx 0.50\\).",
+  "tags": [
+   "combinatorics",
+   "complement",
+   "approximation"
+  ]
+ },
+ {
+  "id": "max-min-two-uniforms",
+  "level": 2,
+  "q": "Expected value of the larger and of the smaller of two independent Uniform(0, 1) numbers?",
+  "a": "\\(2/3\\) and \\(1/3\\). \\(P(\\max \\le x) = x^2\\), so the density is \\(2x\\) and the mean is \\(\\int_0^1 2x^2\\,dx = 2/3\\); the smaller follows because the two add up to \\(X + Y\\), which has mean 1.",
+  "tags": [
+   "order statistics",
+   "uniform",
+   "expectation"
+  ]
+ },
+ {
+  "id": "stick-triangle",
+  "level": 2,
+  "q": "A stick is cut at two independent uniform points. Probability that the three pieces can form a triangle?",
+  "a": "\\(1/4\\). A triangle needs every piece shorter than half the stick. A given piece is longer than half with probability \\(1/4\\), and two pieces cannot both be, so the answer is \\(1 - 3 \\cdot \\tfrac14\\).",
+  "tags": [
+   "geometric probability",
+   "uniform",
+   "symmetry"
+  ]
+ },
+ {
+  "id": "drunk-passenger",
+  "level": 2,
+  "q": "100 passengers, 100 seats. The first sits in a random seat; each later one takes their own seat if it is free and a random free seat otherwise. Probability that the last passenger gets their own seat?",
+  "a": "\\(1/2\\). The last passenger ends up in seat 1 or seat 100. Every random choice treats those two seats alike, so which of them gets taken first is a coin flip.",
+  "tags": [
+   "symmetry",
+   "conditional probability"
+  ]
+ },
+ {
+  "id": "independent-vs-exclusive",
+  "level": 3,
+  "q": "\\(A\\) and \\(B\\) are mutually exclusive and each has positive probability. Are they independent?",
+  "a": "No, they are as dependent as events can be. \\(P(A \\cap B) = 0\\) while \\(P(A)\\,P(B) > 0\\): learning that \\(A\\) happened drops the probability of \\(B\\) to zero.",
+  "tags": [
+   "independence",
+   "traps"
+  ]
+ },
+ {
+  "id": "pairwise-vs-mutual",
+  "level": 3,
+  "q": "Flip two fair coins. \\(A\\) = the first is heads, \\(B\\) = the second is heads, \\(C\\) = the two flips match. Are the events pairwise independent? Mutually independent?",
+  "a": "Pairwise yes: each pair has joint probability \\(\\tfrac14 = \\tfrac12 \\cdot \\tfrac12\\). Mutually no: \\(P(A \\cap B \\cap C) = \\tfrac14\\), not \\(\\tfrac18\\), because any two of the events determine the third.",
+  "tags": [
+   "independence",
+   "traps"
+  ]
+ },
+ {
+  "id": "reversed-conditional",
+  "level": 3,
+  "q": "A fair coin gives ten heads in a row with probability \\(1/1024\\). You see ten heads in a row. Is the probability that the coin is fair \\(1/1024\\)?",
+  "a": "No. \\(1/1024\\) is \\(P(\\text{data} \\mid \\text{fair})\\), not \\(P(\\text{fair} \\mid \\text{data})\\); going from one to the other needs a prior and Bayes' rule. If one coin in 1000 is double-headed, the odds of fair against double-headed after ten heads are \\(999 : 1024\\), about one half.",
+  "tags": [
+   "bayes",
+   "base rates",
+   "traps"
+  ]
+ },
+ {
+  "id": "tuesday-boy",
+  "level": 3,
+  "q": "A family has two children, and \"at least one is a boy born on a Tuesday\". Probability of two boys? Why does it depend on how you learned that?",
+  "a": "If you selected families on that fact: \\(13/27\\) (27 of the 196 sex-and-weekday combinations qualify, 13 of them with two boys). If a parent simply told you about one child chosen at random, the other child is independent of it: \\(1/2\\). You condition on what you were told **given how the telling works**, not on the bare sentence.",
+  "tags": [
+   "conditional probability",
+   "traps"
+  ]
+ },
+ {
+  "id": "birthmate-253",
+  "level": 3,
+  "q": "23 people give even odds that some pair shares a birthday. For even odds that someone shares **your** birthday you need 253 other people, not \\(365/2 \\approx 183\\). Why?",
+  "a": "Each person misses your day with probability \\(364/365\\), so you need \\((364/365)^n \\le \\tfrac12\\): \\(n = 253 \\approx 365 \\ln 2\\). \\(n/365\\) would be right if the others all had different birthdays; they overlap, so 183 people cover far fewer than 183 days (and give only a 39% chance).",
+  "tags": [
+   "complement",
+   "approximation",
+   "traps"
+  ]
+ },
+ {
+  "id": "uncorrelated-not-independent",
+  "level": 3,
+  "q": "\\(X\\) is \\(-1\\), 0 or 1 with equal probability and \\(Y = X^2\\). What is their covariance? Are they independent?",
+  "a": "\\(\\text{Cov}(X, Y) = E[X^3] - E[X]\\,E[X^2] = 0 - 0 \\cdot \\tfrac23 = 0\\), yet \\(Y\\) is a function of \\(X\\): \\(P(Y = 0 \\mid X = 0) = 1\\) against \\(P(Y = 0) = \\tfrac13\\). Correlation only sees linear dependence. Independence implies zero correlation, not the reverse.",
+  "tags": [
+   "independence",
+   "traps"
+  ]
+ },
+ {
+  "id": "no-independence-bounds",
+  "level": 3,
+  "q": "The forecast gives a 40% chance of rain on Saturday and 70% on Sunday, and says nothing about how the two days are related. What can you say about the chance of a completely dry weekend?",
+  "a": "Only that it lies between 0 and 0.3. \\(P(\\text{dry}) = 1 - P(\\text{rain on some day})\\), and that union can be as small as 0.7 (it rains on Saturday only when it also rains on Sunday) or as large as 1. The familiar \\(0.6 \\times 0.3 = 0.18\\) is one point in that range, and it assumes independence.",
+  "tags": [
+   "independence",
+   "inclusion-exclusion",
+   "traps"
+  ]
+ },
+ {
+  "id": "zero-probability-conditioning",
+  "level": 3,
+  "q": "\\(X\\) and \\(Y\\) are independent Uniform(0, 1). What is \\(E[X \\mid X = Y]\\)? Why is that a trick question?",
+  "a": "The event has probability zero, so \\(P(\\,\\cdot \\mid X = Y)\\) is \\(0/0\\) until you say how the event is approached. As the limit of \\(|X - Y| < \\varepsilon\\) the answer is \\(1/2\\); as the limit of \\(|X/Y - 1| < \\varepsilon\\) it is \\(2/3\\). Condition on a random variable, through a density, never on a bare probability-zero event.",
+  "tags": [
+   "conditional probability",
+   "uniform",
+   "traps"
+  ]
+ }
+]

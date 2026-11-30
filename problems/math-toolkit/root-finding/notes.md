@@ -43,6 +43,8 @@ average of a guess and \(a\) divided by the guess. One is too big, the other too
 - Believing Newton always converges. It fails at a flat tangent, can cycle (\(x^3 - 2x + 2\) from 0 bounces
   between 0 and 1), and can jump to a different root from the one you wanted.
 - At a repeated root \(f'(r) = 0\), convergence drops to linear: the error only halves at a double root.
+- Thinking the starting point of the square-root iteration matters much. From \(x_0 = a\) and from \(x_0 = 1\)
+  the first step lands on the same value, \((a+1)/2\), so the two runs agree from then on.
 
 ### Follow-ups an interviewer asks next
 - How would you make Newton safe? (Keep a bracket; if a Newton step leaves it, take a bisection step instead.)

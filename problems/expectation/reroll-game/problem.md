@@ -1,7 +1,7 @@
 ---
 title: Roll Again?
 difficulty: Medium
-order: 4
+order: 5
 minutes: 20
 tags: optimal stopping, backward induction, fixed point
 refs: Conroy, A Collection of Dice Problems, problem 14; Max Dama on Automated Trading, §3.2; Zhou, ch. 5.3 (Dice game)

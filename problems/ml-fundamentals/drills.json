@@ -1,0 +1,289 @@
+[
+ {
+  "id": "loss-function",
+  "level": 1,
+  "q": "What is a loss function? What is the difference between training error and test error?",
+  "a": "A loss scores one forecast against its outcome; squared error \\((y - \\hat y)^2\\) is the default. Training error is its average over the rows used to fit, test error its average over rows the fit never saw. Training error is biased low, because the parameters were chosen to make it small.",
+  "tags": [
+   "mean squared error",
+   "out-of-sample"
+  ]
+ },
+ {
+  "id": "overfitting",
+  "level": 1,
+  "q": "Define overfitting. How do you recognise it?",
+  "a": "Fitting the noise of the training sample as if it were signal. The sign is a gap: extra flexibility keeps lowering the training error while the validation error stops falling or rises.",
+  "tags": [
+   "bias-variance",
+   "out-of-sample"
+  ]
+ },
+ {
+  "id": "hyperparameter",
+  "level": 1,
+  "q": "What is a hyperparameter? Give two examples, and say why it cannot be chosen by training error.",
+  "a": "A setting fixed before fitting that controls how flexible the model is: \\(\\lambda\\) in ridge, \\(k\\) in nearest neighbours, the number of boosting rounds. Training error always prefers the most flexible setting (\\(\\lambda = 0\\), \\(k = 1\\)), so hyperparameters are chosen on held-out data.",
+  "tags": [
+   "model selection",
+   "regularisation"
+  ]
+ },
+ {
+  "id": "validation-set",
+  "level": 1,
+  "q": "Training, validation and test sets: what is each one for?",
+  "a": "Training rows fit the parameters. Validation rows choose hyperparameters and compare models. The test set is used once, at the end, to estimate the error of the final choice. The moment you tune on it, it has become a validation set.",
+  "tags": [
+   "cross-validation",
+   "model selection"
+  ]
+ },
+ {
+  "id": "regularisation",
+  "level": 1,
+  "q": "What is regularisation, in one sentence? What does it trade?",
+  "a": "Constraining a model so that it follows the training data less closely, usually by adding a penalty \\(\\lambda \\cdot \\text{size}(b)\\) to the loss. It trades a little bias for a larger cut in variance.",
+  "tags": [
+   "regularisation",
+   "bias-variance"
+  ]
+ },
+ {
+  "id": "learning-rate",
+  "level": 1,
+  "q": "What is the learning rate in gradient descent? What goes wrong when it is too small, or too large?",
+  "a": "The step size in \\(b \\leftarrow b - \\text{lr}\\cdot\\nabla L(b)\\). Too small: progress per step is tiny and convergence takes very long. Too large: the iterates overshoot the minimum and, past a threshold, diverge.",
+  "tags": [
+   "gradient descent"
+  ]
+ },
+ {
+  "id": "r-squared-def",
+  "level": 1,
+  "q": "Define \\(R^2\\). What do \\(R^2 = 0\\) and \\(R^2 < 0\\) mean?",
+  "a": "\\(R^2 = 1 - \\mathrm{SSE}/\\mathrm{SST}\\), where SST is the squared error of forecasting the mean of \\(y\\). Zero means no better than that constant; negative means worse. It has no lower bound: forecasting \\((3, 2, 1)\\) for \\((1, 2, 3)\\) scores \\(-3\\).",
+  "tags": [
+   "r-squared",
+   "mean squared error"
+  ]
+ },
+ {
+  "id": "kfold-def",
+  "level": 1,
+  "q": "Describe K-fold cross-validation in two sentences.",
+  "a": "Split the rows into \\(K\\) folds; for each fold, fit on the other \\(K - 1\\) and score on that fold; average the \\(K\\) scores. Every row is predicted exactly once, by a model that never saw it.",
+  "tags": [
+   "cross-validation"
+  ]
+ },
+ {
+  "id": "ridge-closed-form",
+  "level": 2,
+  "q": "Ridge minimises \\(\\lVert y - Xb \\rVert^2 + \\lambda \\lVert b \\rVert^2\\). Give the closed form, and say why it always exists for \\(\\lambda > 0\\).",
+  "a": "\\(\\hat b = (X^\\top X + \\lambda I)^{-1} X^\\top y\\), from setting the gradient \\(-2X^\\top(y - Xb) + 2\\lambda b\\) to zero. \\(X^\\top X\\) is positive semidefinite, so adding \\(\\lambda I\\) makes every eigenvalue at least \\(\\lambda > 0\\): invertible even with collinear columns or \\(p > n\\).",
+  "tags": [
+   "ridge",
+   "regularisation",
+   "linear algebra"
+  ]
+ },
+ {
+  "id": "lasso-orthonormal",
+  "level": 2,
+  "q": "The columns of \\(X\\) are orthonormal. What do lasso and ridge each do to the least-squares coefficients?",
+  "a": "Lasso (\\(\\tfrac12\\lVert y - Xb\\rVert^2 + \\lambda\\sum|b_j|\\)) soft-thresholds: \\(\\hat b_j = \\operatorname{sign}(b_j^{\\text{ols}})\\max(|b_j^{\\text{ols}}| - \\lambda, 0)\\). Ridge (\\(\\lVert y - Xb\\rVert^2 + \\lambda\\lVert b\\rVert^2\\)) divides each by \\(1 + \\lambda\\). Lasso subtracts a constant and zeroes the small ones; ridge shrinks in proportion and zeroes none.",
+  "tags": [
+   "lasso",
+   "sparsity",
+   "ridge"
+  ]
+ },
+ {
+  "id": "squared-loss-gradient",
+  "level": 2,
+  "q": "Gradient of \\(L(b) = \\tfrac{1}{2n}\\lVert y - Xb \\rVert^2\\)? Where does it vanish?",
+  "a": "\\(\\nabla L = \\tfrac1n X^\\top (Xb - y)\\): minus the features times the residuals, averaged. It vanishes when \\(X^\\top X b = X^\\top y\\) (the normal equations), that is, when the residuals are orthogonal to every column.",
+  "tags": [
+   "gradient descent",
+   "linear algebra"
+  ]
+ },
+ {
+  "id": "gd-stability-limit",
+  "level": 2,
+  "q": "Gradient descent on a quadratic with Hessian \\(H\\): for which learning rates does it converge, and what is the best achievable rate?",
+  "a": "Along eigenvector \\(i\\) the error is multiplied by \\(1 - \\text{lr}\\,\\lambda_i\\) each step, so it converges iff \\(0 < \\text{lr} < 2/\\lambda_{\\max}\\). The best step is \\(2/(\\lambda_{\\min} + \\lambda_{\\max})\\), with factor \\((\\kappa - 1)/(\\kappa + 1)\\), \\(\\kappa = \\lambda_{\\max}/\\lambda_{\\min}\\).",
+  "tags": [
+   "gradient descent",
+   "eigenvalues"
+  ]
+ },
+ {
+  "id": "bias-variance-decomposition",
+  "level": 2,
+  "q": "State the bias-variance decomposition of the expected squared error at a point \\(x_0\\).",
+  "a": "\\(E[(y_0 - \\hat f(x_0))^2] = \\sigma^2 + \\text{bias}^2 + \\text{variance}\\): irreducible noise, the squared average error of the fit \\((E\\hat f(x_0) - f(x_0))^2\\), and the variance of the fit across training samples. The cross terms vanish because the new noise is independent of the fit.",
+  "tags": [
+   "bias-variance",
+   "mean squared error"
+  ]
+ },
+ {
+  "id": "ridge-df",
+  "level": 2,
+  "q": "What are the effective degrees of freedom of a ridge fit?",
+  "a": "\\(\\mathrm{df}(\\lambda) = \\operatorname{trace}\\big[X(X^\\top X + \\lambda I)^{-1}X^\\top\\big] = \\sum_j \\dfrac{d_j^2}{d_j^2 + \\lambda}\\), with \\(d_j\\) the singular values of \\(X\\). It is \\(p\\) at \\(\\lambda = 0\\) and falls to 0 as \\(\\lambda \\to \\infty\\): each principal direction counts as a fraction of a parameter, the weak ones least.",
+  "tags": [
+   "ridge",
+   "regularisation"
+  ]
+ },
+ {
+  "id": "optimism",
+  "level": 2,
+  "q": "Least squares with \\(p\\) coefficients on \\(n\\) rows, noise variance \\(\\sigma^2\\), correct model. Expected training MSE, and expected MSE on new outcomes at the same \\(x\\)'s?",
+  "a": "\\(\\sigma^2(1 - p/n)\\) and \\(\\sigma^2(1 + p/n)\\). The fit absorbs \\(p\\,\\sigma^2\\) of noise in sample, and that same fitted noise is added to the error out of sample. The gap is \\(2p\\sigma^2/n\\).",
+  "tags": [
+   "out-of-sample",
+   "mean squared error",
+   "bias-variance"
+  ]
+ },
+ {
+  "id": "knn-variance",
+  "level": 2,
+  "q": "\\(k\\)-nearest-neighbour regression with noise variance \\(\\sigma^2\\): variance of a prediction? Effective number of parameters?",
+  "a": "\\(\\sigma^2/k\\), because the prediction averages \\(k\\) independent noises. About \\(n/k\\) parameters: each training point puts weight \\(1/k\\) on itself, so the smoother matrix has trace \\(n/k\\). \\(k = n\\) is one parameter (the mean), \\(k = 1\\) is \\(n\\).",
+  "tags": [
+   "nearest neighbours",
+   "bias-variance"
+  ]
+ },
+ {
+  "id": "best-shrinkage",
+  "level": 2,
+  "q": "An unbiased estimate of \\(\\mu\\) has variance \\(v\\). You report \\(c\\) times it. Which \\(c\\) minimises the mean squared error?",
+  "a": "\\(\\mathrm{MSE}(c) = (1 - c)^2\\mu^2 + c^2 v\\), minimised at \\(c = \\mu^2/(\\mu^2 + v) < 1\\). Some shrinkage always helps. How much depends on the unknown signal-to-noise ratio \\(\\mu^2/v\\), which is why it is tuned on held-out data.",
+  "tags": [
+   "shrinkage",
+   "bias-variance"
+  ]
+ },
+ {
+  "id": "split-gain",
+  "level": 2,
+  "q": "A group of \\(n\\) targets is split into left and right parts with means \\(\\bar y_L, \\bar y_R\\). By how much does the total squared error about the group means fall?",
+  "a": "\\(\\dfrac{n_L n_R}{n}(\\bar y_L - \\bar y_R)^2 \\ge 0\\). It comes from \\(\\sum (y_i - \\bar y)^2 = \\sum y_i^2 - S^2/n\\) applied to each side. A split is good when the side means differ **and** both sides are large.",
+  "tags": [
+   "trees",
+   "variance reduction"
+  ]
+ },
+ {
+  "id": "scale-with-test-stats",
+  "level": 3,
+  "q": "You z-score every feature on the whole data set, then split into training and test rows. What is wrong, and which way does it push?",
+  "a": "The test rows helped set the mean and sd, so each feature value carries information the model should not have. Fit the scaler on training rows and only apply it elsewhere. The leak makes test rows look more ordinary than they are: a value 8 training sds out, pooled with 3 training rows, scores only 1.47.",
+  "tags": [
+   "standardisation",
+   "leakage"
+  ]
+ },
+ {
+  "id": "tune-on-test",
+  "level": 3,
+  "q": "You try 50 values of \\(\\lambda\\) and report the best test-set \\(R^2\\). Why is that number wrong?",
+  "a": "It is the maximum of 50 noisy estimates, so it is biased upward even if all 50 models are equally good (by up to about 2.2 standard errors if the 50 were independent). The test set has become a validation set. Choose \\(\\lambda\\) by cross-validation inside the training data and score the one chosen model once on untouched rows.",
+  "tags": [
+   "model selection",
+   "cross-validation",
+   "out-of-sample"
+  ]
+ },
+ {
+  "id": "shuffled-kfold-time-series",
+  "level": 3,
+  "q": "Why does shuffled K-fold overstate performance on daily financial data?",
+  "a": "The rows are not exchangeable. Each test day's neighbours sit in the training set, and with autocorrelated targets or overlapping return windows they almost contain the answer. On an AR(1) with coefficient 0.9, 'average the two nearest training days' scores \\(R^2 \\approx 0.84\\) under shuffled 5-fold with no forecasting ability at all. Use walk-forward splits or purged K-fold with an embargo.",
+  "tags": [
+   "cross-validation",
+   "leakage"
+  ]
+ },
+ {
+  "id": "negative-oos-r2",
+  "level": 3,
+  "q": "A regression shows an in-sample \\(R^2\\) of 3% and an out-of-sample \\(R^2\\) of \\(-1\\%\\). Is something broken?",
+  "a": "No. In sample, least squares with an intercept cannot score below 0, and noise alone inflates \\(R^2\\) by about \\(p/n\\). Out of sample nothing is being minimised: \\(-1\\%\\) says the model's squared error was 1% larger than the benchmark's, which is what happens when the true signal is smaller than the estimation noise.",
+  "tags": [
+   "r-squared",
+   "out-of-sample"
+  ]
+ },
+ {
+  "id": "l1-vs-l2-zeros",
+  "level": 3,
+  "q": "Why does an L1 penalty produce exact zeros while an L2 penalty never does?",
+  "a": "At \\(b = 0\\) the penalty \\(\\lambda b^2\\) has zero slope, so any pull from the data moves \\(b\\) off zero. \\(\\lambda|b|\\) has a kink there: its slope jumps from \\(-\\lambda\\) to \\(+\\lambda\\), and that interval absorbs any pull smaller than \\(\\lambda\\), leaving \\(b = 0\\). Geometrically, the L1 ball has corners on the axes and the L2 ball is round.",
+  "tags": [
+   "lasso",
+   "sparsity",
+   "ridge"
+  ]
+ },
+ {
+  "id": "ridge-duplicate-feature",
+  "level": 3,
+  "q": "You add an exact copy of a feature \\(x\\). What happens to least squares, to ridge and to lasso?",
+  "a": "Least squares: \\(X^\\top X\\) is singular, and only the sum of the two coefficients is determined. Ridge splits the weight equally, each copy getting \\(x^\\top y/(2x^\\top x + \\lambda)\\), because \\(a^2 + b^2\\) is smallest at \\(a = b\\) for a fixed sum; the pair is penalised half as hard as the single feature was. Lasso is indifferent between all same-sign splits, so its solution is not unique.",
+  "tags": [
+   "ridge",
+   "lasso",
+   "regularisation"
+  ]
+ },
+ {
+  "id": "standardise-before-penalty",
+  "level": 3,
+  "q": "Why standardise features before ridge or lasso, when plain least squares does not need it?",
+  "a": "A penalty charges every coefficient the same price, but a coefficient's size depends on its feature's units. Quote a feature in percent instead of fractions and its coefficient is 100 times smaller, so ridge penalises it \\(10^4\\) times less. Least-squares forecasts are unchanged by units, because the coefficient rescales to compensate; penalised forecasts are not.",
+  "tags": [
+   "standardisation",
+   "regularisation",
+   "ridge"
+  ]
+ },
+ {
+  "id": "more-parameters-vs-more-data",
+  "level": 3,
+  "q": "Validation error is far above training error. Do you add features or add data?",
+  "a": "Data. A large gap is variance: the model fits noise, and the gap is about \\(2p\\sigma^2/n\\), so it shrinks with \\(n\\) and widens with \\(p\\). More features or flexibility help only when both errors are high and close together, which is bias.",
+  "tags": [
+   "bias-variance",
+   "out-of-sample"
+  ]
+ },
+ {
+  "id": "boosting-training-error",
+  "level": 3,
+  "q": "In gradient boosting with squared loss the training error falls every round. Why, and why is that not good news?",
+  "a": "Each round adds \\(\\eta\\) times the least-squares stump of the residuals, which lowers the sum of squares by \\(\\eta(2 - \\eta)\\) times the stump's gain, never negative. Given enough rounds it fits pure noise the same way. The number of rounds has to be chosen on validation data: early stopping.",
+  "tags": [
+   "boosting",
+   "trees",
+   "shrinkage"
+  ]
+ },
+ {
+  "id": "ill-conditioning",
+  "level": 3,
+  "q": "Two uncorrelated features have standard deviations 1 and 100. Why does gradient descent crawl on least squares, and what are two fixes?",
+  "a": "The Hessian's eigenvalues are the two variances, so \\(\\kappa = 10^4\\): the step is capped by the steep direction and the flat one then needs about \\(\\tfrac{\\kappa}{2}\\ln(1/\\varepsilon)\\) steps, roughly 69,000 for six digits. Standardising makes \\(\\kappa = 1\\). Momentum replaces \\(\\kappa\\) by \\(\\sqrt\\kappa\\) (about 690 steps). Scaling cannot remove correlation: two standardised features with correlation \\(r\\) have \\(\\kappa = (1 + r)/(1 - r)\\).",
+  "tags": [
+   "gradient descent",
+   "momentum",
+   "eigenvalues"
+  ]
+ }
+]

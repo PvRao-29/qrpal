@@ -1,0 +1,264 @@
+[
+ {
+  "id": "choose-pairs",
+  "level": 1,
+  "q": "How many ways are there to choose 2 items from 10? Where does the division come from?",
+  "a": "\\(\\binom{10}{2} = \\frac{10 \\cdot 9}{2} = 45\\). There are \\(10 \\cdot 9\\) ordered picks, and each unordered pair was counted in both of its orders.",
+  "tags": [
+   "counting",
+   "binomial coefficients"
+  ]
+ },
+ {
+  "id": "geometric-sum",
+  "level": 1,
+  "q": "Sum \\(1 + r + r^2 + \\dots + r^{n-1}\\). How do you derive it, and what happens as \\(n \\to \\infty\\)?",
+  "a": "\\(\\dfrac{1 - r^n}{1 - r}\\) for \\(r \\ne 1\\) (and \\(n\\) for \\(r = 1\\)): multiply the sum by \\(r\\) and subtract, and everything cancels except the ends. If \\(|r| < 1\\) it tends to \\(\\dfrac{1}{1-r}\\); otherwise it does not converge.",
+  "tags": [
+   "series",
+   "geometric series"
+  ]
+ },
+ {
+  "id": "e-limit",
+  "level": 1,
+  "q": "What is \\(\\lim_{m \\to \\infty} \\left(1 + \\frac{x}{m}\\right)^m\\), and what does it say about compounding?",
+  "a": "\\(e^x\\). Compounding a rate \\(r\\) more and more often does not grow without bound: it tends to continuous compounding, where money is multiplied by \\(e^{rt}\\) after time \\(t\\).",
+  "tags": [
+   "compounding",
+   "exponentials"
+  ]
+ },
+ {
+  "id": "log-return-def",
+  "level": 1,
+  "q": "Define the log return of a price move from \\(P_0\\) to \\(P_1\\). Why is it used?",
+  "a": "\\(\\ln(P_1 / P_0) = \\ln(1 + R)\\), where \\(R\\) is the simple return. Growth factors multiply across periods, so their logs **add**: the log return over a year is the sum of the daily log returns.",
+  "tags": [
+   "log returns",
+   "compounding"
+  ]
+ },
+ {
+  "id": "first-order-three",
+  "level": 1,
+  "q": "Give the first-order approximations of \\(e^x\\), \\(\\ln(1+x)\\) and \\((1+x)^a\\) for small \\(x\\). Where do they come from?",
+  "a": "\\(1 + x\\), \\(x\\) and \\(1 + ax\\). Each is the value at 0 plus the slope at 0 times \\(x\\): the first two terms of the Taylor series.",
+  "tags": [
+   "taylor series",
+   "approximation"
+  ]
+ },
+ {
+  "id": "newton-update",
+  "level": 1,
+  "q": "State Newton's update for solving \\(f(x) = 0\\). What is the picture behind it?",
+  "a": "\\(x_{\\text{new}} = x - \\dfrac{f(x)}{f'(x)}\\). Replace \\(f\\) by its tangent line at \\(x\\) and jump to where that line crosses zero.",
+  "tags": [
+   "root finding",
+   "newton's method"
+  ]
+ },
+ {
+  "id": "lagrange-condition",
+  "level": 1,
+  "q": "You maximise \\(f\\) subject to \\(g = c\\). What condition holds at the optimum?",
+  "a": "\\(\\nabla f = \\lambda \\nabla g\\), together with the constraint. If the gradients were not parallel, a small move along the constraint would still increase \\(f\\).",
+  "tags": [
+   "optimisation",
+   "lagrange multipliers"
+  ]
+ },
+ {
+  "id": "fifteen-percent",
+  "level": 1,
+  "q": "15% of 165, in your head.",
+  "a": "24.75. Ten percent is 16.5 and five percent is half of that, 8.25.",
+  "tags": [
+   "mental math"
+  ]
+ },
+ {
+  "id": "banana",
+  "level": 2,
+  "q": "How many distinct orderings do the letters of BANANA have?",
+  "a": "\\(\\dfrac{6!}{3!\\,2!\\,1!} = 60\\). All \\(6!\\) orderings of six distinct tiles, divided by the \\(3!\\) rearrangements of the As and the \\(2!\\) of the Ns, which change nothing.",
+  "tags": [
+   "counting"
+  ]
+ },
+ {
+  "id": "stars-bars",
+  "level": 2,
+  "q": "In how many ways can 7 identical coins be shared among 3 people, if some may get none?",
+  "a": "\\(\\binom{9}{2} = 36\\). Lay out 7 stars and 2 bars in a row; every arrangement is one way of splitting. With \\(n\\) coins and \\(r\\) people: \\(\\binom{n + r - 1}{r - 1}\\).",
+  "tags": [
+   "counting",
+   "stars and bars"
+  ]
+ },
+ {
+  "id": "weighted-half",
+  "level": 2,
+  "q": "Evaluate \\(\\sum_{k \\ge 1} \\dfrac{k}{2^k}\\). How do you get it?",
+  "a": "2. Differentiate \\(\\sum_k r^k = \\frac{1}{1-r}\\) to get \\(\\sum_k k\\,r^k = \\frac{r}{(1-r)^2}\\), then put \\(r = \\tfrac12\\). It is also the expected number of fair coin flips until the first head.",
+  "tags": [
+   "series",
+   "geometric series"
+  ]
+ },
+ {
+  "id": "perpetuity",
+  "level": 2,
+  "q": "What is 1 a year for ever worth today at interest rate \\(r\\)? And 1 a year for \\(n\\) years?",
+  "a": "\\(\\dfrac{1}{r}\\) and \\(\\dfrac{1 - (1+r)^{-n}}{r}\\): geometric series with ratio \\(\\frac{1}{1+r}\\). Check: \\(1/r\\) invested at \\(r\\) pays exactly 1 a year.",
+  "tags": [
+   "series",
+   "discounting"
+  ]
+ },
+ {
+  "id": "rule-72",
+  "level": 2,
+  "q": "Roughly how long does money take to double at 6% a year? Why does the rule of 72 work?",
+  "a": "About 12 years (\\(72/6\\); exactly 11.9). The doubling time is \\(\\ln 2/\\ln(1+r)\\), with \\(\\ln 2 = 0.693\\) and \\(\\ln(1+r) \\approx r - r^2/2\\), a little less than \\(r\\). Using 72 instead of 69.3 absorbs that correction for typical rates.",
+  "tags": [
+   "compounding",
+   "approximation",
+   "mental math"
+  ]
+ },
+ {
+  "id": "power-098",
+  "level": 2,
+  "q": "What is \\(0.98^{10}\\), roughly, and why?",
+  "a": "About 0.817. First order: \\(1 - 10 \\times 0.02 = 0.80\\). The second-order term adds \\(\\binom{10}{2} \\times 0.02^2 = 0.018\\), giving 0.818. Or: \\(e^{-0.2} \\approx 0.819\\).",
+  "tags": [
+   "approximation",
+   "taylor series",
+   "mental math"
+  ]
+ },
+ {
+  "id": "sqrt-50",
+  "level": 2,
+  "q": "\\(\\sqrt{50}\\) to two decimals, in your head.",
+  "a": "7.07. \\(\\sqrt{49 + 1} = 7\\sqrt{1 + \\tfrac{1}{49}} \\approx 7\\left(1 + \\tfrac{1}{98}\\right) = 7.071\\), using \\(\\sqrt{1+x} \\approx 1 + x/2\\).",
+  "tags": [
+   "approximation",
+   "mental math"
+  ]
+ },
+ {
+  "id": "take-away-game",
+  "level": 2,
+  "q": "Two players alternately take 1, 2 or 3 stones from a pile of 20. Whoever takes the last stone wins. Who wins, and how?",
+  "a": "The second player. 20 is a multiple of 4: whatever the first player takes (\\(s\\)), the second takes \\(4 - s\\), and the pile stays a multiple of 4 down to 0. Found by working backwards: 1, 2, 3 are wins, 4 is a loss, and the pattern repeats.",
+  "tags": [
+   "backward induction",
+   "games"
+  ]
+ },
+ {
+  "id": "multiplier-meaning",
+  "level": 2,
+  "q": "A budget constraint has Lagrange multiplier \\(\\lambda = 0.5\\) at the optimum. What does that number mean?",
+  "a": "One more unit of budget would raise the optimal value by about 0.5. The multiplier is the derivative of the optimum with respect to the constraint level (the shadow price).",
+  "tags": [
+   "lagrange multipliers",
+   "optimisation"
+  ]
+ },
+ {
+  "id": "up-down",
+  "level": 3,
+  "q": "A stock rises 20%, then falls 20%. Where does it end? Does the order matter?",
+  "a": "At 0.96 of where it started, in either order: \\(1.2 \\times 0.8 = 1 - 0.2^2\\). Up \\(x\\) then down \\(x\\) always loses \\(x^2\\), because simple returns multiply rather than add.",
+  "tags": [
+   "compounding",
+   "log returns",
+   "mental math"
+  ]
+ },
+ {
+  "id": "vol-drag",
+  "level": 3,
+  "q": "Each period your wealth goes up 10% or down 10% with equal probability. The average return is zero. What happens to your wealth in the long run?",
+  "a": "It decays. The growth rate is the average **log** return, \\(\\tfrac12 \\ln(1.1 \\times 0.9) = \\tfrac12 \\ln 0.99 \\approx -0.5\\%\\) per period: about \\(-\\sigma^2/2\\). This is volatility drag.",
+  "tags": [
+   "log returns",
+   "compounding"
+  ]
+ },
+ {
+  "id": "returns-add",
+  "level": 3,
+  "q": "Which kind of return adds across time, and which adds across assets?",
+  "a": "Log returns add across **time** (growth factors multiply). Simple returns add across **assets**: a portfolio's simple return is the weighted sum of its holdings' simple returns. Neither does the other's job.",
+  "tags": [
+   "log returns",
+   "compounding"
+  ]
+ },
+ {
+  "id": "ten-testers",
+  "level": 3,
+  "q": "One of 1000 bottles is poisoned, and a test shows its result overnight. Why are 10 testers enough, and 9 not?",
+  "a": "Each tester ends up ill or healthy, so \\(t\\) testers produce at most \\(2^t\\) distinguishable outcomes, and \\(2^9 = 512 < 1000 \\le 1024 = 2^{10}\\). To reach the bound, number the bottles in binary and let tester \\(i\\) drink from those whose \\(i\\)-th bit is 1.",
+  "tags": [
+   "information",
+   "encoding"
+  ]
+ },
+ {
+  "id": "derangement-limit",
+  "level": 3,
+  "q": "\\(n\\) letters go into \\(n\\) envelopes at random. For large \\(n\\), what is the chance that no letter is in its own envelope? Why is \\((1 - \\tfrac1n)^n\\) the wrong argument?",
+  "a": "\\(1/e \\approx 0.368\\). The exact value is \\(\\sum_{j=0}^{n} (-1)^j / j!\\), from inclusion-exclusion. \\((1 - \\tfrac1n)^n\\) treats the letters as independent, which they are not; it happens to share the limit.",
+  "tags": [
+   "inclusion-exclusion",
+   "derangements"
+  ]
+ },
+ {
+  "id": "newton-fails",
+  "level": 3,
+  "q": "Name three ways Newton's method can go wrong.",
+  "a": "A flat tangent (\\(f' = 0\\), or nearly: a huge jump). A poor start: it can cycle or land on a different root. A repeated root: it still converges, but only linearly instead of doubling the correct digits each step.",
+  "tags": [
+   "newton's method",
+   "root finding"
+  ]
+ },
+ {
+  "id": "tail-subtraction",
+  "level": 3,
+  "q": "For a standard normal, why compute the upper-tail probability at \\(x = 10\\) as \\(\\Phi(-10)\\) and not as \\(1 - \\Phi(10)\\)?",
+  "a": "\\(\\Phi(10)\\) differs from 1 by \\(7.6 \\times 10^{-24}\\), but doubles near 1 are \\(1.1 \\times 10^{-16}\\) apart, so it is stored as exactly 1 and the subtraction gives 0. \\(\\Phi(-10)\\) is stored directly with full precision. Never form a small number as the difference of two nearly equal ones.",
+  "tags": [
+   "normal distribution",
+   "numerical methods"
+  ]
+ },
+ {
+  "id": "double-the-panels",
+  "level": 3,
+  "q": "You double the number of panels in a numerical integral. What happens to the error of the trapezoid rule, and of Simpson's rule?",
+  "a": "It falls by about 4 for the trapezoid rule and by about 16 for Simpson's: their errors scale like \\(h^2\\) and \\(h^4\\). (For a smooth integrand; a kink inside the interval spoils both rates.)",
+  "tags": [
+   "integration",
+   "numerical methods"
+  ]
+ },
+ {
+  "id": "capped-kkt",
+  "level": 3,
+  "q": "You maximise a concave objective with a budget **and** an upper limit on each coordinate. What replaces \\\"equal marginal values everywhere\\\"?",
+  "a": "Coordinates below their limit share one marginal value \\(\\lambda\\). Coordinates at their limit have a marginal value of at least \\(\\lambda\\): they would take more if allowed. (The KKT conditions.) So \\(\\lambda\\) is set by the free coordinates only.",
+  "tags": [
+   "kkt",
+   "optimisation",
+   "lagrange multipliers"
+  ]
+ }
+]

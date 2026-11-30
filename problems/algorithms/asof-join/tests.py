@@ -22,6 +22,7 @@ def _market(rng, n_quotes, n_trades, span):
 
 def tests():
     rng = random.Random(707)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "asof_join", TT, QT, QV, expected=[None, 100.0, 100.0, 100.5, 100.5, 101.0], **T),
         fn("A quote stamped exactly at the trade counts", "asof_join", [7], [3, 7, 9], [1.0, 2.0, 3.0],
@@ -37,7 +38,7 @@ def tests():
     for i, (m, n, span) in enumerate([(30, 40, 200), (2000, 3000, 50000)]):
         t.append(fn(f"Random session #{i + 1}", "asof_join", *_market(rng, m, n, span), hidden=True, **T))
     t.append(fn("Many more trades than quotes", "asof_join", *_market(rng, 50, 5000, 100000), hidden=True, **T))
-    t.append(fn("A full day: 150,000 trades against 150,000 quotes (needs one pass)", "asof_join",
+    heavy.append(fn("A full day: 150,000 trades against 150,000 quotes (needs one pass)", "asof_join",
                 *_market(rng, 150000, 150000, 3000000), hidden=True, **T))
 
     t += [
@@ -55,9 +56,9 @@ def tests():
     for i, (m, n, span, age) in enumerate([(40, 60, 400, 6), (3000, 3000, 90000, 25)]):
         t.append(fn(f"Follow-up: random session #{i + 1}", "asof_join_tolerance", *_market(rng, m, n, span), age,
                     hidden=True, **F, **T))
-    t.append(fn("Follow-up: a full day with a tolerance (needs one pass)", "asof_join_tolerance",
+    heavy.append(fn("Follow-up: a full day with a tolerance (needs one pass)", "asof_join_tolerance",
                 *_market(rng, 100000, 100000, 2000000), 15, hidden=True, **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -65,5 +66,7 @@ def scale(n):
     return fn(f"n={n}", "asof_join", *_market(rng, n, n, 20 * n))
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = number of trades = number of quotes",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}

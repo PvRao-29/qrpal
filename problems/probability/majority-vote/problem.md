@@ -1,7 +1,7 @@
 ---
 title: Majority Vote
 difficulty: Medium
-order: 7
+order: 9
 minutes: 25
 tags: dynamic programming, poisson binomial, independence
 refs: Bester, Interview Primer, question 13

@@ -1,7 +1,7 @@
 ---
 title: Running Mean and Variance
 difficulty: Medium
-order: 6
+order: 10
 minutes: 25
 tags: online algorithm, variance, numerical stability
 refs: Max Dama on Automated Trading, §4.8 (Toolbox: fast online algorithms); Bester, Interview Primer, question 8

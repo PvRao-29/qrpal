@@ -1,7 +1,7 @@
 ---
 title: Walk-Forward Splits and Purged K-Fold
 difficulty: Medium
-order: 5
+order: 9
 minutes: 25
 tags: cross-validation, leakage, walk-forward
 refs: Palomar, Backtesting Portfolios (Walk-Forward Backtesting; k-Fold Cross-Validation Backtesting; purging and embargo)

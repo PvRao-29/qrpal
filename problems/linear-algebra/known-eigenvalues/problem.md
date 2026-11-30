@@ -1,7 +1,7 @@
 ---
 title: Eigenvalues on Sight
 difficulty: Medium
-order: 4
+order: 7
 minutes: 20
 tags: eigenvalues, rank one, correlation matrix
 refs: Kolter & Do, Linear Algebra Review, §3.12 (eigenvalues: trace, determinant, inverse), §3.13 (symmetric matrices); Max Dama on Automated Trading, §3.3 (the eigenvalues of a v v' matrix), §6.2 (risk of N equally correlated strategies)

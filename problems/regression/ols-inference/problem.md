@@ -1,7 +1,7 @@
 ---
 title: OLS with Standard Errors
 difficulty: Medium
-order: 2
+order: 5
 minutes: 30
 tags: ols, normal equations, standard errors, t-statistic
 refs: Bester, Interview Primer, ch. 3.1 (Linear regression: significance tests, least squares); MIT Quant Bible, §4.2 (Regressions); Kolter & Do, Linear Algebra Review, §4.4 (Least Squares)

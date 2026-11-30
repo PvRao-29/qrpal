@@ -1,7 +1,7 @@
 ---
 title: Logistic Regression by Newton's Method
 difficulty: Hard
-order: 5
+order: 10
 minutes: 30
 tags: logistic regression, maximum likelihood, newton's method
 refs: Bester, Interview Primer, ch. 3.3 (Logistic regression); Zhou, ch. 3.4 (Newton's method); Kolter & Do, Linear Algebra Review, §4.2 (the Hessian)

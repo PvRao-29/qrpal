@@ -1,7 +1,7 @@
 ---
 title: Adding Uniforms Until You Pass x
 difficulty: Medium
-order: 9
+order: 11
 minutes: 25
 tags: uniform, irwin-hall, integral equation, inclusion-exclusion
 refs: MIT Quant Bible, §7.6; Zhou, ch. 4.5 (Sum of random variables)

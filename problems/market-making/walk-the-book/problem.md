@@ -1,7 +1,7 @@
 ---
 title: Walking the Book
 difficulty: Medium
-order: 4
+order: 5
 minutes: 20
 tags: order book, slippage, execution
 refs: Max Dama on Automated Trading, §7 (Execution: participation rate), §7.1 (Liquidity Impact) and §7.2 (Slicing Up Orders)

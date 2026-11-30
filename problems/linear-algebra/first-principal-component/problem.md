@@ -1,7 +1,7 @@
 ---
 title: First Principal Component
 difficulty: Medium
-order: 7
+order: 12
 minutes: 25
 tags: pca, power iteration, eigenvalues
 refs: Kolter & Do, Linear Algebra Review, §3.13 (maximising a quadratic form on the unit sphere), §4.6 (eigenvalues as optimisation); MIT Quant Bible, §4.3 (principal components); Max Dama on Automated Trading, §6.2 (keeping the largest-eigenvalue directions of a sample covariance)

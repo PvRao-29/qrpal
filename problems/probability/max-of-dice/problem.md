@@ -1,7 +1,7 @@
 ---
 title: Highest and Lowest of k Dice
 difficulty: Medium
-order: 6
+order: 8
 minutes: 20
 tags: order statistics, expectation, tail sums
 refs: Conroy, A Collection of Dice Problems, problem 13; Zhou, ch. 4.6 (Expected value of max and min)

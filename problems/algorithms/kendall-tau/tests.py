@@ -48,6 +48,7 @@ def _bucketed(rng, n, x_levels, y_levels, strength):
 
 def tests():
     rng = random.Random(1313)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "kendall_tau", [1, 2, 3, 4, 5], [3, 1, 2, 5, 4], expected=0.4, **T),
         fn("Same order", "kendall_tau", [0.1, 0.5, 0.2, 0.9], [10.0, 30.0, 20.0, 40.0], expected=1.0, **T),
@@ -64,7 +65,7 @@ def tests():
     x, y = _signal(rng, 400, 0.0)
     t.append(fn("Pure noise", "kendall_tau", x, y, expected=_by_pairs(x, y), hidden=True, **T))
     x, y = _signal(rng, 100000, 0.1)
-    t.append(fn("100,000 observations (needs O(n log n))", "kendall_tau", x, y, hidden=True, **T))
+    heavy.append(fn("100,000 observations (needs O(n log n))", "kendall_tau", x, y, hidden=True, **T))
 
     t += [
         fn("Follow-up: statement example", "kendall_tau_b", [1, 1, 2, 3], [1, 2, 2, 3], expected=0.8, **F, **T),
@@ -84,9 +85,9 @@ def tests():
         t.append(fn(f"Follow-up: random bucketed signal #{i + 1}", "kendall_tau_b", x, y, expected=_by_pairs(x, y),
                     hidden=True, **F, **T))
     x, y = _bucketed(rng, 100000, 50, 2000, 0.2)
-    t.append(fn("Follow-up: 100,000 observations with ties (needs O(n log n))", "kendall_tau_b", x, y, hidden=True,
+    heavy.append(fn("Follow-up: 100,000 observations with ties (needs O(n log n))", "kendall_tau_b", x, y, hidden=True,
                 **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -95,4 +96,7 @@ def scale(n):
     return fn(f"n={n}", "kendall_tau", x, y)
 
 
-SCALE = {"sizes": [500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = len(x)", "per_op": False}
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
+SCALE = {"sizes": [500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = len(x)",
+         "per_op": False, "max_single": 0.25}

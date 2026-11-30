@@ -1,7 +1,7 @@
 ---
 title: Limit Order Book
 difficulty: Hard
-order: 9
+order: 12
 minutes: 30
 tags: order book, matching engine, heaps
 refs: Max Dama on Automated Trading, §5.1 (Data: quote, trade and order-book data), §7.1 (Liquidity Impact: spread and depth) and §8.2 (Common Specialized Patterns: the finite state machine for working orders)

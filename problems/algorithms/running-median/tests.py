@@ -60,5 +60,7 @@ def scale(n):
     return cls(f"n={n}", "MedianStream", [], ops)
 
 
-SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = number of add + median pairs",
-         "per_op": True}
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
+SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000], "label": "n = number of add + median pairs",
+         "per_op": True, "max_single": 0.25}

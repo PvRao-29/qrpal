@@ -54,7 +54,8 @@ newton_sqrt(2, 3) -> 1.41421568627...     # 577/408, already correct to 5 decima
 ```
 
 ### Constraints
-- Degree between 1 and 6, coefficients and `x0` at most 100 in absolute value, \(0 \le \text{steps} \le 60\).
+- Degree between 1 and 6, coefficients at most 1000 and `x0` at most 100 in absolute value,
+  \(0 \le \text{steps} \le 60\).
 - `bisect`: \(10^{-10} \le \text{tol} \le 1\), and there is exactly one root between `lo` and `hi` whenever the
   signs differ.
 - `newton_sqrt`: \(10^{-6} \le a \le 10^{12}\).

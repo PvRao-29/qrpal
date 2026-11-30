@@ -251,5 +251,86 @@
    "optimal stopping",
    "backward induction"
   ]
+ },
+ {
+  "id": "convolution-two-dice",
+  "level": 1,
+  "q": "\\(X\\) and \\(Y\\) are independent. How do you get the distribution of \\(X + Y\\)? Use it for the probability that two dice total 10.",
+  "a": "Condition on \\(X\\): \\(P(X + Y = t) = \\sum_x P(X = x)\\,P(Y = t - x)\\), a convolution. A total of 10 comes from (4,6), (5,5) and (6,4), so \\(\\tfrac{3}{36} = \\tfrac{1}{12}\\).",
+  "tags": [
+   "dice",
+   "convolution"
+  ]
+ },
+ {
+  "id": "die-variance",
+  "level": 1,
+  "q": "What is the variance of one roll of a fair die? Of the total of \\(n\\) dice?",
+  "a": "\\(E[X^2] - E[X]^2 = \\tfrac{91}{6} - \\tfrac{49}{4} = \\tfrac{35}{12} \\approx 2.92\\). The dice are independent, so variances add: \\(\\tfrac{35}{12}\\,n\\), a standard deviation of about \\(1.71\\sqrt{n}\\).",
+  "tags": [
+   "variance",
+   "dice"
+  ]
+ },
+ {
+  "id": "three-dice-symmetry",
+  "level": 2,
+  "q": "What is the probability that three dice total 11 or more?",
+  "a": "\\(\\tfrac12\\). Replacing every face \\(x\\) by \\(7 - x\\) turns a total of \\(t\\) into \\(21 - t\\), so the totals 11 to 18 are exactly as likely as the totals 3 to 10.",
+  "tags": [
+   "dice",
+   "convolution"
+  ]
+ },
+ {
+  "id": "drop-dead-one-die",
+  "level": 2,
+  "q": "You roll one die again and again, adding each roll to your score, until it shows a 2 or a 5. That roll scores nothing and ends the game. Expected score?",
+  "a": "7. A roll survives with probability \\(\\tfrac23\\) and then averages 3.5 (faces 1, 3, 4, 6), after which the game starts afresh: \\(x = \\tfrac23(3.5 + x)\\), so \\(x = 7\\).",
+  "tags": [
+   "first-step analysis",
+   "dice"
+  ]
+ },
+ {
+  "id": "pig-hold-at-20",
+  "level": 2,
+  "q": "In a turn of Pig you add up die rolls, but a 1 wipes out the whole turn. To maximise the expected turn score, at what total do you stop rolling, and why?",
+  "a": "At 20. One more roll adds \\(\\tfrac16(2 + 3 + 4 + 5 + 6) = \\tfrac{20}{6}\\) on average and loses the total \\(t\\) with probability \\(\\tfrac16\\), so it pays only while \\(t < 20\\). At exactly 20 you are indifferent.",
+  "tags": [
+   "optimal stopping",
+   "dice"
+  ]
+ },
+ {
+  "id": "jump-over-a-number",
+  "level": 3,
+  "q": "You add up die rolls and lose everything if the total ever lands exactly on \\(M\\). Roughly how likely are you to get past \\(M\\) when it is far ahead? And from the best possible starting point?",
+  "a": "From far away the total lands on any given number with probability \\(1/3.5 = \\tfrac27\\), so you get past with probability about \\(\\tfrac57\\). From one step below only a 1 hits it: \\(\\tfrac56\\). Nothing beats \\(\\tfrac56\\), because the roll that reaches or passes \\(M\\) lands exactly on it at least one time in six.",
+  "tags": [
+   "renewal",
+   "optimal stopping",
+   "dice"
+  ]
+ },
+ {
+  "id": "unbounded-stopping",
+  "level": 3,
+  "q": "A stopping game has no upper limit on the total, so there is no last position. How do you start the backward induction?",
+  "a": "Prove a region where the decision is certain: bound the value of continuing from above (for example through the chance of surviving each further risk) and find where even that bound is below what stopping pays. Set the value to the stopping payoff there, work backwards, and check that pushing the boundary further out does not change the answer.",
+  "tags": [
+   "optimal stopping",
+   "backward induction"
+  ]
+ },
+ {
+  "id": "threes-reroll-a-one",
+  "level": 3,
+  "q": "Threes: the low total wins, a 3 counts as 0, and after each roll you must keep at least one die. Under best play two dice in hand cost 4.39 on average and three cost 5.23. Your four dice show 3-1-2-4. Do you keep the 1?",
+  "a": "No. Keeping only the 3 leaves three dice: 5.23. Keeping the 1 as well costs \\(1 + 4.39 = 5.39\\). A die is judged against what one more die in hand costs (\\(5.23 - 4.39 = 0.84\\)), not against the single-die average of 3.",
+  "tags": [
+   "optimal stopping",
+   "dynamic programming"
+  ]
  }
 ]

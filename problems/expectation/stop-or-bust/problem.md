@@ -1,7 +1,7 @@
 ---
 title: Stop Before You Bust
 difficulty: Medium
-order: 8
+order: 10
 minutes: 25
 tags: optimal stopping, backward induction, dynamic programming
 refs: Conroy, A Collection of Dice Problems, problem 74; Zhou, ch. 5.3 (Dynamic dice game)

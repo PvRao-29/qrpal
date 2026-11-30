@@ -31,6 +31,7 @@ def _brute_quantile(xs, window, q):
 
 def tests():
     rng = random.Random(1212)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example, odd window", "sliding_median", XS, 3, expected=[5.0, 3.0, 8.0, 3.0], **T),
         fn("Statement example, even window", "sliding_median", XS, 4, expected=[4.0, 5.5, 5.5], **T),
@@ -50,7 +51,7 @@ def tests():
                     hidden=True, **T))
     xs = [round(100 + 0.05 * i + rng.uniform(0, 2), 2) for i in range(60000)]
     t.append(fn("A long climb, window 400", "sliding_median", xs, 400, hidden=True, **T))
-    t.append(fn("120,000 ticks, window 20,001 (needs O(log window) per step)", "sliding_median",
+    heavy.append(fn("120,000 ticks, window 20,001 (needs O(log window) per step)", "sliding_median",
                 _spread(rng, 120000), 20001, hidden=True, **T))
 
     t += [
@@ -67,9 +68,9 @@ def tests():
         xs = _spread(rng, n, dec)
         t.append(fn(f"Follow-up: random series #{i + 1} (window {w}, q = {q})", "sliding_quantile", xs, w, q,
                     expected=_brute_quantile(xs, w, q), hidden=True, **F, **T))
-    t.append(fn("Follow-up: 100,000 ticks, window 20,000, q = 0.9", "sliding_quantile", _spread(rng, 100000), 20000,
+    heavy.append(fn("Follow-up: 100,000 ticks, window 20,000, q = 0.9", "sliding_quantile", _spread(rng, 100000), 20000,
                 0.9, hidden=True, **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -77,5 +78,7 @@ def scale(n):
     return fn(f"n={n}", "sliding_median", _spread(rng, n), n // 2)
 
 
-SCALE = {"sizes": [2000, 4000, 8000, 16000, 32000, 64000, 128000], "label": "n = len(xs), window = n // 2",
-         "per_op": False}
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
+SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000], "label": "n = len(xs), window = n // 2",
+         "per_op": False, "max_single": 0.25}

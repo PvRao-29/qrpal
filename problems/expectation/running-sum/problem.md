@@ -1,7 +1,7 @@
 ---
 title: Running Total
 difficulty: Medium
-order: 7
+order: 9
 minutes: 25
 tags: recursion, renewal, dice
 refs: Conroy, A Collection of Dice Problems, problems 34, 36 and 37

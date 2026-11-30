@@ -30,7 +30,7 @@ def tests():
         s = rng.randint(3, 1000)
         t.append(fn(f"Random dice #{i + 1}", "prob_sum", s, rng.randint(2, 2 * s), hidden=True, **T))
     for i in range(2):
-        t.append(fn(f"Random p and n #{i + 1}", "prob_at_least_one", round(rng.uniform(0.01, 0.3), 3), rng.randint(2, 40), hidden=True, **T))
+        t.append(fn(f"Random p and n #{i + 1}", "prob_at_least_one", round(rng.uniform(0.005, 0.08), 3), rng.randint(2, 40), hidden=True, **T))
     n_points = 40
     a, b, c = _events(rng, n_points)
     t.append(fn("Follow-up: random pair of events", "prob_union", len(a) / n_points, len(b) / n_points, len(a & b) / n_points,

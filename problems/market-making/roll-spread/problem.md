@@ -1,7 +1,7 @@
 ---
 title: Bid-Ask Bounce
 difficulty: Medium
-order: 8
+order: 9
 minutes: 20
 tags: microstructure, autocovariance, spread estimation
 refs: Roll (1984), A simple implicit measure of the effective bid-ask spread in an efficient market, Journal of Finance 39; Max Dama on Automated Trading, §5.1 (Data: quote data versus trade data)

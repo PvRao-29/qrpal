@@ -1,7 +1,7 @@
 ---
 title: Bidding Against the Owner
 difficulty: Medium
-order: 6
+order: 7
 minutes: 20
 tags: adverse selection, conditional expectation, optimisation
 refs: Max Dama on Automated Trading, §3.6 (Math and Logic: bidding for a company), §3.1 (Market Making and Betting: the envelope swap) and §5.3 (Pitfalls: adverse selection)

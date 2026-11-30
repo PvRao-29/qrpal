@@ -1,7 +1,7 @@
 ---
 title: The Drunk Passenger
 difficulty: Medium
-order: 4
+order: 6
 minutes: 20
 tags: symmetry, conditional probability, linearity of expectation
 refs: Zhou, ch. 4.1 (Drunk passenger); Bester, Interview Primer, §2.1 (Air Force One)

@@ -1,7 +1,7 @@
 ---
 title: Quoting Against Informed Flow
 difficulty: Medium
-order: 5
+order: 6
 minutes: 20
 tags: adverse selection, bayes, market making
 refs: MIT Quant Bible, §6.2 (Theory) and §6.3 (Cases); Glosten & Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders, Journal of Financial Economics 14

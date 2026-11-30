@@ -1,0 +1,15 @@
+{
+  "name": "Math Toolkit",
+  "order": 0,
+  "tagline": "The counting, series, calculus and numerical methods that every later topic leans on: count without listing, sum a series, approximate, optimise under a constraint and find a root, all without looking anything up.",
+  "notes": "- **Counting.** Ordered picks multiply; divide by what you did not mean to distinguish. \\(\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}\\); a multiset has \\(\\frac{N!}{c_1!\\cdots c_r!}\\) orderings; \\(n\\) as an ordered sum of \\(r\\) non-negative integers: \\(\\binom{n+r-1}{r-1}\\).\n- **Geometric series.** \\(\\sum_{k=0}^{n-1} a r^k = a\\,\\frac{1-r^n}{1-r}\\); for \\(|r|<1\\), \\(\\sum_{k\\ge0} a r^k = \\frac{a}{1-r}\\) and \\(\\sum_{k\\ge1} k r^k = \\frac{r}{(1-r)^2}\\).\n- **Exponentials and logs.** \\((1+\\tfrac{x}{m})^m \\to e^x\\). Growth factors multiply, so log returns add. Doubling time \\(\\approx 72/\\text{rate in \\%}\\).\n- **Taylor.** \\(f(x) \\approx f(0) + f'(0)x + \\tfrac12 f''(0)x^2\\). To first order \\(e^x \\approx 1+x\\), \\(\\ln(1+x) \\approx x\\), \\((1+x)^a \\approx 1+ax\\); the next terms are \\(\\tfrac{x^2}{2}\\), \\(-\\tfrac{x^2}{2}\\), \\(\\tfrac{a(a-1)}{2}x^2\\).\n- **Roots and integrals.** Newton: \\(x \\leftarrow x - f(x)/f'(x)\\), digits double per step once close. Bisection: one binary digit per step, never fails on a sign change. Trapezoid error \\(\\propto h^2\\), Simpson \\(\\propto h^4\\).\n- **Constrained optimisation.** At the optimum \\(\\nabla f = \\lambda \\nabla g\\): equal marginal value per unit of constraint everywhere, and \\(\\lambda\\) is the value of relaxing the constraint by one unit.\n- **Backward induction.** Label the end states, then work backwards: a position is won if some move leads to a lost one.",
+  "refs": [
+    "Zhou, A Practical Guide to Quantitative Finance Interviews, ch. 3.1 (Limits and Derivatives), 3.2 (Integration) and 3.4 (Important Calculus Methods: Taylor's series, Newton's method, Lagrange multipliers)",
+    "Zhou, ch. 4.2 (Combinatorial Analysis), ch. 2.2 (Trailing zeros, Defective ball) and ch. 2.5 (Series Summation)",
+    "Conroy, A Collection of Dice Problems, Appendix B (Handy Series Formulas)",
+    "Bester, Interview Primer, Appendix A (Tricks) and Appendix C (Crib sheet); questions 23 and 39",
+    "Mosteller, Fifty Challenging Problems in Probability, problems 45-46 (Average number of matches; Probabilities of matches)",
+    "Max Dama on Automated Trading, §3.1 (Market Making and Betting) and §3.4 (Mental Math)",
+    "MIT Quant Bible, §7.7 (the poisoned wine question)"
+  ]
+}

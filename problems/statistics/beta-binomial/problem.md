@@ -1,7 +1,7 @@
 ---
 title: Updating a Coin's Bias
 difficulty: Medium
-order: 8
+order: 13
 minutes: 25
 tags: bayesian, beta distribution, posterior, prediction
 refs: MIT Quant Bible, §2.1 (Conditional Probability and Bayes' Theorem); Zhou, ch. 4.3 (Conditional probability and Bayes' formula: Unfair coin)

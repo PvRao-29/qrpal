@@ -1,7 +1,7 @@
 ---
 title: Diversification and the Correlation Floor
 difficulty: Medium
-order: 6
+order: 11
 minutes: 25
 tags: portfolio variance, correlation, diversification
 refs: Max Dama on Automated Trading, §6.2 (Multiple Strategies); Zhou, ch. 6.4 (Portfolio optimization)

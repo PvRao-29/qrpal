@@ -1,7 +1,7 @@
 ---
 title: Determinant by Elimination
 difficulty: Medium
-order: 3
+order: 6
 minutes: 20
 tags: determinant, elimination, pivoting
 refs: Kolter & Do, Linear Algebra Review, §3.10 (the determinant), §3.12 (determinant as the product of the eigenvalues); Zhou, ch. 3.6 (Determinant, eigenvalue and eigenvector)

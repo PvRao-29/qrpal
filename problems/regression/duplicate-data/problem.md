@@ -1,7 +1,7 @@
 ---
 title: You Stacked the Data Twice
 difficulty: Medium
-order: 3
+order: 6
 minutes: 15
 tags: ols, standard errors, degrees of freedom
 refs: MIT Quant Bible, §4.4 (Brainteasers about Regression); Bester, Interview Primer, ch. 3.1.2 (If assumptions don't hold: independence of errors)

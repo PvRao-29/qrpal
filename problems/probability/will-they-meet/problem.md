@@ -1,7 +1,7 @@
 ---
 title: Will They Meet?
 difficulty: Medium
-order: 3
+order: 5
 minutes: 20
 tags: geometric probability, uniform, symmetry
 refs: Bester, Interview Primer, question 24 and §2.2 (Stick breaking); Zhou, ch. 4.4 (Meeting probability; Probability of triangle) and ch. 4.1 (N points on a circle); Mosteller, problem 43 (The broken bar)

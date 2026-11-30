@@ -1,7 +1,7 @@
 ---
 title: Lasso and the Soft Threshold
 difficulty: Hard
-order: 4
+order: 9
 minutes: 30
 tags: lasso, sparsity, coordinate descent
 refs: MIT Quant Bible, §4.3 (Multivariate Regressions & Dimensionality Reduction)

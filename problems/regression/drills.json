@@ -1,0 +1,284 @@
+[
+ {
+  "id": "slope-formula",
+  "level": 1,
+  "q": "Least-squares line of \\(y\\) on \\(x\\): what are the slope and the intercept?",
+  "a": "\\(b = S_{xy}/S_{xx} = \\mathrm{Cov}(x,y)/\\mathrm{Var}(x) = r\\,s_y/s_x\\) and \\(a = \\bar y - b\\,\\bar x\\). Setting the two derivatives of \\(\\sum (y_i - a - b x_i)^2\\) to zero gives both; the second says the line passes through \\((\\bar x, \\bar y)\\).",
+  "tags": [
+   "ols",
+   "correlation"
+  ]
+ },
+ {
+  "id": "corr-def",
+  "level": 1,
+  "q": "Define the correlation of \\(x\\) and \\(y\\). What range can it take, and what does zero tell you?",
+  "a": "\\(r = \\mathrm{cov}(x,y)/(s_x s_y)\\): covariance with the units divided out, between \\(-1\\) and \\(1\\), reaching \\(\\pm1\\) only for points exactly on a line. Zero means no **linear** relation, not independence: \\(y = x^2\\) on a symmetric set of \\(x\\) has \\(r = 0\\).",
+  "tags": [
+   "correlation",
+   "covariance"
+  ]
+ },
+ {
+  "id": "normal-equations",
+  "level": 1,
+  "q": "State the normal equations. What do they say about the residuals?",
+  "a": "\\(X^\\top (y - X\\hat\\beta) = 0\\), so \\(\\hat\\beta = (X^\\top X)^{-1} X^\\top y\\). There is one condition per coefficient, and each says the residuals are orthogonal to that regressor; the intercept's column of ones makes them sum to zero.",
+  "tags": [
+   "normal equations",
+   "residuals"
+  ]
+ },
+ {
+  "id": "r2-def",
+  "level": 1,
+  "q": "Define \\(R^2\\). What is it in a regression with one regressor?",
+  "a": "\\(R^2 = 1 - \\mathrm{RSS}/\\mathrm{TSS}\\): the share of the variance of \\(y\\) that the fit accounts for, in sample. With one regressor it equals \\(r^2\\); in general it is the squared correlation between \\(y\\) and \\(\\hat y\\).",
+  "tags": [
+   "r-squared",
+   "correlation"
+  ]
+ },
+ {
+  "id": "ols-assumptions",
+  "level": 1,
+  "q": "Which assumption buys you (a) an unbiased \\(\\hat\\beta\\), (b) the formula \\(\\mathrm{Var}(\\hat\\beta) = \\sigma^2 (X^\\top X)^{-1}\\), (c) exact t-tests?",
+  "a": "(a) Exogeneity, \\(E[\\varepsilon \\mid X] = 0\\). (b) Errors with equal variance and no correlation, \\(\\mathrm{Var}(\\varepsilon) = \\sigma^2 I\\), which also gives Gauss-Markov. (c) Normal errors. All three are read off \\(\\hat\\beta = \\beta + (X^\\top X)^{-1} X^\\top \\varepsilon\\).",
+  "tags": [
+   "ols",
+   "standard errors"
+  ]
+ },
+ {
+  "id": "se-slope",
+  "level": 1,
+  "q": "Standard error and t-statistic of the slope in a simple regression?",
+  "a": "\\(\\mathrm{se}(b) = \\hat\\sigma/\\sqrt{S_{xx}}\\) with \\(\\hat\\sigma^2 = \\mathrm{RSS}/(n-2)\\), and \\(t = b/\\mathrm{se}(b)\\). More points, more spread in \\(x\\) and less noise all tighten it. For the points \\(x = 1..5\\), \\(y = 2, 4, 5, 4, 5\\): \\(\\sqrt{0.8/10} = 0.283\\) and \\(t = 2.12\\).",
+  "tags": [
+   "standard errors",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "sigma2-df",
+  "level": 1,
+  "q": "Why is the error variance estimated by \\(\\mathrm{RSS}/(n - p)\\) rather than \\(\\mathrm{RSS}/n\\)?",
+  "a": "Fitting \\(p\\) coefficients puts \\(p\\) linear constraints on the residuals (\\(X^\\top e = 0\\)), leaving \\(n - p\\) free directions, so \\(E[\\mathrm{RSS}] = \\sigma^2 (n - p)\\). Dividing by \\(n\\) is biased low. The intercept counts in \\(p\\).",
+  "tags": [
+   "degrees of freedom",
+   "standard errors"
+  ]
+ },
+ {
+  "id": "standardised-slope",
+  "level": 1,
+  "q": "Both variables are standardised (mean 0, standard deviation 1). What are the slope and intercept of \\(y\\) on \\(x\\)?",
+  "a": "Slope \\(r\\), intercept 0, because \\(b = r\\,s_y/s_x\\) and the line passes through the means. So an \\(x\\) that is 2 sd out predicts a \\(y\\) only \\(2r\\) sd out: regression to the mean.",
+  "tags": [
+   "regression to the mean",
+   "correlation"
+  ]
+ },
+ {
+  "id": "t-from-r",
+  "level": 2,
+  "q": "Write the t-statistic of the slope using only \\(r\\) and \\(n\\). Is \\(r = 0.1\\) significant with about 400 points?",
+  "a": "\\(t = r\\sqrt{n-2}/\\sqrt{1-r^2}\\). With \\(r = 0.1\\) and \\(n = 402\\): \\(0.1 \\times 20/0.995 = 2.01\\), just significant. A tiny correlation is detectable with enough data; whether it is useful is a separate question.",
+  "tags": [
+   "t-statistic",
+   "correlation"
+  ]
+ },
+ {
+  "id": "fwl",
+  "level": 2,
+  "q": "In a multiple regression, how can you get the coefficient on \\(x_1\\) using simple regressions only?",
+  "a": "Regress \\(x_1\\) on the other regressors (with an intercept) and keep the residual; the simple slope of \\(y\\) on that residual is the coefficient (Frisch-Waugh). Only the part of \\(x_1\\) that the others cannot explain is used, which is what \\\"controlling for\\\" means.",
+  "tags": [
+   "frisch-waugh",
+   "ols"
+  ]
+ },
+ {
+  "id": "ovb-formula",
+  "level": 2,
+  "q": "Truth: \\(y = b_1 x_1 + b_2 x_2 + \\varepsilon\\). You regress \\(y\\) on \\(x_1\\) alone. What does the slope converge to?",
+  "a": "\\(b_1 + b_2\\,\\delta\\), where \\(\\delta = \\rho\\,s_2/s_1\\) is the slope of \\(x_2\\) on \\(x_1\\): short = long + (effect of the omitted) \\(\\times\\) (omitted regressed on included). With \\(b_1 = 1\\), \\(b_2 = 2\\), \\(\\rho = 0.5\\), \\(s_2/s_1 = 3\\) the slope is 4.",
+  "tags": [
+   "omitted variable bias"
+  ]
+ },
+ {
+  "id": "attenuation",
+  "level": 2,
+  "q": "Your regressor is recorded with independent noise: you see \\(x + u\\) instead of \\(x\\). What happens to the slope? What if the noise is in \\(y\\) instead?",
+  "a": "The slope shrinks to \\(\\beta\\,\\sigma_x^2/(\\sigma_x^2 + \\sigma_u^2)\\): noise as large as the signal halves it, and it never flips the sign. Noise in \\(y\\) causes no bias, only a larger standard error.",
+  "tags": [
+   "measurement error"
+  ]
+ },
+ {
+  "id": "vif-two",
+  "level": 2,
+  "q": "Two regressors have correlation \\(\\rho\\). By what factor is each slope's standard error inflated, compared with \\(\\rho = 0\\)?",
+  "a": "\\(1/\\sqrt{1 - \\rho^2}\\), the square root of the VIF: 1.25 at \\(\\rho = 0.6\\), 2.3 at 0.9, 7.1 at 0.99. Only the part of each regressor that the other does not explain identifies its slope. The two estimates have correlation \\(-\\rho\\).",
+  "tags": [
+   "multicollinearity",
+   "vif",
+   "standard errors"
+  ]
+ },
+ {
+  "id": "leverage-simple",
+  "level": 2,
+  "q": "What is the leverage of point \\(i\\) in a simple regression, and what do the leverages add up to?",
+  "a": "\\(h_{ii} = 1/n + (x_i - \\bar x)^2/S_{xx}\\). It is \\(\\partial \\hat y_i/\\partial y_i\\), the weight a point carries in its own fitted value, and depends only on how far out its \\(x\\) is. The leverages sum to \\(p\\) (here 2), the trace of the hat matrix.",
+  "tags": [
+   "leverage",
+   "hat matrix"
+  ]
+ },
+ {
+  "id": "loo-shortcut",
+  "level": 2,
+  "q": "How do you get the leave-one-out prediction error for point \\(i\\) without refitting the regression?",
+  "a": "\\(e_i/(1 - h_{ii})\\): the ordinary residual scaled up by the leverage. A residual of 1 at leverage 0.5 is a leave-one-out miss of 2. It works because fitted values are linear in \\(y\\), and the same formula holds for ridge with its own hat matrix.",
+  "tags": [
+   "cross-validation",
+   "leverage"
+  ]
+ },
+ {
+  "id": "gram-conditioning",
+  "level": 2,
+  "q": "Why is solving \\(X^\\top X\\,\\beta = X^\\top y\\) numerically dangerous when regressors are nearly collinear?",
+  "a": "\\(\\kappa(X^\\top X) = \\kappa(X)^2\\). With \\(\\kappa(X) = 10^7\\) the Gram matrix has condition number \\(10^{14}\\); a double carries 16 digits, so about 2 survive. QR or the SVD work on \\(X\\) itself and lose only 7.",
+  "tags": [
+   "conditioning",
+   "numerical stability",
+   "qr decomposition"
+  ]
+ },
+ {
+  "id": "dup-rows",
+  "level": 3,
+  "q": "You accidentally stack two copies of the data and rerun the regression. What changes?",
+  "a": "\\(\\hat\\beta\\) and \\(R^2\\) do not move: every sum doubles and the ratios cancel. The reported standard errors shrink by \\(\\sqrt{(n-p)/(2n-p)} \\approx 1/\\sqrt2\\), so t-statistics rise by about 41% with no new information. Overlapping returns do the same thing more quietly.",
+  "tags": [
+   "standard errors",
+   "degrees of freedom"
+  ]
+ },
+ {
+  "id": "add-constant",
+  "level": 3,
+  "q": "You add 7 to every \\(y\\). Separately, you add 7 to every \\(x\\). In each case, what happens to the slope, the intercept, the slope's t-statistic and \\(R^2\\)?",
+  "a": "Slope, its standard error, its t and \\(R^2\\) are unchanged both times: they depend only on deviations from the means. Only the intercept moves, up by 7 when \\(y\\) shifts and down by \\(7b\\) when \\(x\\) shifts.",
+  "tags": [
+   "units",
+   "intercept",
+   "ols"
+  ]
+ },
+ {
+  "id": "times-ten",
+  "level": 3,
+  "q": "You multiply \\(x\\) by 10 (a change of units). What happens to the slope, its standard error, its t-statistic, the intercept and \\(R^2\\)?",
+  "a": "The slope and its standard error both divide by 10; t, \\(R^2\\) and the intercept do not change. Multiply \\(y\\) by 10 instead and every coefficient and standard error is multiplied by 10, again with the same t and \\(R^2\\).",
+  "tags": [
+   "units",
+   "ols"
+  ]
+ },
+ {
+  "id": "swap-xy",
+  "level": 3,
+  "q": "The slope of \\(y\\) on \\(x\\) is \\(b\\). Is the slope of \\(x\\) on \\(y\\) equal to \\(1/b\\)? What about \\(R^2\\) and the t-statistic?",
+  "a": "No: it is \\(r\\,s_x/s_y = R^2/b\\), so the two slopes multiply to \\(R^2\\), not 1 (with \\(b = 0.6\\) and \\(R^2 = 0.6\\) it is 1.0, not 1.67). \\(R^2\\) and the slope's t-statistic are identical in the two regressions, since both depend only on \\(r\\) and \\(n\\).",
+  "tags": [
+   "ols",
+   "correlation"
+  ]
+ },
+ {
+  "id": "irrelevant-regressor",
+  "level": 3,
+  "q": "You add a regressor that has nothing to do with \\(y\\). What happens to \\(R^2\\), to adjusted \\(R^2\\), and to the other coefficients?",
+  "a": "\\(R^2\\) cannot fall and will rise a little by chance: pure noise regressed on \\(k\\) noise regressors has expected \\(R^2 = k/(n-1)\\). Adjusted \\(R^2\\) rises only if the newcomer has \\(|t| > 1\\). The other coefficients stay unbiased, but their standard errors rise if it is correlated with them.",
+  "tags": [
+   "r-squared",
+   "degrees of freedom"
+  ]
+ },
+ {
+  "id": "perfect-collinear",
+  "level": 3,
+  "q": "Two regressors are perfectly correlated, say \\(x_2 = 3x_1\\). What can and cannot be estimated?",
+  "a": "\\(X^\\top X\\) is singular, so the individual coefficients are not identified: every pair with the same \\(b_1 + 3b_2\\) fits equally well. The fitted values and \\(R^2\\) are still unique. Software drops a column or returns the minimum-norm solution.",
+  "tags": [
+   "multicollinearity"
+  ]
+ },
+ {
+  "id": "ovb-sign",
+  "level": 3,
+  "q": "\\(x_1\\) truly has effect \\(+0.5\\). You leave out \\(x_2\\), which has effect \\(-1\\), correlation \\(+0.8\\) with \\(x_1\\) and twice its standard deviation. What slope do you see on \\(x_1\\)?",
+  "a": "\\(0.5 + (-1)(0.8)(2) = -1.1\\): the sign flips. The bias has the sign of (effect of the omitted variable) \\(\\times\\) (its correlation with the included one), and it can be larger than the effect itself.",
+  "tags": [
+   "omitted variable bias"
+  ]
+ },
+ {
+  "id": "hetero",
+  "level": 3,
+  "q": "The error variance depends on \\(x\\) (heteroskedasticity). Are the coefficients wrong? Are the standard errors?",
+  "a": "The coefficients are still unbiased, just no longer the most efficient. The classical standard errors are wrong, in either direction: too small when the noise grows away from \\(\\bar x\\) (59% of the truth in a simulation with error sd \\(\\propto |x|\\)). Use White's sandwich, or weighted least squares if you know the pattern.",
+  "tags": [
+   "heteroskedasticity",
+   "robust standard errors"
+  ]
+ },
+ {
+  "id": "autocorr-resid",
+  "level": 3,
+  "q": "The residuals are positively autocorrelated. What does that do to the regression output?",
+  "a": "\\(\\hat\\beta\\) stays unbiased if the regressors are exogenous, but the standard errors are too small when the regressor is persistent too: the variance is inflated by about \\((1 + \\rho_x\\rho_\\varepsilon)/(1 - \\rho_x\\rho_\\varepsilon)\\), which is 2.9 for 0.7 and 0.7, so t is overstated by 1.7. Use Newey-West.",
+  "tags": [
+   "autocorrelation",
+   "newey-west",
+   "robust standard errors"
+  ]
+ },
+ {
+  "id": "leverage-outlier",
+  "level": 3,
+  "q": "One observation lies far from the others in \\(x\\) and off the trend. Why can't you find it by looking for a large residual?",
+  "a": "High leverage pulls the line towards the point, so its own residual is small: \\(\\mathrm{Var}(e_i) = \\sigma^2 (1 - h_{ii})\\). Example: leverage 0.935, residual \\(-0.95\\), but a leave-one-out miss of \\(-14.7\\). Look at leverage and at \\(e_i/(1 - h_{ii})\\), not at raw residuals.",
+  "tags": [
+   "leverage",
+   "hat matrix",
+   "residuals"
+  ]
+ },
+ {
+  "id": "resid-on-x",
+  "level": 3,
+  "q": "You regress the OLS residuals on the same regressors. What do you get? And if you regress the residuals on \\(y\\)?",
+  "a": "On the regressors: every coefficient is exactly 0 and \\(R^2 = 0\\), which is just the normal equations \\(X^\\top e = 0\\). On \\(y\\): the slope is \\(1 - R^2\\), because \\(\\sum y_i e_i = \\mathrm{RSS}\\). Residuals are orthogonal to \\(X\\) and to \\(\\hat y\\), not to \\(y\\).",
+  "tags": [
+   "residuals",
+   "normal equations"
+  ]
+ },
+ {
+  "id": "no-intercept-r2",
+  "level": 3,
+  "q": "You fit a regression through the origin (no intercept). What happens to the residuals and to \\(R^2\\)?",
+  "a": "The residuals need not sum to zero, and \\(1 - \\mathrm{RSS}/\\mathrm{TSS}\\) can be negative because the flat line \\(\\bar y\\) is no longer one of the candidate fits. Software then reports the uncentred \\(1 - \\mathrm{RSS}/\\sum y_i^2\\), which flatters the fit: five points with \\(R^2 = 0.6\\) with an intercept show \\(-0.13\\) centred and \\(0.92\\) uncentred through the origin.",
+  "tags": [
+   "intercept",
+   "r-squared",
+   "residuals"
+  ]
+ }
+]

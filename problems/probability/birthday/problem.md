@@ -1,7 +1,7 @@
 ---
 title: Birthday Pairs and Birthmates
 difficulty: Medium
-order: 5
+order: 7
 minutes: 20
 tags: combinatorics, complement, approximation
 refs: Zhou, ch. 4.2 (Birthday problem); Mosteller, problem 31 (Birthday pairings), problem 32 (Finding your birthmate), problem 33 (Relating the birthday pairings and birthmate problems)

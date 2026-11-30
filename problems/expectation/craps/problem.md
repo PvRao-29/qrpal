@@ -1,7 +1,7 @@
 ---
 title: Craps with n-Sided Dice
 difficulty: Medium
-order: 6
+order: 7
 minutes: 20
 tags: conditional probability, law of total probability, dice
 refs: Conroy, A Collection of Dice Problems, problems 62 and 63; Mosteller, problem 9 (Craps)

@@ -1,7 +1,7 @@
 ---
 title: How Many Solutions?
 difficulty: Easy
-order: 1
+order: 4
 minutes: 15
 tags: rank, linear systems, elimination
 refs: Kolter & Do, Linear Algebra Review, §1 (the 2x2 system), §3.6 (linear independence and rank), §3.9 (range and nullspace)

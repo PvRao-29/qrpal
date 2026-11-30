@@ -45,7 +45,7 @@ normal_loglik(xs: list, mu: float, sigma: float) -> float
 
 ```
 normal_loglik([0], 0, 1)                -> -0.9189385     # -0.5 * log(2 pi)
-normal_loglik([2, 4, 4, 6], 4, 2)       -> -7.4483428
+normal_loglik([2, 4, 4, 6], 4, 2)       -> -7.4483429
 normal_loglik([2, 4, 4, 6], 4, 2 ** 0.5) -> -7.0620485    # at the MLE: nothing beats this
 ```
 

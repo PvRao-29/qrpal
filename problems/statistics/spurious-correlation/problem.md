@@ -1,7 +1,7 @@
 ---
 title: Spurious Correlation
 difficulty: Medium
-order: 7
+order: 11
 minutes: 20
 tags: correlation, significance, fisher transformation, sample size
 refs: Max Dama on Automated Trading, §6.2 (Multiple Strategies: spurious correlation)

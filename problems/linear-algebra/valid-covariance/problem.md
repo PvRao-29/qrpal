@@ -1,7 +1,7 @@
 ---
 title: Is This a Valid Covariance Matrix?
 difficulty: Medium
-order: 6
+order: 10
 minutes: 30
 tags: cholesky, positive semidefinite, correlation
 refs: Kolter & Do, Linear Algebra Review, §3.11 (quadratic forms, positive semidefinite and Gram matrices), §3.13 (definiteness from the eigenvalues); Zhou, ch. 3.6 (Positive semidefinite/definite matrix; LU decomposition and Cholesky decomposition); MIT Quant Bible, §7.2 (the three-correlations question)

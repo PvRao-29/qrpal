@@ -20,7 +20,7 @@ def tests():
         fn("Follow-up: no A/A card", "prob_other_side_a", 0, 3, 2, expected=0.0, tag="Follow-up", **T),
         fn("Follow-up: no A face in the bag", "prob_other_side_a", 0, 0, 4, expected=None, tag="Follow-up"),
     ]
-    t.append(fn("Fair coins, hidden n", "prob_all_heads_given_one", rng.randint(5, 40), hidden=True, **T))
+    t.append(fn("Fair coins, hidden n", "prob_all_heads_given_one", rng.randint(5, 20), hidden=True, **T))
     for i in range(3):
         t.append(fn(f"Random n and p #{i + 1}", "prob_all_given_at_least_one", rng.randint(2, 12), round(rng.uniform(0.05, 0.95), 3), hidden=True, **T))
     for i in range(3):

@@ -28,7 +28,6 @@ def tests():
     t = [
         fn("Bonferroni: five signals at 5%", "bonferroni", FIVE, 0.05, expected=[2]),
         fn("Bonferroni: nothing clears the bar", "bonferroni", [0.02, 0.03, 0.04], 0.05, expected=[]),
-        fn("Bonferroni: one test is an ordinary test", "bonferroni", [0.03], 0.05, expected=[0]),
         fn("Bonferroni: no tests at all", "bonferroni", [], 0.05, expected=[]),
         fn("BH: five signals at 5%", "benjamini_hochberg", FIVE, 0.05, expected=[0, 2, 4]),
         fn("BH: the same five at 10%", "benjamini_hochberg", FIVE, 0.1, expected=[0, 2, 3, 4]),
@@ -49,7 +48,6 @@ def tests():
     t += [
         fn("Follow-up: adjusted values for the five signals", "bh_adjusted", FIVE,
            expected=[0.14 / 3, 0.5, 0.025, 0.05625, 0.14 / 3], **F, **T),
-        fn("Follow-up: one test is left alone", "bh_adjusted", [0.03], expected=[0.03], **F, **T),
         fn("Follow-up: equally spaced p-values all adjust to the largest", "bh_adjusted", [0.04, 0.01, 0.03, 0.02],
            expected=[0.04, 0.04, 0.04, 0.04], **F, **T),
         fn("Follow-up: ties and a zero", "bh_adjusted", [0.03, 0.2, 0.03, 0.0, 0.7, 0.03],

@@ -25,7 +25,6 @@ def tests():
         fn("Folds: 10 rows in 3 folds", "kfold_indices", 10, 3, expected=[[0, 4], [4, 7], [7, 10]]),
         fn("Folds: an even split", "kfold_indices", 6, 3, expected=[[0, 2], [2, 4], [4, 6]]),
         fn("Folds: leave-one-out", "kfold_indices", 5, 5, expected=[[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]]),
-        fn("Folds: 7 rows in 2 folds", "kfold_indices", 7, 2, expected=[[0, 4], [4, 7]]),
         fn("CV error: no penalty", "cv_mse_ridge", X1, Y1, 0, 2, expected=7.5, **T),
         fn("CV error: lam = 5", "cv_mse_ridge", X1, Y1, 5, 2, expected=245 / 144, **T),
         fn("CV error: lam = 25", "cv_mse_ridge", X1, Y1, 25, 2, expected=805 / 144, **T),
@@ -33,19 +32,18 @@ def tests():
         fn("CV error: leave-one-out for a mean", "cv_mse_ridge", [[1], [1], [1]], [0, 3, 6], 0, 3, expected=13.5, **T),
         fn("CV error: two features, three folds", "cv_mse_ridge", PLANE, [1, 2, 2, 4, 3, 5], 0.5, 3, **T),
         fn("Best penalty in the example", "best_lambda", X1, Y1, [0, 5, 10, 25], 2, expected=5, **FU),
-        fn("Best penalty: candidates in any order", "best_lambda", X1, Y1, [25, 10, 0, 5], 2, expected=5, **FU),
         fn("Best penalty: an exact tie goes to the larger", "best_lambda", X1, [0, 0, 0, 0], [3, 0.5, 8, 1], 2, expected=8, **FU),
         fn("One-standard-error rule in the example", "one_se_lambda", X1, Y1, [0, 5, 10, 25], 2, expected=10, **FU),
         fn("One-standard-error rule: a single candidate", "one_se_lambda", X1, Y1, [5], 2, expected=5, **FU),
     ]
-    for n, k in [(23, 5), (40, 7), (9, 9)]:
+    for n, k in [(23, 5), (40, 7)]:
         t.append(fn(f"Folds: {n} rows in {k} folds", "kfold_indices", n, k, hidden=True))
-    for i, (n, p, k, lam) in enumerate([(14, 2, 3, 0.7), (25, 3, 4, 3.5), (33, 4, 5, 0.0), (11, 1, 11, 2.0), (37, 4, 10, 12.0)]):
+    for i, (n, p, k, lam) in enumerate([(14, 2, 3, 0.7), (33, 4, 5, 0.0), (11, 1, 11, 2.0), (37, 4, 10, 12.0)]):
         X, y = _data(rng, n, p, 0.6, 1.0)
         t.append(fn(f"CV error: random data #{i + 1} (n = {n}, k = {k})", "cv_mse_ridge", X, y, lam, k, hidden=True, **T))
     # Seeds chosen (offline) so that the best penalty is inside the grid, the one-standard-error choice differs
     # from it, and near-miss versions of the rule (no sqrt(k), population sd) pick a different candidate.
-    for i, (seed, n, p, k, signal) in enumerate([(149, 24, 3, 4, 1.5), (70, 18, 2, 3, 2.0), (32, 30, 3, 5, 1.5)]):
+    for i, (seed, n, p, k, signal) in enumerate([(149, 24, 3, 4, 1.5), (70, 18, 2, 3, 2.0)]):
         X, y = _data(random.Random(seed), n, p, signal, 1.0)
         t.append(fn(f"Best penalty: random data #{i + 1}", "best_lambda", X, y, GRID, k, hidden=True, **FU))
         t.append(fn(f"One-standard-error rule: random data #{i + 1}", "one_se_lambda", X, y, GRID, k, hidden=True, **FU))

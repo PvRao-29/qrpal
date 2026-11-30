@@ -2,7 +2,7 @@
 A signal earns nothing until it becomes trades, and every trade happens in an order book, against someone who
 chose to trade with you. Microstructure is where the three commonest backtest errors live: the price you assume
 you get (the mid, when you can only buy at the ask), who fills you (fills are not a random sample), and what your
-own size does to the price. A desk that asks you to "make a market" is testing the same reasoning.
+own size does to the price.
 
 ## From zero
 
@@ -11,6 +11,10 @@ is cancelled. The highest resting buy price is the **best bid**; the lowest rest
 (or offer). Their average is the **mid** and their difference is the **spread**. An order priced to trade at once
 is *marketable*: it buys at the ask or sells at the bid. Example: 99 bid, offered at 101. The mid is 100 and the
 spread is 2. Buy one lot and sell it straight back and you have lost 2, so each trade costs half the spread.
+
+**What a trade cost.** The distance from a trade's price to the mid at the time is the half-spread the taker
+paid; the distance to the mid a little later is the half-spread the maker kept. Doubled, they are the
+**effective** and **realised** spreads. Example: a buy at 101, then a mid of 100.6: effective 2, realised 0.8.
 
 **Fair value and edge.** A market maker posts both sides around a fair value, the *theo*. Sell above theo to
 someone who knows no more than you do, and the gap is your expected profit, your *edge*. Example: a contract pays
@@ -108,4 +112,4 @@ money. Judge the decision, not the outcome.
 7. Max Dama, §5.3 (Pitfalls: Adverse Selection) and §7.6 (Practical Transaction Costs).
 8. Max Dama, §9 (Fix-it Game): play it with two friends and a deck of cards.
 
-Then do the two Easy problems, the Medium ones in order, and the drills.
+Then do the Easy problems, the Medium ones in order, and the drills. Keep the Hard ones for last.

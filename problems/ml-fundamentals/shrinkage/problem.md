@@ -1,7 +1,7 @@
 ---
 title: How Much to Shrink
 difficulty: Medium
-order: 1
+order: 4
 minutes: 20
 tags: bias-variance, shrinkage, mean squared error
 refs: MIT Quant Bible, §4.3 (ridge and lasso as shrinkage methods); Max Dama on Automated Trading, §6.2 (regularising a covariance estimate); Palomar, Backtesting Portfolios (k-fold cross-validation)

@@ -1,0 +1,303 @@
+[
+ {
+  "id": "simple-vs-log-return",
+  "level": 1,
+  "q": "Simple return versus log return: define both. Which one adds across time, and which across assets?",
+  "a": "Simple: \\(r = P_1/P_0 - 1\\). Log: \\(\\ell = \\log(P_1/P_0) = \\log(1 + r)\\). Log returns add across **time** (the log of a product is a sum). Simple returns add across **assets** (a portfolio's return is the weighted sum of its holdings' simple returns). For small moves \\(\\ell \\approx r - r^2/2\\).",
+  "tags": [
+   "compounding",
+   "equity curve"
+  ]
+ },
+ {
+  "id": "sharpe-def",
+  "level": 1,
+  "q": "Define the annualised Sharpe ratio. Which three conventions do you confirm before computing it?",
+  "a": "Mean **excess** return divided by its standard deviation, times \\(\\sqrt{P}\\) for \\(P\\) periods a year. Confirm that the returns are in excess of the risk-free rate, that the standard deviation is the sample one (\\(n - 1\\)), and that the factor is \\(\\sqrt{P}\\) and not \\(P\\) (which assumes uncorrelated returns).",
+  "tags": [
+   "sharpe ratio",
+   "annualisation"
+  ]
+ },
+ {
+  "id": "drawdown-def",
+  "level": 1,
+  "q": "Define drawdown and maximum drawdown.",
+  "a": "The drawdown at time \\(t\\) is the fractional fall from the highest equity so far: \\(1 - E_t / \\max_{s \\le t} E_s\\), where the starting capital counts as a peak. The maximum drawdown is its largest value over the record. It depends on the order of the returns, not only on their distribution.",
+  "tags": [
+   "drawdown",
+   "equity curve"
+  ]
+ },
+ {
+  "id": "turnover-def",
+  "level": 1,
+  "q": "What is turnover, and why does every backtest report it?",
+  "a": "The amount traded per period relative to capital: the sum of \\(|\\text{change in position}|\\). Costs are proportional to it, so net PnL is gross PnL minus cost per unit times turnover. Gross PnL divided by turnover is the break-even cost, the number to compare with the spread.",
+  "tags": [
+   "turnover",
+   "transaction costs"
+  ]
+ },
+ {
+  "id": "in-sample-def",
+  "level": 1,
+  "q": "In-sample versus out-of-sample: what is each, and what destroys the distinction?",
+  "a": "In-sample data is used to fit or choose the model; out-of-sample data is used only to judge it. The distinction is gone the moment you change the model after looking at the out-of-sample result: that data has then been used for selection, so it is in-sample.",
+  "tags": [
+   "cross-validation",
+   "leakage"
+  ]
+ },
+ {
+  "id": "look-ahead-def",
+  "level": 1,
+  "q": "What is look-ahead bias? Give the rule that prevents it in a daily backtest.",
+  "a": "Using information that was not available when the simulated decision was made. Rule: a signal computed from the close of day \\(t\\) can only set the position that earns the return of day \\(t + 1\\) (shift positions by one bar), and every input is stamped with the time it was published, not the period it describes.",
+  "tags": [
+   "look-ahead bias",
+   "backtest loop"
+  ]
+ },
+ {
+  "id": "survivorship-def",
+  "level": 1,
+  "q": "What is survivorship bias?",
+  "a": "Testing on a universe defined by who is alive today: current index members, funds that still report. The names that went bankrupt, were delisted or shrank out of the index are missing, and they are missing **because** they did badly, so average returns are overstated. The fix is a point-in-time universe that includes the dead names.",
+  "tags": [
+   "look-ahead bias",
+   "leakage"
+  ]
+ },
+ {
+  "id": "backtest-not-experiment",
+  "level": 1,
+  "q": "Why is a backtest not an experiment, and what is it good for?",
+  "a": "An experiment can be repeated with conditions controlled; history happened once, so a backtest is a single draw and proves nothing about the future. It is a sanity check: it can discard bad ideas and it shows turnover, sensitivity to costs, sizing and behaviour in particular episodes. Use it to reject models, not to tune them.",
+  "tags": [
+   "backtest loop",
+   "multiple testing"
+  ]
+ },
+ {
+  "id": "var-cvar-def",
+  "level": 1,
+  "q": "Define 95% value at risk and 95% CVaR (expected shortfall).",
+  "a": "VaR is the loss threshold exceeded on at most 5% of periods: the 95th percentile of the loss distribution, quoted as a positive number. CVaR is the average loss on the periods at or beyond that threshold. VaR says where the tail starts; CVaR says how bad it is on average once you are in it.",
+  "tags": [
+   "value at risk",
+   "expected shortfall",
+   "tail risk"
+  ]
+ },
+ {
+  "id": "annualise-daily-sharpe",
+  "level": 2,
+  "q": "A strategy has a daily Sharpe ratio of 0.1. Annualise it. What does the rule assume?",
+  "a": "\\(0.1 \\times \\sqrt{252} \\approx 1.59\\). The mean scales with \\(P\\) and the standard deviation with \\(\\sqrt{P}\\), which assumes returns are uncorrelated from day to day. With positive autocorrelation the true annual figure is lower.",
+  "tags": [
+   "sharpe ratio",
+   "annualisation"
+  ]
+ },
+ {
+  "id": "sharpe-t-stat",
+  "level": 2,
+  "q": "A backtest shows an annualised Sharpe ratio of 1.5 over 2 years. What is the t-statistic of its mean return?",
+  "a": "\\(t = \\text{SR} \\times \\sqrt{\\text{years}} = 1.5\\sqrt{2} \\approx 2.1\\). Per period it is \\((\\bar r / s)\\sqrt{n}\\); writing \\(n = P \\times \\text{years}\\) makes the sampling frequency cancel.",
+  "tags": [
+   "sharpe ratio",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "years-for-significance",
+  "level": 2,
+  "q": "How many years of data until a strategy's t-statistic reaches 2, if its true Sharpe ratio is 1? If it is 0.5?",
+  "a": "\\(\\text{years} = (t/\\text{SR})^2\\): 4 years at a Sharpe of 1 and 16 years at 0.5. Halving the Sharpe quadruples the wait, which is why a low-Sharpe strategy can never be validated on its own track record.",
+  "tags": [
+   "sharpe ratio",
+   "t-statistic",
+   "track record"
+  ]
+ },
+ {
+  "id": "sharpe-standard-error",
+  "level": 2,
+  "q": "Roughly, what is the standard error of an annualised Sharpe ratio estimated from \\(Y\\) years of data? Apply it to a Sharpe of 1.2 measured over 3 years.",
+  "a": "About \\(1/\\sqrt{Y}\\). (Per period it is \\(\\sqrt{(1 + \\text{SR}^2/2)/T}\\) for normal returns, which annualises to almost exactly that.) Over 3 years it is \\(\\pm 0.58\\), so 1.2 is about 2 standard errors above zero.",
+  "tags": [
+   "sharpe ratio",
+   "standard error"
+  ]
+ },
+ {
+  "id": "kelly-even-money",
+  "level": 2,
+  "q": "You win an even-money bet with probability 0.55. What fraction of your bankroll does Kelly stake? Derive it.",
+  "a": "\\(f^* = 2p - 1 = 10\\%\\). Maximise \\(p\\log(1 + f) + (1 - p)\\log(1 - f)\\): setting the derivative \\(\\dfrac{p}{1 + f} - \\dfrac{1 - p}{1 - f}\\) to zero gives \\(f = p - (1 - p)\\).",
+  "tags": [
+   "kelly criterion",
+   "position sizing"
+  ]
+ },
+ {
+  "id": "kelly-continuous",
+  "level": 2,
+  "q": "A strategy earns 8% a year over the risk-free rate with 20% volatility. What leverage maximises long-run growth, and what growth rate does that give?",
+  "a": "\\(f^* = \\mu/\\sigma^2 = 0.08/0.04 = 2\\). Growth is \\(f\\mu - \\tfrac12 f^2\\sigma^2\\), a parabola in \\(f\\); at its peak it equals \\(\\mu^2/(2\\sigma^2) = 8\\%\\) a year, which is half the squared Sharpe ratio (\\(0.4^2/2\\)).",
+  "tags": [
+   "kelly criterion",
+   "log utility",
+   "position sizing"
+  ]
+ },
+ {
+  "id": "equal-weight-variance",
+  "level": 2,
+  "q": "\\(N\\) strategies each have variance \\(\\sigma^2\\) and every pair has correlation \\(\\rho\\). What is the variance of their equal-weight average? Evaluate it for \\(N = 4\\), \\(\\rho = 0.5\\).",
+  "a": "\\(\\sigma^2\\,\\dfrac{1 + (N - 1)\\rho}{N}\\): there are \\(N\\) variance terms and \\(N(N-1)\\) covariance terms, each divided by \\(N^2\\). For \\(N = 4\\) and \\(\\rho = 0.5\\) it is \\(0.625\\,\\sigma^2\\), against \\(0.25\\,\\sigma^2\\) if they were uncorrelated.",
+  "tags": [
+   "portfolio variance",
+   "correlation",
+   "diversification"
+  ]
+ },
+ {
+  "id": "correlation-floor",
+  "level": 2,
+  "q": "You keep adding strategies with the same Sharpe ratio and pairwise correlation \\(\\rho = 0.25\\). Where does the portfolio variance stop falling, and how much can the Sharpe ratio rise?",
+  "a": "The variance tends to \\(\\rho\\,\\sigma^2 = 0.25\\,\\sigma^2\\), not to zero: the shared part of the risk does not diversify. The Sharpe ratio is multiplied by at most \\(1/\\sqrt{\\rho} = 2\\), however many strategies you add.",
+  "tags": [
+   "correlation",
+   "diversification"
+  ]
+ },
+ {
+  "id": "volatility-drag",
+  "level": 2,
+  "q": "An asset has an arithmetic mean return of 8% a year and 20% volatility. At roughly what rate does money in it compound, and why?",
+  "a": "About \\(\\mu - \\sigma^2/2 = 8\\% - 2\\% = 6\\%\\). Money grows at the average **log** return, and \\(\\log(1 + r) \\approx r - r^2/2\\). The simplest case: \\(+x\\) then \\(-x\\) nets \\((1 + x)(1 - x) - 1 = -x^2\\).",
+  "tags": [
+   "volatility",
+   "compounding",
+   "geometric mean"
+  ]
+ },
+ {
+  "id": "breakeven-hit-rate",
+  "level": 2,
+  "q": "A strategy's winners are three times the size of its losers. What hit rate does it need to break even? What is its expectancy at a 40% hit rate?",
+  "a": "Break-even is \\(L/(W + L) = 1/4\\). At 40%: \\(0.4 \\times 3 - 0.6 \\times 1 = +0.6\\) per unit risked. A hit rate below one half is no flaw when the payoff is asymmetric.",
+  "tags": [
+   "expectancy",
+   "hit ratio"
+  ]
+ },
+ {
+  "id": "sharpe-four",
+  "level": 3,
+  "q": "Your first backtest of a daily strategy shows a Sharpe ratio of 4. What do you check, and in what order?",
+  "a": "Assume a bug. (1) Timing: lag the signal one more bar; a leak vanishes at once, real alpha fades gradually. (2) Costs: turnover, break-even cost, fills at the very close that produced the signal. (3) Universe: survivorship, point-in-time data. (4) Concentration: a few days or names carrying the PnL. (5) How many variants were tried before this one.",
+  "tags": [
+   "look-ahead bias",
+   "transaction costs",
+   "backtest loop"
+  ]
+ },
+ {
+  "id": "best-of-100",
+  "level": 3,
+  "q": "You tested 100 variants of a strategy and the best has a t-statistic of 2.5. How impressed should you be?",
+  "a": "Not at all. The largest of 100 independent standard normal draws is about 2.5 on average, so this is exactly what the best of 100 worthless variants looks like. The bar for the winner is higher (Bonferroni at a one-sided 5% puts it near 3.3), though less so if the variants are highly correlated.",
+  "tags": [
+   "multiple testing",
+   "order statistics",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "drawdown-grows",
+  "level": 3,
+  "q": "Two backtests of the same strategy cover 2 years and 10 years. Which shows the deeper maximum drawdown, and why?",
+  "a": "The 10-year one, almost surely. A maximum over a longer path can only grow: more time means more chances for a long losing streak. For a driftless walk it grows like \\(\\sqrt{T}\\); with positive drift it still creeps up, like \\(\\log T\\). Compare drawdowns over equal horizons, or in units of volatility.",
+  "tags": [
+   "drawdown",
+   "track record"
+  ]
+ },
+ {
+  "id": "close-vs-open",
+  "level": 3,
+  "q": "The same signal backtests far better when filled at the close it was computed on than at the next open. Why?",
+  "a": "A signal that needs the closing price cannot be filled at that same close: that version trades on a price before it is known. Fast signals, short-term reversal above all, earn much of their return between that close and the next open, so the realistic fill gives it up. The gap between the two versions is the price of the delay.",
+  "tags": [
+   "look-ahead bias",
+   "transaction costs",
+   "backtest loop"
+  ]
+ },
+ {
+  "id": "stop-loss-improved",
+  "level": 3,
+  "q": "You add a stop-loss to a strategy and the backtest improves. Why should that make you suspicious?",
+  "a": "The stop level was chosen after seeing where the losses were: it is one more parameter fitted to this history, and one more trial. Backtests also flatter stops by filling exactly at the stop price, when real stops fill through it in gaps. Unless losses tend to be followed by more losses, cutting them does not raise expected PnL; it only adds trades.",
+  "tags": [
+   "multiple testing",
+   "transaction costs"
+  ]
+ },
+ {
+  "id": "half-kelly",
+  "level": 3,
+  "q": "Relative to full Kelly, what do you give up and what do you gain by betting half Kelly?",
+  "a": "Growth is \\(f\\mu - \\tfrac12 f^2\\sigma^2\\). At half the optimal \\(f\\) you keep \\(3/4\\) of the maximum growth rate with half the volatility (a quarter of the variance). At twice Kelly the growth rate is zero, so erring low is far cheaper than erring high, and \\(\\mu\\) is only an estimate.",
+  "tags": [
+   "kelly criterion",
+   "position sizing"
+  ]
+ },
+ {
+  "id": "overlapping-returns",
+  "level": 3,
+  "q": "You regress 20-day forward returns on a signal using daily observations and get \\(t = 6\\). Why is that t-statistic inflated, and by roughly how much?",
+  "a": "Consecutive 20-day returns share 19 of their 20 days, so the errors are heavily autocorrelated and the sample holds about \\(n/20\\) independent observations, not \\(n\\). The naive standard error is too small by up to \\(\\sqrt{20} \\approx 4.5\\), so the honest t may be nearer 1.3. Use non-overlapping windows, or Newey-West errors with at least 19 lags.",
+  "tags": [
+   "leakage",
+   "t-statistic",
+   "cross-validation"
+  ]
+ },
+ {
+  "id": "survivorship-long-short",
+  "level": 3,
+  "q": "A backtest uses today's index members over the last 10 years. Which way is a long-only strategy biased? A short-only one?",
+  "a": "Long-only looks too good and short-only looks too bad. The universe leaves out the companies that went bankrupt or dropped out of the index, exactly the ones a long would have lost on and a short would have won on.",
+  "tags": [
+   "look-ahead bias",
+   "leakage"
+  ]
+ },
+ {
+  "id": "kfold-leak",
+  "level": 3,
+  "q": "Why does ordinary k-fold cross-validation overstate performance on financial time series, and what are the two fixes?",
+  "a": "Observations are not independent: a label such as a 5-day forward return overlaps the labels next to it, and features are serially correlated, so the training data beside a test block holds near-copies of test points. **Purge** the training observations whose labels overlap the test block, and **embargo** a few more after it.",
+  "tags": [
+   "cross-validation",
+   "leakage",
+   "walk-forward"
+  ]
+ },
+ {
+  "id": "skew-sharpe-trust",
+  "level": 3,
+  "q": "Two strategies show the same Sharpe ratio over the same period. One has negatively skewed, fat-tailed returns. Whose Sharpe ratio do you trust less, and why?",
+  "a": "The negatively skewed one. A sample with fewer crashes than usual has a higher mean **and** a lower standard deviation, so both errors push the estimate up together and its sampling error is larger: the variance of the estimate is about \\(\\big(1 - \\gamma_3\\,\\text{SR} + \\tfrac{\\gamma_4 - 1}{4}\\,\\text{SR}^2\\big)/T\\) instead of \\((1 + \\text{SR}^2/2)/T\\).",
+  "tags": [
+   "sharpe ratio",
+   "skewness",
+   "standard error"
+  ]
+ }
+]

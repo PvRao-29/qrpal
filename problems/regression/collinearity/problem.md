@@ -1,7 +1,7 @@
 ---
 title: Collinear Regressors
 difficulty: Medium
-order: 5
+order: 8
 minutes: 25
 tags: multicollinearity, vif, standard errors
 refs: MIT Quant Bible, §4.4 (Brainteasers about Regression); Bester, Interview Primer, ch. 3.1.2 (If assumptions don't hold: no multicollinearity); Max Dama on Automated Trading, §3.3 (Retention of Coursework)

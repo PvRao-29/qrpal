@@ -1,7 +1,7 @@
 ---
 title: Ridge Regression by Hand
 difficulty: Medium
-order: 2
+order: 5
 minutes: 25
 tags: ridge, regularisation, linear algebra
 refs: MIT Quant Bible, §4.3 (Multivariate Regressions & Dimensionality Reduction); Kolter & Do, Linear Algebra Review, §3.11 (positive semidefinite matrices) and §4.4 (least squares)

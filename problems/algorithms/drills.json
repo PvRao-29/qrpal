@@ -1,0 +1,264 @@
+[
+ {
+  "id": "big-o-meaning",
+  "level": 1,
+  "q": "What does it mean for an algorithm to be \\(O(n^2)\\)? If \\(n\\) doubles, what happens to its running time?",
+  "a": "Its step count grows at most in proportion to \\(n^2\\) for large \\(n\\); constants and lower-order terms are dropped. Doubling \\(n\\) roughly **quadruples** the time (an \\(O(n)\\) algorithm would double, an \\(O(\\log n)\\) one would add a single step).",
+  "tags": [
+   "complexity"
+  ]
+ },
+ {
+  "id": "list-ops-cost",
+  "level": 1,
+  "q": "Python `list`: what do `xs[i]`, `xs.append(x)`, `xs.pop()`, `xs.pop(0)` and `xs.insert(0, x)` cost?",
+  "a": "`xs[i]`, `append` and `pop()` from the end are \\(O(1)\\) (`append` amortised). `pop(0)` and `insert(0, x)` are \\(O(n)\\): a list is a contiguous array, so every other element has to shift by one place.",
+  "tags": [
+   "complexity"
+  ]
+ },
+ {
+  "id": "in-list-vs-set",
+  "level": 1,
+  "q": "What does `x in xs` cost when `xs` is a list, and when it is a set? Why the difference?",
+  "a": "List: \\(O(n)\\), it compares `x` with the elements one by one. Set: \\(O(1)\\) on average, it hashes `x` and looks in one bucket. A membership test inside a loop over \\(n\\) items is therefore \\(O(n^2)\\) with a list and \\(O(n)\\) with a set.",
+  "tags": [
+   "hashing",
+   "complexity"
+  ]
+ },
+ {
+  "id": "dict-ops-cost",
+  "level": 1,
+  "q": "Python `dict`: cost of lookup, insert and delete? What can it *not* do that a sorted list can?",
+  "a": "All three are \\(O(1)\\) on average (hash table). It has no order by key: the smallest key, the next key after \\(k\\), or all keys in a range cannot be found without scanning or sorting.",
+  "tags": [
+   "hashing"
+  ]
+ },
+ {
+  "id": "heap-ops-cost",
+  "level": 1,
+  "q": "`heapq`: cost of reading the smallest element, of a push, of a pop, and of `heapify` on \\(n\\) items?",
+  "a": "Reading `heap[0]` is \\(O(1)\\). Push and pop are \\(O(\\log n)\\): one sift along a root-to-leaf path of a tree of height \\(\\log_2 n\\). `heapify` is \\(O(n)\\). A heap is not sorted; only the top is guaranteed.",
+  "tags": [
+   "heaps"
+  ]
+ },
+ {
+  "id": "deque-vs-list",
+  "level": 1,
+  "q": "Why use `collections.deque` rather than a list for a queue?",
+  "a": "`deque.popleft()` and `appendleft()` are \\(O(1)\\); `list.pop(0)` and `list.insert(0, x)` are \\(O(n)\\). The price: indexing into the middle of a deque is \\(O(n)\\), where a list is \\(O(1)\\).",
+  "tags": [
+   "monotonic deque",
+   "complexity"
+  ]
+ },
+ {
+  "id": "sort-cost",
+  "level": 1,
+  "q": "What does sorting \\(n\\) items cost? Roughly how many comparisons for \\(n = 10^6\\)? What does *stable* mean?",
+  "a": "\\(O(n \\log n)\\): about \\(n \\log_2 n \\approx 2 \\times 10^7\\) comparisons for a million items. Stable means items with equal keys keep their original relative order; Python's `sorted` and `list.sort` are stable.",
+  "tags": [
+   "sorting",
+   "complexity"
+  ]
+ },
+ {
+  "id": "binary-search-steps",
+  "level": 1,
+  "q": "How many probes does binary search need in a sorted list of \\(10^6\\) items, and what must be true of the list?",
+  "a": "About 20, since \\(\\log_2 10^6 \\approx 19.9\\): each probe halves the range that can still contain the target. The list must be sorted (`bisect` assumes it and does not check).",
+  "tags": [
+   "divide and conquer"
+  ]
+ },
+ {
+  "id": "which-structure",
+  "level": 1,
+  "q": "Name the right structure for each need: (a) have I seen this id before? (b) first in, first out; (c) repeatedly take the smallest of a changing collection; (d) the latest record at or before a given time, in static sorted data.",
+  "a": "(a) a `set` (or `dict`): \\(O(1)\\) membership. (b) a `deque`: \\(O(1)\\) at both ends. (c) a heap: \\(O(\\log n)\\) push and pop of the minimum. (d) binary search with `bisect` on the sorted times: \\(O(\\log n)\\) per query.",
+  "tags": [
+   "complexity",
+   "hashing",
+   "heaps"
+  ]
+ },
+ {
+  "id": "amortised-append",
+  "level": 2,
+  "q": "A single `list.append` sometimes copies the whole list. Why do \\(n\\) appends still cost only \\(O(n)\\) in total?",
+  "a": "The capacity grows geometrically. If it doubles when full, the copies are of sizes \\(1 + 2 + 4 + \\dots\\), which total less than \\(2n\\). So the average (amortised) cost per append is \\(O(1)\\) even though one append can cost \\(O(n)\\).",
+  "tags": [
+   "complexity"
+  ]
+ },
+ {
+  "id": "all-pairs-count",
+  "level": 2,
+  "q": "A double loop compares every pair \\(i < j\\) of \\(n = 100{,}000\\) ticks. How many comparisons is that, and can pure Python do it?",
+  "a": "\\(n(n-1)/2 \\approx 5 \\times 10^9\\). At roughly \\(10^7\\) simple steps a second that is more than eight minutes, so no: an \\(O(n^2)\\) method stops being usable somewhere around \\(n = 10^4\\).",
+  "tags": [
+   "complexity"
+  ]
+ },
+ {
+  "id": "missing-number-sum",
+  "level": 2,
+  "q": "A list holds the integers \\(1..n\\) in random order, with one missing. Find it in \\(O(n)\\) time and \\(O(1)\\) extra space.",
+  "a": "Subtract the list's sum from \\(n(n+1)/2\\). Order does not matter, so one running total is enough. For \\(n = 100\\) and a sum of 4,980 the missing number is \\(5050 - 4980 = 70\\).",
+  "tags": [
+   "running aggregates",
+   "constant space"
+  ]
+ },
+ {
+  "id": "running-min-trade",
+  "level": 2,
+  "q": "Best profit from one buy followed by one later sell, in a single pass? Try prices 7, 3, 8, 2, 6.",
+  "a": "Carry the lowest price so far; at each price the best trade selling now is (price minus that low); keep the largest. It works because for a fixed selling time the best purchase is simply the cheapest earlier price. Here: 5, from buying at 3 and selling at 8.",
+  "tags": [
+   "running aggregates"
+  ]
+ },
+ {
+  "id": "pair-count-hash",
+  "level": 2,
+  "q": "Count the pairs \\(i < j\\) with \\(x_i + x_j = T\\) in \\(O(n)\\). How do you avoid counting a pair twice, or pairing an element with itself?",
+  "a": "Sweep once with a dictionary of how often each value has appeared **so far**. For each \\(v\\): add `count[T - v]`, then increment `count[v]`. A pair is counted once, when its later element arrives, and \\(v\\) is recorded only after it has been matched. For `[1, 3, 3, 5]` and \\(T = 6\\) the answer is 2.",
+  "tags": [
+   "hashing"
+  ]
+ },
+ {
+  "id": "top-k-heap",
+  "level": 2,
+  "q": "You want the \\(k\\) largest of \\(n\\) values from a stream. Which heap do you keep, and what does it cost?",
+  "a": "A **min**-heap of size \\(k\\): its top is the weakest of the current best, the only one a newcomer has to beat. Each new value is compared with the top and replaces it if larger. \\(O(n \\log k)\\) time, \\(O(k)\\) memory.",
+  "tags": [
+   "heaps",
+   "streams"
+  ]
+ },
+ {
+  "id": "two-heaps-median",
+  "level": 2,
+  "q": "How do two heaps give the median of a stream at any moment?",
+  "a": "A max-heap holds the lower half and a min-heap the upper half, with sizes kept within one of each other. The median is the top of the larger heap, or the mean of the two tops. Each insert is \\(O(\\log n)\\): push on the correct side, then move one top across if the sizes are off.",
+  "tags": [
+   "heaps",
+   "streams"
+  ]
+ },
+ {
+  "id": "merge-sort-recurrence",
+  "level": 2,
+  "q": "Solve \\(T(n) = 2T(n/2) + n\\), the cost of merge sort, and say why.",
+  "a": "\\(O(n \\log n)\\). The recursion tree has \\(\\log_2 n\\) levels and the merges on each level touch every element once, so each level costs \\(n\\). For \\(n = 8\\): 3 levels of 8.",
+  "tags": [
+   "divide and conquer",
+   "merge sort"
+  ]
+ },
+ {
+  "id": "power-by-squaring",
+  "level": 2,
+  "q": "How many multiplications does repeated squaring need for \\(x^{1000}\\)?",
+  "a": "14 instead of 999. In binary \\(1000 = 1111101000_2\\): 9 squarings produce \\(x^2, x^4, \\dots, x^{512}\\), and the six powers whose bit is set (512, 256, 128, 64, 32, 8) are combined with 5 more multiplications. In general about \\(\\log_2 n\\) to \\(2\\log_2 n\\).",
+  "tags": [
+   "divide and conquer",
+   "matrix powers"
+  ]
+ },
+ {
+  "id": "pop0-trap",
+  "level": 3,
+  "q": "`while queue: x = queue.pop(0)` drains a list of \\(n = 10^5\\) items. What does the whole loop cost, and what is the fix?",
+  "a": "\\(O(n^2)\\): each `pop(0)` shifts everything that remains, about \\(n^2/2 = 5 \\times 10^9\\) element moves in total. Use `collections.deque` and `popleft()`, or walk the list with an index.",
+  "tags": [
+   "complexity",
+   "monotonic deque"
+  ]
+ },
+ {
+  "id": "string-concat-trap",
+  "level": 3,
+  "q": "A loop builds a report with `s = s + piece`, \\(n\\) times. Why can that be \\(O(n^2)\\), and what is the idiom instead?",
+  "a": "Strings are immutable, so each concatenation can copy everything built so far: \\(1 + 2 + \\dots + n \\approx n^2/2\\) pieces copied. Append the pieces to a list and call `''.join(parts)` once, which is linear in the total length. (CPython sometimes extends in place, but that is an implementation detail, not a guarantee.)",
+  "tags": [
+   "complexity"
+  ]
+ },
+ {
+  "id": "float-rolling-sum",
+  "level": 3,
+  "q": "You maintain a rolling sum by adding the newest value and subtracting the one that leaves. A bad print of \\(10^{16}\\) passes through the window. What is the sum worth afterwards?",
+  "a": "It can be garbage. While \\(10^{16}\\) is in the total, anything smaller than about 1 is rounded away (doubles are spaced 2 apart at that size), and subtracting \\(10^{16}\\) later does not bring it back: `(1e16 + 1.0) - 1e16` is `0.0`. Even without outliers the rounding errors accumulate. Recompute the window periodically, use `math.fsum`, or work in integer ticks.",
+  "tags": [
+   "numerical stability",
+   "sliding window"
+  ]
+ },
+ {
+  "id": "rescan-min-trap",
+  "level": 3,
+  "q": "A rolling minimum remembers the current minimum and rescans the window only when that value expires. It benchmarks beautifully on random data. What is its worst case?",
+  "a": "A rising series. The minimum is then always the oldest value, so it expires on every step and every step rescans the window: \\(O(n \\cdot w)\\). Random data hides this because the minimum expires only about once per \\(w\\) steps. Test on sorted input.",
+  "tags": [
+   "monotonic deque",
+   "sliding window"
+  ]
+ },
+ {
+  "id": "nearest-join-trap",
+  "level": 3,
+  "q": "To attach a quote to each trade you take the quote *nearest* in time. Why is that a bug in a backtest, and what is the correct join?",
+  "a": "About half the time the nearest quote is **after** the trade: a price that did not exist yet, and one that often moved because of the trade. That is look-ahead bias and it inflates any measured edge. Use an as-of join: the latest quote at or before the trade.",
+  "tags": [
+   "look-ahead bias",
+   "joins"
+  ]
+ },
+ {
+  "id": "bisect-insort-cost",
+  "level": 3,
+  "q": "`bisect.insort` finds the position by binary search. So is inserting into a sorted list of \\(n\\) items \\(O(\\log n)\\)?",
+  "a": "No. Finding the position is \\(O(\\log n)\\), but the insertion shifts on average \\(n/2\\) elements: \\(O(n)\\). The shift is one fast `memmove`, so it is fine for thousands of items and becomes quadratic pain for millions.",
+  "tags": [
+   "complexity",
+   "sorting"
+  ]
+ },
+ {
+  "id": "two-pointer-amortised",
+  "level": 3,
+  "q": "An as-of join has a `while` loop inside a `for` loop, yet it is \\(O(n + m)\\), not \\(O(nm)\\). Why?",
+  "a": "The inner pointer never moves backwards. Over the whole run it advances at most \\(m\\) times in total, however those advances are split between the outer iterations. Count pointer moves, not loop nesting: the same amortised argument as for a monotonic deque.",
+  "tags": [
+   "two pointers",
+   "joins"
+  ]
+ },
+ {
+  "id": "matrix-power-drift",
+  "level": 3,
+  "q": "You compute \\(P^n\\) for a stochastic matrix by repeated squaring in floats with \\(n = 10^9\\), and the rows sum to 1.00000002. Why, and what is the fix?",
+  "a": "Each rounded product leaves row sums of \\(1 + \\varepsilon\\) with \\(\\varepsilon \\sim 10^{-16}\\), and squaring doubles that relative error: after 30 squarings it is about \\(2^{30} \\times 10^{-16} \\approx 10^{-7}\\). Equivalently the top eigenvalue is \\(1 + \\varepsilon\\) and \\((1+\\varepsilon)^n \\ne 1\\). Divide each row by its sum after every product.",
+  "tags": [
+   "numerical stability",
+   "matrix powers"
+  ]
+ },
+ {
+  "id": "lazy-deletion",
+  "level": 3,
+  "q": "A binary heap cannot remove an arbitrary element in \\(O(\\log n)\\). How do you still use heaps when values leave, as in a sliding window?",
+  "a": "Lazy deletion: do not remove the element, only record that it is dead (its index is out of the window), and discard it when it reaches the top. Only the tops are ever read, so buried dead entries are harmless. Balance on counts of **live** entries, not on `len(heap)`.",
+  "tags": [
+   "heaps",
+   "lazy deletion",
+   "sliding window"
+  ]
+ }
+]

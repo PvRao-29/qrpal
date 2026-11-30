@@ -1,7 +1,7 @@
 ---
 title: Look-Ahead Bias and the One-Bar Lag
 difficulty: Medium
-order: 4
+order: 7
 minutes: 20
 tags: look-ahead bias, transaction costs, turnover
 refs: Palomar, Backtesting Portfolios (the seven sins: look-ahead bias, transaction costs); Max Dama on Automated Trading, §5.3 (Pitfalls)

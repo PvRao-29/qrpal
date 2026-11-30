@@ -1,7 +1,7 @@
 ---
 title: The Locomotive Problem
 difficulty: Medium
-order: 2
+order: 5
 minutes: 20
 tags: estimation, maximum likelihood, bias, order statistics
 refs: Mosteller, problem 41 (The locomotive problem); Zhou, ch. 4.6 (Order statistics: Expected value of max and min)

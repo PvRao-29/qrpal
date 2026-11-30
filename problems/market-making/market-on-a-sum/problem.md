@@ -1,7 +1,7 @@
 ---
 title: A Market on a Sum
 difficulty: Medium
-order: 3
+order: 4
 minutes: 20
 tags: market making, variance, conditioning
 refs: Max Dama on Automated Trading, §3.1 (Market Making and Betting) and §9 (Fix-it Game); MIT Quant Bible, §6.2 (Theory)

@@ -1,7 +1,7 @@
 ---
 title: Gradient of a Quadratic
 difficulty: Easy
-order: 2
+order: 5
 minutes: 15
 tags: matrix calculus, quadratic form, optimisation
 refs: Kolter & Do, Linear Algebra Review, §4.1 (the gradient), §4.2 (the Hessian), §4.3 (gradients and Hessians of quadratic and linear functions), §3.11 (quadratic forms)

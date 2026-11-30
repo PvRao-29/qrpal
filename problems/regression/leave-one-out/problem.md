@@ -82,7 +82,7 @@ other two misses are \(4/11\) and 1.
   0.99, and all designs are well conditioned.
 - Numbers are checked to a relative tolerance of \(10^{-6}\).
 - The whole test run has 10 seconds. The largest hidden tests have \(n = 12000\) (OLS) and \(n = 6000\) (ridge),
-  where \(n\) separate refits take minutes.
+  where \(n\) separate refits take more than a minute in pure Python.
 
 ### What the interviewer is probing
 - Do you know that OLS fitted values are a fixed linear map of \(y\), and what the diagonal of that map measures?

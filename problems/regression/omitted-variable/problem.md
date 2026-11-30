@@ -1,7 +1,7 @@
 ---
 title: The Variable You Left Out
 difficulty: Medium
-order: 4
+order: 7
 minutes: 25
 tags: omitted variable bias, measurement error, frisch-waugh
 refs: MIT Quant Bible, §4.5 (The Econometrics Perspective: omitted variables bias, regression anatomy); Bester, Interview Primer, ch. 3.1.2 (If assumptions don't hold: weak exogeneity)

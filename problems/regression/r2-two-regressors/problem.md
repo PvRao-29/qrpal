@@ -1,7 +1,7 @@
 ---
 title: R-squared from Three Correlations
 difficulty: Hard
-order: 6
+order: 9
 minutes: 30
 tags: r-squared, correlation matrix, positive semidefinite, suppressor
 refs: MIT Quant Bible, §7.2 (the three correlations problem); Zhou, ch. 3.6 (Positive semidefinite/definite matrix); Kolter & Do, Linear Algebra Review, §3.11 (Quadratic Forms and Positive Semidefinite Matrices)

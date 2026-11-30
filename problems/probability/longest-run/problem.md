@@ -28,8 +28,8 @@ Two things make this harder than it looks.
 - **The answer is often tiny, and it is checked to a relative tolerance with no absolute floor.** For
   `prob_run(60, 40, 0.1)` you must return \(1.9 \times 10^{-39}\), not `0.0`. Working out the chance of "no
   run" and subtracting it from 1 throws the answer away.
-- **The inputs are large.** \(n\) goes up to \(10^5\) with \(r\) in the thousands, so a method that costs
-  \(n \times r\) steps will not finish. Aim for work proportional to \(n\).
+- **The inputs are large.** \(n\) goes up to \(10^5\) with \(r\) in the tens of thousands, so a method that
+  costs \(n \times r\) steps will not finish. Aim for work proportional to \(n\).
 
 ### Follow-up: how long is the longest run?
 Return the expected length of the longest run of consecutive successes in \(n\) trials (the length is 0 when

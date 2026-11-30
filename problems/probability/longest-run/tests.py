@@ -1,3 +1,4 @@
+import math
 import random
 from fractions import Fraction
 from engine.spec import fn
@@ -27,14 +28,17 @@ def tests():
         fn("Follow-up: every trial succeeds", "expected_longest_run", 5, 1.0, expected=5.0, tag="Follow-up", **T),
     ]
     for i in range(2):
-        t.append(fn(f"Random n, r and p #{i + 1}", "prob_run", rng.randint(30, 400), rng.randint(2, 10), round(rng.uniform(0.2, 0.8), 3),
-                    hidden=True, **T))
+        n, p = rng.randint(30, 400), round(rng.uniform(0.2, 0.7), 3)
+        # pick r so that the answer is neither tiny nor nearly 1: about n (1 - p) p^r between 0.2 and 1.5
+        r = max(2, round(math.log(n * (1 - p) / rng.uniform(0.2, 1.5)) / math.log(1 / p)))
+        t.append(fn(f"Random n, r and p #{i + 1}", "prob_run", n, r, p, hidden=True, **T))
     t.append(fn("A very small probability", "prob_run", 300, 150, 0.3, hidden=True, **T))
     t.append(fn("A long sequence", "prob_run", 100000, 20, 0.5, hidden=True, **T))
-    t.append(fn("A long sequence and a long run", "prob_run", 100000, 5000, 0.999, hidden=True, **T))
     t.append(fn("Follow-up: random n and p", "expected_longest_run", rng.randint(30, 300), round(rng.uniform(0.2, 0.8), 3),
                 tag="Follow-up", hidden=True, **T))
     t.append(fn("Follow-up: 1500 trials", "expected_longest_run", 1500, 0.8, tag="Follow-up", hidden=True, **T))
+    # last, so that a slow method still gets every other test graded before it runs out of time
+    t.append(fn("A long sequence and a long run", "prob_run", 100000, 20000, 0.9999, hidden=True, **T))
     return t
 
 

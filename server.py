@@ -8,6 +8,7 @@ No dependencies beyond the Python 3.9+ standard library.
 """
 import json
 import os
+import shutil
 import sys
 import threading
 import time
@@ -24,6 +25,61 @@ WORK = os.path.join(ROOT, "work")
 os.makedirs(PROBES, exist_ok=True)
 os.makedirs(WORK, exist_ok=True)
 probe_lock = threading.Lock()
+
+# ---------------------------------------------------------------------------- saved progress
+# Everything the browser remembers (solved problems, review schedule, drill history, code, timers, theme, layout) is
+# a flat key -> JSON value map. The browser keeps a copy for speed; this file is the copy that survives.
+PROGRESS = os.path.join(ROOT, "progress")
+STATE_FILE = os.path.join(PROGRESS, "state.json")
+BACKUPS = os.path.join(PROGRESS, "backups")
+state_lock = threading.Lock()
+os.makedirs(PROGRESS, exist_ok=True)   # per-user and local only: progress/ is gitignored, never committed
+
+
+def load_state():
+    for path in (STATE_FILE, STATE_FILE + ".bak"):
+        try:
+            data = json.load(open(path))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            pass
+    return {}
+
+
+state = load_state()
+
+
+def save_state():
+    """Write atomically; before the first write of each day, keep a dated copy (the last 14 are kept)."""
+    os.makedirs(BACKUPS, exist_ok=True)
+    if os.path.exists(STATE_FILE):
+        day = os.path.join(BACKUPS, time.strftime("state-%Y-%m-%d.json"))
+        if not os.path.exists(day):
+            shutil.copyfile(STATE_FILE, day)
+            for old in sorted(f for f in os.listdir(BACKUPS) if f.startswith("state-"))[:-14]:
+                os.remove(os.path.join(BACKUPS, old))
+        shutil.copyfile(STATE_FILE, STATE_FILE + ".bak")
+    tmp = STATE_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(state, f, separators=(",", ":"))
+    os.replace(tmp, STATE_FILE)
+
+
+def update_state(changes):
+    """changes: {key: value}; a null value deletes the key."""
+    if not isinstance(changes, dict):
+        raise ValueError("expected {\"set\": {key: value}}")
+    with state_lock:
+        for k, v in changes.items():
+            if not isinstance(k, str) or len(k) > 500:
+                continue
+            if v is None:
+                state.pop(k, None)
+            else:
+                state[k] = v
+        save_state()
+        return len(state)
 
 LEVELS = {
     "nudge": "One-line nudge. No spoilers, no formulas, no code.",
@@ -112,6 +168,9 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(self.path.split("?")[0])
         if path in ("/", "/index.html"):
             return self.send(200, open(os.path.join(ROOT, "app", "index.html"), "rb").read(), "text/html; charset=utf-8")
+        if path == "/api/state":
+            with state_lock:
+                return self.send(200, dict(state))
         if path == "/api/topics":
             return self.guard(lambda: self.send(200, core.list_topics()))
         if path.startswith("/api/problem/"):
@@ -135,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         except ValueError:
             return self.send(400, {"error": "bad json"})
+        if self.path == "/api/state":
+            return self.guard(lambda: self.send(200, {"ok": True, "keys": update_state(body.get("set"))}))
         topic, slug = body.get("topic", ""), body.get("slug", "")
 
         def save():  # only called after problem_dir() has checked that topic/slug is a real problem

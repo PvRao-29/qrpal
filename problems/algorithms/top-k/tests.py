@@ -30,6 +30,7 @@ def _case(name, k, values, every=1, **kw):
 
 def tests():
     rng = random.Random(505)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "top_k", [5.0, 1.0, 9.0, 3.0, 9.0, 7.0], 3, expected=[9.0, 9.0, 7.0], **T),
         fn("k of zero", "top_k", [5.0, 1.0], 0, expected=[]),
@@ -45,7 +46,7 @@ def tests():
     v = _sizes(rng, 200000)
     t.append(fn("A long tape, k = 10", "top_k", v, 10, expected=sorted(v, reverse=True)[:10], hidden=True, **T))
     v = _sizes(rng, 200000)
-    t.append(fn("A long tape, k = half of it (needs a heap or a sort)", "top_k", v, 100000,
+    heavy.append(fn("A long tape, k = half of it (needs a heap or a sort)", "top_k", v, 100000,
                 expected=sorted(v, reverse=True)[:100000], hidden=True, **T))
 
     t += [
@@ -68,9 +69,9 @@ def tests():
         ops += [["add", [v]], ["current", []]]
         top = sorted(top + [v], reverse=True)[:3]
         expected += [None, top]
-    t.append(cls("Follow-up: a query after every one of 50,000 trades (needs O(k) memory)", "TopK", [3], ops,
+    heavy.append(cls("Follow-up: a query after every one of 50,000 trades (needs O(k) memory)", "TopK", [3], ops,
                  expected=expected, hidden=True, **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -78,5 +79,7 @@ def scale(n):
     return fn(f"n={n}", "top_k", _sizes(rng, n), 10)
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [2000, 4000, 8000, 16000, 32000, 64000, 128000], "label": "n = len(values), k = 10",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}

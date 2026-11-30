@@ -1,7 +1,7 @@
 ---
 title: How Fast to Trade
 difficulty: Medium
-order: 7
+order: 8
 minutes: 20
 tags: execution, market impact, optimisation, regression
 refs: Max Dama on Automated Trading, §7.2 (Slicing Up Orders), §7.3 (Alpha Loss), §7.4 (Execution Shortfall), §7.5 (Capacity) and §7.7 (Extra: Measuring Impact)

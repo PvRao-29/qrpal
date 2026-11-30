@@ -1,7 +1,7 @@
 ---
 title: Test, Then Test Again
 difficulty: Easy
-order: 2
+order: 4
 minutes: 10
 tags: bayes, likelihood ratio, base rates
 refs: Bester, Interview Primer, question 15; MIT Quant Bible, §2.1; Max Dama on Automated Trading, §3.2

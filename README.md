@@ -85,9 +85,13 @@ engine/harness.py  runs your code in an isolated subprocess (tests / record / be
 engine/core.py     discovers problems, generates + caches expected outputs, fits complexity curves
 problems/          one folder per topic, one folder per problem
 ```
-Your code is saved in the browser and to `work/` on every run. Progress (solved problems, review dates, drill
-history) lives in the browser's local storage for the address you use, so keep using the same one
-(`http://localhost:8765`).
+Your progress is saved by the server in `progress/state.json`: solved problems, review dates, drill history, the code
+in every editor, timers, theme and layout. It survives browser restarts, other browsers and `127.0.0.1` vs
+`localhost`. The server also keeps `state.json.bak` and a dated copy per day in `progress/backups/` (last 14).
+Progress is personal: `progress/` is gitignored and never committed, so everyone who clones the repo starts with their
+own empty progress, created the first time they run the server. To move your progress to another machine, copy the
+`progress/` folder across yourself.
+The latest code you ran for each problem is also written to `work/<topic>/<slug>.py`.
 
 Solutions run in a separate low-priority process with a time limit and a 2 GB memory guard (`QRPAL_MEM_MB`), at most
 two at a time. The server idles at 0% CPU and a submit adds about 20 ms of overhead on top of your own code.

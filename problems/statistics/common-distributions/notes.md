@@ -27,8 +27,9 @@ $$P(K = k) = e^{-\lambda}\frac{\lambda^k}{k!}.$$
 - A one-in-\(n\) event tried \(n\) times fails to happen with probability about \(e^{-1} \approx 37\%\). No six
   in six rolls: \((5/6)^6 = 0.335\).
 - The Poisson error is governed by \(p\), not \(n\): the total gap \(\sum_k |\text{binomial} - \text{Poisson}|\)
-  is at most \(2np^2\) (Le Cam). With \(n = 100,\ p = 0.02\) the two agree to about 1%; with \(p = 0.5\) the
-  Poisson is useless, because its variance \(np\) is double the binomial's \(np(1-p)\).
+  is at most \(2np^2 = 2\lambda p\) (Le Cam), and in practice stays near \(p/2\) however large \(n\) is. With
+  \(n = 100,\ p = 0.02\) the two agree to about 1%; with \(p = 0.5\) the Poisson is useless, because its
+  variance \(np\) is double the binomial's \(np(1-p)\).
 - The geometric is memoryless too: \(P(K > m + j \mid K > m) = (1-p)^j\). These are the only two memoryless
   laws.
 

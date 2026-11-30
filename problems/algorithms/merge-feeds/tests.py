@@ -23,6 +23,7 @@ def _feeds(rng, k, lo, hi, span):
 
 def tests():
     rng = random.Random(909)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "merge_feeds", EXAMPLE,
            expected=[[0, 30.0], [1, 10.0], [2, 20.0], [4, 10.2], [4, 10.3], [4, 20.5], [9, 30.1]], **T),
@@ -38,7 +39,7 @@ def tests():
     t.append(fn("Random feeds with colliding timestamps", "merge_feeds", _feeds(rng, 5, 0, 12, 15), hidden=True, **T))
     t.append(fn("Random feeds, 40 venues", "merge_feeds", _feeds(rng, 40, 20, 80, 100000), hidden=True, **T))
     t.append(fn("Two long feeds", "merge_feeds", _feeds(rng, 2, 20000, 20000, 10**7), hidden=True, **T))
-    t.append(fn("10,000 short feeds (needs a heap)", "merge_feeds", _feeds(rng, 10000, 5, 25, 10**7), hidden=True, **T))
+    heavy.append(fn("10,000 short feeds (needs a heap)", "merge_feeds", _feeds(rng, 10000, 5, 25, 10**7), hidden=True, **T))
 
     t += [
         fn("Follow-up: statement example", "merge_dedupe", EXAMPLE,
@@ -55,9 +56,9 @@ def tests():
                 hidden=True, **F, **T))
     t.append(fn("Follow-up: random feeds, 30 venues", "merge_dedupe", _feeds(rng, 30, 50, 100, 2000), hidden=True,
                 **F, **T))
-    t.append(fn("Follow-up: 6,000 short feeds (needs a heap)", "merge_dedupe", _feeds(rng, 6000, 5, 25, 50000),
+    heavy.append(fn("Follow-up: 6,000 short feeds (needs a heap)", "merge_dedupe", _feeds(rng, 6000, 5, 25, 50000),
                 hidden=True, **F, **T))
-    return t
+    return t + heavy
 
 
 def scale(n):
@@ -65,5 +66,7 @@ def scale(n):
     return fn(f"n={n}", "merge_feeds", _feeds(rng, n, 8, 8, 400 * n))
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [125, 250, 500, 1000, 2000, 4000, 8000], "label": "n = number of feeds (8 events each)",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}

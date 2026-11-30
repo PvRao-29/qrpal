@@ -1,7 +1,7 @@
 ---
 title: Exact Binomial Test
 difficulty: Medium
-order: 3
+order: 6
 minutes: 20
 tags: hypothesis test, p-value, binomial, normal approximation
 refs: Bester, Interview Primer, question 10; MIT Quant Bible, §3.1 (LLN and CLT)

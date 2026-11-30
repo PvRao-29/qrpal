@@ -41,6 +41,7 @@ def _length(r):
 
 def tests():
     rng = random.Random(1414)
+    heavy = []    # the large timing tests go last, so a slow solution still gets a verdict on the rest
     t = [
         fn("Statement example", "longest_stable", EXAMPLE, 2, expected=4),
         fn("A limit of zero: the longest run of one price", "longest_stable", [7, 7, 8, 8, 8, 7], 0, expected=3),
@@ -57,7 +58,7 @@ def tests():
         t.append(fn(f"Random walk #{i + 1}", "longest_stable", prices, limit, expected=_length(_brute(prices, limit)),
                     hidden=True))
     big = _drift(rng, 200000)
-    t.append(fn("200,000 ticks with long quiet stretches (needs O(n))", "longest_stable", big, 3000, hidden=True))
+    heavy.append(fn("200,000 ticks with long quiet stretches (needs O(n))", "longest_stable", big, 3000, hidden=True))
 
     t += [
         fn("Follow-up: statement example", "longest_stable_range", EXAMPLE, 2, expected=[3, 6], **F),
@@ -71,8 +72,8 @@ def tests():
     for i, (prices, limit) in enumerate(cases):
         t.append(fn(f"Follow-up: random walk #{i + 1}", "longest_stable_range", prices, limit,
                     expected=_brute(prices, limit), hidden=True, **F))
-    t.append(fn("Follow-up: 200,000 ticks (needs O(n))", "longest_stable_range", big, 1000, hidden=True, **F))
-    return t
+    heavy.append(fn("Follow-up: 200,000 ticks (needs O(n))", "longest_stable_range", big, 1000, hidden=True, **F))
+    return t + heavy
 
 
 def scale(n):
@@ -80,5 +81,7 @@ def scale(n):
     return fn(f"n={n}", "longest_stable", _drift(rng, n), n // 64)
 
 
+# max_single: the profiler stops growing n once a single run takes this many seconds, so a solution in a worse
+# complexity class is cut off after a few sizes instead of running into the time limit.
 SCALE = {"sizes": [1000, 2000, 4000, 8000, 16000, 32000, 64000], "label": "n = len(prices), limit = n // 64",
-         "per_op": False}
+         "per_op": False, "max_single": 0.25}
