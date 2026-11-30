@@ -1,0 +1,297 @@
+[
+ {
+  "id": "unit-roundoff",
+  "level": 1,
+  "q": "What is the unit roundoff of a double, and what does it bound?",
+  "a": "\\(u = 2^{-53} \\approx 1.1 \\times 10^{-16}\\). Every operation returns the exact result rounded to the nearest double, so its relative error is at most \\(u\\): \\(\\mathrm{fl}(a \\circ b) = (a \\circ b)(1 + \\delta)\\), \\(|\\delta| \\le u\\).",
+  "tags": [
+   "floating point",
+   "machine epsilon"
+  ]
+ },
+ {
+  "id": "machine-eps",
+  "level": 1,
+  "q": "What is machine epsilon, and how far apart are the doubles near \\(10^{16}\\)?",
+  "a": "\\(2^{-52} \\approx 2.2 \\times 10^{-16}\\), the gap between 1 and the next double. Gaps scale with the binade: near \\(10^{16}\\) (above \\(2^{53}\\)) they are 2, so adding 1 there does nothing.",
+  "tags": [
+   "machine epsilon",
+   "floating point"
+  ]
+ },
+ {
+  "id": "cancellation-def",
+  "level": 1,
+  "q": "What is catastrophic cancellation?",
+  "a": "Subtracting two nearly equal numbers that already carry rounding errors. The common leading digits cancel, the errors do not, so the difference has few correct digits: about \\(\\log_{10}(|a|/|a - b|)\\) are lost.",
+  "tags": [
+   "cancellation"
+  ]
+ },
+ {
+  "id": "lse-identity",
+  "level": 1,
+  "q": "Write log-sum-exp in a form that cannot overflow.",
+  "a": "\\(\\ln \\sum_i e^{x_i} = m + \\ln \\sum_i e^{x_i - m}\\) with \\(m = \\max_i x_i\\). Every shifted exponential is at most 1 and one equals 1, so the sum is in \\([1, n]\\).",
+  "tags": [
+   "log-sum-exp",
+   "overflow"
+  ]
+ },
+ {
+  "id": "cond-number-def",
+  "level": 1,
+  "q": "What is the 2-norm condition number of a matrix, and what does it tell you?",
+  "a": "\\(\\kappa_2(A) = \\sigma_{\\max}/\\sigma_{\\min}\\). A relative perturbation of the data can be amplified up to \\(\\kappa\\) times in the solution of \\(Ax = b\\): expect to lose about \\(\\log_{10}\\kappa\\) digits.",
+  "tags": [
+   "condition number"
+  ]
+ },
+ {
+  "id": "orders-table",
+  "level": 1,
+  "q": "Global orders of accuracy: Euler, RK4, trapezoid, Simpson?",
+  "a": "1, 4, 2, 4. Halving the step divides the error by 2, 16, 4 and 16 respectively (for smooth problems).",
+  "tags": [
+   "runge-kutta",
+   "quadrature",
+   "ode"
+  ]
+ },
+ {
+  "id": "bisection-rate",
+  "level": 1,
+  "q": "How many bisection steps take a bracket of width 1 down to \\(10^{-6}\\)?",
+  "a": "20: each step halves the width, and \\(2^{20} \\approx 10^6\\). About 3.3 steps per decimal digit, whatever the function.",
+  "tags": [
+   "root finding",
+   "brent's method"
+  ]
+ },
+ {
+  "id": "golden-ratio",
+  "level": 1,
+  "q": "By what factor does golden-section search shrink the bracket per function evaluation?",
+  "a": "\\(g = (\\sqrt5 - 1)/2 \\approx 0.618\\). The surviving interior point is reused because \\(g^2 = 1 - g\\), so each step needs one new evaluation.",
+  "tags": [
+   "golden section",
+   "optimisation"
+  ]
+ },
+ {
+  "id": "mc-error",
+  "level": 1,
+  "q": "How does a Monte Carlo standard error scale with the number of draws, and what can variance reduction change?",
+  "a": "\\(\\sigma/\\sqrt n\\). The \\(\\sqrt n\\) is fixed; variance reduction lowers \\(\\sigma\\) (antithetics, control variates, importance sampling), and quasi-random points improve the rate itself towards \\(1/n\\).",
+  "tags": [
+   "monte carlo",
+   "control variates"
+  ]
+ },
+ {
+  "id": "fft-cost",
+  "level": 1,
+  "q": "What does the FFT cost compared with the direct DFT, and where does the saving come from?",
+  "a": "\\(O(n \\log n)\\) against \\(O(n^2)\\). The DFT splits into two half-size DFTs (even and odd indices) combined with one twiddle multiplication per output, recursively.",
+  "tags": [
+   "fft"
+  ]
+ },
+ {
+  "id": "log1p-why",
+  "level": 2,
+  "q": "Why is `log(1 + x)` inaccurate for \\(x = 10^{-10}\\), and how does `log1p` avoid it?",
+  "a": "Forming \\(1 + x\\) rounds away the low digits of \\(x\\) before the log sees them (the result is off by \\(8 \\times 10^{-8}\\) relative). `log1p` never forms \\(1 + x\\), or corrects for the rounding: with \\(u = \\mathrm{fl}(1 + x)\\), \\(\\ln u \\cdot x/(u - 1)\\) is accurate.",
+  "tags": [
+   "cancellation",
+   "floating point"
+  ]
+ },
+ {
+  "id": "small-root",
+  "level": 2,
+  "q": "How do you get the small root of \\(x^2 + 10^8 x + 1\\) accurately?",
+  "a": "Compute the large root with the sign that adds, \\(q = -\\tfrac12(b + \\operatorname{sign}(b)\\sqrt{b^2 - 4ac})\\), then the small one from Vieta: \\(x = c/q\\). The textbook formula subtracts nearly equal numbers.",
+  "tags": [
+   "cancellation",
+   "floating point"
+  ]
+ },
+ {
+  "id": "fd-forward-step",
+  "level": 2,
+  "q": "Optimal step and best error for a forward difference in double precision?",
+  "a": "Error \\(\\approx \\tfrac h2|f''| + 2u|f|/h\\), minimised at \\(h \\approx 2\\sqrt{u|f|/|f''|} \\sim 10^{-8}\\), error \\(\\sim \\sqrt u \\approx 10^{-8}\\): about 8 digits.",
+  "tags": [
+   "finite differences",
+   "rounding error"
+  ]
+ },
+ {
+  "id": "fd-central-step",
+  "level": 2,
+  "q": "Optimal step and best error for a central difference?",
+  "a": "Error \\(\\approx \\tfrac{h^2}{6}|f'''| + u|f|/h\\), minimised at \\(h \\sim u^{1/3} \\approx 5 \\times 10^{-6}\\) (times a scale), error \\(\\sim u^{2/3} \\approx 10^{-11}\\).",
+  "tags": [
+   "finite differences",
+   "truncation error"
+  ]
+ },
+ {
+  "id": "richardson-step",
+  "level": 2,
+  "q": "\\(A(h) = A + c h^2 + O(h^4)\\). Combine \\(A(h)\\) and \\(A(h/2)\\) to remove the \\(h^2\\) term.",
+  "a": "\\((4A(h/2) - A(h))/3\\). In general \\((r^p A(h/r) - A(h))/(r^p - 1)\\). Applied to the trapezoid rule this gives Simpson's rule.",
+  "tags": [
+   "extrapolation"
+  ]
+ },
+ {
+  "id": "gauss-degree",
+  "level": 2,
+  "q": "Why does an \\(n\\)-point Gauss rule integrate polynomials of degree \\(2n - 1\\) exactly?",
+  "a": "Divide \\(f\\) by the orthogonal polynomial \\(p_n\\): \\(f = q\\,p_n + r\\). \\(\\int q\\,p_n = 0\\) by orthogonality, \\(q\\,p_n\\) vanishes at the nodes (roots of \\(p_n\\)), and \\(r\\) has degree \\(< n\\), which any interpolatory \\(n\\)-point rule integrates exactly.",
+  "tags": [
+   "quadrature",
+   "orthogonal polynomials"
+  ]
+ },
+ {
+  "id": "euler-stability",
+  "level": 2,
+  "q": "For which step sizes is Euler stable on \\(y' = -\\lambda y\\)?",
+  "a": "Each step multiplies by \\(1 - h\\lambda\\), so \\(|1 - h\\lambda| \\le 1\\): \\(h \\le 2/\\lambda\\). Backward Euler multiplies by \\(1/(1 + h\\lambda)\\) and is stable for every \\(h\\).",
+  "tags": [
+   "stability",
+   "ode"
+  ]
+ },
+ {
+  "id": "antithetic-factor",
+  "level": 2,
+  "q": "Variance reduction factor of antithetic variates, per function evaluation?",
+  "a": "\\(1/(1 + \\rho)\\) with \\(\\rho = \\operatorname{Corr}(f(U), f(1 - U))\\): \\(\\operatorname{Var}\\tfrac12(f(U) + f(1-U)) = \\tfrac12\\operatorname{Var} f\\,(1 + \\rho)\\), against \\(\\tfrac12\\operatorname{Var} f\\) for two plain draws.",
+  "tags": [
+   "antithetic variates",
+   "monte carlo"
+  ]
+ },
+ {
+  "id": "control-factor",
+  "level": 2,
+  "q": "Best coefficient and variance reduction factor of a control variate \\(X\\) with known mean?",
+  "a": "\\(\\beta^\\* = \\operatorname{Cov}(Y, X)/\\operatorname{Var} X\\); then \\(\\operatorname{Var}(Y - \\beta^\\* X) = \\operatorname{Var} Y\\,(1 - \\rho^2)\\), a factor \\(1/(1 - \\rho^2)\\). Estimating \\(\\beta\\) makes it a regression.",
+  "tags": [
+   "control variates"
+  ]
+ },
+ {
+  "id": "is-weight",
+  "level": 2,
+  "q": "You estimate \\(P(Z > c)\\) by drawing \\(X \\sim N(\\theta, 1)\\). What weight makes the estimator unbiased?",
+  "a": "The likelihood ratio \\(\\varphi(X)/\\varphi(X - \\theta) = e^{-\\theta X + \\theta^2/2}\\), times \\(\\mathbf 1\\{X > c\\}\\). A good \\(\\theta\\) is about \\(c\\).",
+  "tags": [
+   "importance sampling"
+  ]
+ },
+ {
+  "id": "ata-squares",
+  "level": 3,
+  "q": "Why not compute singular values (or solve least squares) through \\(A^\\top A\\)?",
+  "a": "\\(\\kappa(A^\\top A) = \\kappa(A)^2\\). At \\(\\kappa(A) = 10^8\\) the small eigenvalue of \\(A^\\top A\\) is below \\(u\\,\\lambda_{\\max}\\) and is noise; working on \\(A\\) (Jacobi SVD, QR) loses only \\(u\\kappa\\).",
+  "tags": [
+   "condition number",
+   "singular values",
+   "numerical stability"
+  ]
+ },
+ {
+  "id": "sqrt-u-minimum",
+  "level": 3,
+  "q": "Why can golden-section search (or any method comparing \\(f\\) values) locate a minimiser only to about \\(10^{-8}\\)?",
+  "a": "Near \\(x^\\*\\), \\(f(x) - f(x^\\*) \\approx \\tfrac12 f''(x - x^\\*)^2\\), which is below \\(u|f|\\) once \\(|x - x^\\*| < \\sqrt{2u|f|/f''}\\): the comparisons become noise. A root of \\(f'\\) is linear in \\(x - x^\\*\\) and can be found to \\(u\\).",
+  "tags": [
+   "golden section",
+   "rounding error"
+  ]
+ },
+ {
+  "id": "kahan-limit",
+  "level": 3,
+  "q": "When does Kahan summation still give a bad relative error?",
+  "a": "When the sum cancels: its error bound is \\(\\approx 2u\\sum|x_i|\\), so if \\(\\sum|x_i| \\gg |\\sum x_i|\\) the relative error can be large (and plain Kahan mishandles a term larger than the running sum, e.g. \\(1, 10^{100}, 1, -10^{100}\\); Neumaier's variant fixes that case).",
+  "tags": [
+   "summation",
+   "rounding error"
+  ]
+ },
+ {
+  "id": "thomas-dominance",
+  "level": 3,
+  "q": "When is the Thomas algorithm (no pivoting) safe, and what goes wrong otherwise?",
+  "a": "For diagonally dominant or symmetric positive definite tridiagonal matrices the pivots stay bounded away from zero and multipliers stay \\(\\le 1\\). Otherwise a tiny pivot (e.g. \\(10^{-20}\\)) creates huge multipliers and the answer can be wrong in every digit; pivot between the two candidate rows.",
+  "tags": [
+   "tridiagonal",
+   "pivoting"
+  ]
+ },
+ {
+  "id": "stiffness",
+  "level": 3,
+  "q": "What is stiffness, and why does a smaller explicit step not fix it cheaply?",
+  "a": "Time scales that differ hugely (a transient \\(e^{-\\lambda t}\\) with large \\(\\lambda\\) on a slow solution). Explicit methods need \\(h \\lesssim 2/\\lambda\\) for stability long after the transient is gone; implicit methods are stable at steps sized for the slow part.",
+  "tags": [
+   "stability",
+   "ode",
+   "runge-kutta"
+  ]
+ },
+ {
+  "id": "antithetic-hurts",
+  "level": 3,
+  "q": "Give an integrand for which antithetic variates double the variance.",
+  "a": "Any \\(f\\) symmetric about \\(\\tfrac12\\), e.g. \\((u - \\tfrac12)^2\\): \\(f(U) = f(1 - U)\\), so \\(\\rho = 1\\) and the factor is \\(1/(1 + 1) = \\tfrac12\\).",
+  "tags": [
+   "antithetic variates"
+  ]
+ },
+ {
+  "id": "is-overshoot",
+  "level": 3,
+  "q": "Importance sampling for \\(P(Z > 3)\\): what happens if you shift the mean to 7 instead of about 3?",
+  "a": "The variance blows up: draws now land far beyond 3 with tiny weights, while the rare draws near 3 carry huge ones. The relative variance \\(e^{\\theta^2}Q(c + \\theta)/Q(c)^2 - 1\\) is about 3.3 near \\(\\theta = 3.15\\) and about 8000 at \\(\\theta = 7\\), worse than plain Monte Carlo (740).",
+  "tags": [
+   "importance sampling"
+  ]
+ },
+ {
+  "id": "halton-high-dim",
+  "level": 3,
+  "q": "Why do the first Halton points look bad in, say, dimensions 15 and 16?",
+  "a": "The bases are 47 and 53, and for \\(i < 47\\) the coordinates are just \\(i/47\\) and \\(i/53\\): the points lie on a line (correlation 1). Scrambling, leaping or Sobol' sequences fix it.",
+  "tags": [
+   "quasi-monte carlo",
+   "low discrepancy"
+  ]
+ },
+ {
+  "id": "dykstra-why",
+  "level": 3,
+  "q": "Alternating projections between PSD matrices and unit-diagonal matrices converge. Why add Dykstra's correction?",
+  "a": "Plain alternating projections converge to *some* point of the intersection, generally not the nearest one to the starting matrix. Dykstra's correction (subtract the last increment of the PSD projection before the next one) makes the limit the projection onto the intersection.",
+  "tags": [
+   "alternating projections",
+   "correlation matrix"
+  ]
+ },
+ {
+  "id": "fft-rounding",
+  "level": 3,
+  "q": "You convolve integer sequences with an FFT and round. When can the rounding give a wrong integer?",
+  "a": "When the floating-point error, roughly \\(u\\log N\\) times the size of the products and sums involved, approaches \\(\\tfrac12\\): large coefficients and long sequences (results near \\(2^{53}\\) or beyond). Split coefficients into smaller digits, or use a number-theoretic transform.",
+  "tags": [
+   "fft",
+   "rounding error"
+  ]
+ }
+]

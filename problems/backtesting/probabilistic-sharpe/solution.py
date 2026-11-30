@@ -7,7 +7,10 @@ around the true value, with standard deviation
 
 (normal returns, g3 = 0 and g4 = 3, give the familiar (1 + SR^2 / 2) / (T - 1)). So
 
-    PSR(SR*) = Phi( (SR - SR*) / se )            probability that the true Sharpe ratio exceeds SR*
+    PSR(SR*) = Phi( (SR - SR*) / se )            1 - (one-sided p-value of "true SR <= SR*")
+
+(PSR is a frequentist confidence level. Reading it as P(true SR > SR* | data) needs a prior: with a flat prior
+and the normal approximation the numbers coincide. The standard error assumes serially independent returns.)
 
 and PSR = Phi(z) exactly when (SR - SR*) * sqrt(T - 1) = z * sqrt(1 - g3 SR + (g4 - 1) / 4 SR^2):
 

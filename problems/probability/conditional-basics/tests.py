@@ -15,6 +15,8 @@ def tests():
         fn("Two coins that land heads 90% of the time", "prob_all_given_at_least_one", 2, 0.9, expected=9 / 11, **T),
         fn("Heads is certain", "prob_all_given_at_least_one", 4, 1.0, expected=1.0, **T),
         fn("Heads is impossible", "prob_all_given_at_least_one", 3, 0.0, expected=None),
+        # tiny p: the denominator 1 - (1 - p)^n cancels in floats. Exact value p^2 / (2p - p^2) = p / (2 - p).
+        fn("Heads is a one-in-a-billion event", "prob_all_given_at_least_one", 2, 1e-9, expected=5.000000002500001e-10, hidden=True, **T),
         fn("Follow-up: three pancakes", "prob_other_side_a", 1, 1, 1, expected=2 / 3, tag="Follow-up", **T),
         fn("Follow-up: one A/A card and two mixed", "prob_other_side_a", 1, 2, 0, expected=0.5, tag="Follow-up", **T),
         fn("Follow-up: no A/A card", "prob_other_side_a", 0, 3, 2, expected=0.0, tag="Follow-up", **T),

@@ -101,10 +101,15 @@ def short(x, n=300):
 def write_probe(body):
     p = core.load_problem(body["topic"], body["slug"])
     level = body.get("level", "hint")
+    blind = bool(body.get("blind"))
     res = body.get("last_run") or {}
     lines = [f"# Probe: {p['title']} ({body['topic']})", "",
              f"- problem: problems/{body['topic']}/{body['slug']}/problem.md",
              f"- time on clock: {body.get('elapsed', '?')}",
+             *(["- **blind mode**: the candidate does not see the title, topic or tags. Don't name the topic or the "
+                "technique below the approach level: recognising it is the skill being trained."] if blind else []),
+             *([f"- grading: research (scored on hidden data by a grader in tests.py)"] if p.get("kind") == "research" else []),
+             *([f"- grading: performance (must be {p['perf']:g}x faster than baseline.cpp, after passing every test)"] if p.get("perf") else []),
              f"- help level: **{level}** — {LEVELS.get(level, '')}", "",
              "## Candidate's note", body.get("note") or "(none)", "",
              "## Candidate's code", "```" + p["language"], body.get("code", ""), "```", "", "## Last run"]
@@ -116,6 +121,23 @@ def write_probe(body):
         lines.append(f"mode: {res.get('mode')}, {sum(r.get('status') == 'pass' for r in res.get('results', []))}/{len(res.get('results', []))} passed")
         for r in res.get("results", []):
             line = f"- [{str(r.get('status')).upper()}] {r.get('name')} ({r.get('tag')})"
+            if r.get("grade"):          # research test: the grader's verdict and checks
+                g = r["grade"]
+                line += f"\n    grader: {g.get('summary', '')}"
+                for c in g.get("checks", []):
+                    v = f" = {c['value']}" if c.get("value") is not None else ""
+                    need = f" (need {c['need']})" if c.get("need") is not None else ""
+                    line += f"\n      [{'ok' if c['ok'] else 'FAIL'}] {c['name']}{v}{need}"
+                if r.get("ref_grade"):
+                    line += f"\n    reference pipeline: {r['ref_grade'].get('summary', '')}"
+                lines.append(line)
+                continue
+            if r.get("perf"):           # performance row: measured against baseline.cpp
+                pf = r["perf"]
+                line += (f"\n    candidate {pf['mine_ms']:.3f} ms, baseline {pf['base_ms']:.3f} ms, speedup {pf['speedup']:.2f}x, "
+                         f"target {pf['target']:g}x")
+                lines.append(line)
+                continue
             if r.get("status") != "pass":
                 if r.get("kind") == "function":
                     line += f"\n    input: {r.get('call')}({short(r.get('args'), 200)[1:-1] if isinstance(r.get('args'), list) else r.get('args')})"
@@ -177,12 +199,26 @@ class Handler(BaseHTTPRequestHandler):
             parts = path.split("/")[3:]
             if len(parts) == 2:
                 return self.guard(lambda: self.send(200, core.public_problem(core.load_problem(*parts))))
+        if path == "/api/concepts":
+            return self.guard(lambda: self.send(200, core.load_concepts()))
         if path == "/api/drills":
             return self.guard(lambda: self.send(200, core.load_drills()))
         if path.startswith("/api/lesson/"):
             parts = path.split("/")[3:]
             if len(parts) == 1:
                 return self.guard(lambda: self.send(200, {"lesson": core.load_lesson(parts[0])}))
+        if path.startswith("/api/data/"):          # a research problem's training data, as a CSV download
+            parts = path.split("/")[3:]
+            if len(parts) == 4 and parts[2].isdigit():
+                def go():
+                    text = core.data_file(parts[0], parts[1], int(parts[2]), parts[3]).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Disposition", f'attachment; filename="{parts[1]}-{parts[3]}"')
+                    self.send_header("Content-Length", str(len(text)))
+                    self.end_headers()
+                    self.wfile.write(text)
+                return self.guard(go)
         if path.startswith("/api/notes/"):
             parts = path.split("/")[3:]
             if len(parts) == 2:
@@ -215,6 +251,12 @@ class Handler(BaseHTTPRequestHandler):
                 core.problem_dir(topic, slug)
                 save()
                 return self.send(200, core.complexity(topic, slug, body.get("code", "")))
+            return self.guard(go)
+        if self.path == "/api/asm":
+            def go():
+                core.problem_dir(topic, slug)
+                save()
+                return self.send(200, core.assembly(topic, slug, body.get("code", "")))
             return self.guard(go)
         if self.path == "/api/probe":
             def go():

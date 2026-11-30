@@ -64,7 +64,9 @@ mean with its estimate several times, at 1x, 4x, 8x and 10x leverage (leverage \
 the mean and the sd, by \(L\)). Compare the pairs to see how good the estimate is and where it breaks.
 
 ### Constraints
-- \(0 \le n \le 10^4\) returns; `periods_per_year` \(> 0\); \(0 \le x \le 1\); `sd` \(\ge 0\).
+- \(0 \le n \le 10^4\) returns; `periods_per_year` \(> 0\); \(0 \le x \le 1\); `sd` \(\ge 0\). Some tests use a tiny
+  \(x\) (down to \(10^{-6}\)): simplify the net return before you compute it, or floating-point cancellation eats
+  its digits.
 - Arithmetic mean and sample standard deviation in `annual_vol`: no compounding there.
 - Floats are checked to a relative tolerance of \(10^{-9}\) (and an absolute tolerance of \(10^{-12}\) for
   answers that are zero).

@@ -33,6 +33,7 @@ def tests():
         fn("Follow-up: +10% then -10%", "up_down_net", 0.1, expected=-0.01, **F),
         fn("Follow-up: +50% then -50%", "up_down_net", 0.5, expected=-0.25, **F),
         fn("Follow-up: no move", "up_down_net", 0.0, expected=0.0, **F),
+        fn("Follow-up: a tiny move", "up_down_net", 1e-6, expected=-1e-12, hidden=True, **F),     # (1 + x)(1 - x) - 1 cancels
         fn("Follow-up: doubling then halving", "geometric_mean_return", [1.0, -0.5], expected=0.0, **F),
         fn("Follow-up: steady 10%", "geometric_mean_return", [0.1, 0.1, 0.1], expected=0.1, **F),
         fn("Follow-up: wiped out", "geometric_mean_return", [0.2, -1.0, 0.3], expected=None, tag="Follow-up"),

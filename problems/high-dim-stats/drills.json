@@ -1,0 +1,240 @@
+[
+  {
+    "id": "mp-edges",
+    "level": 1,
+    "q": "Give the edges of the Marchenko–Pastur band for \\(N\\) noise variables of variance \\(\\sigma^2\\) and \\(T\\) observations.",
+    "a": "\\(\\sigma^2(1 - \\sqrt{y})^2\\) and \\(\\sigma^2(1 + \\sqrt{y})^2\\) with \\(y = N/T\\). With four days per asset (\\(y = 0.25\\)) the sample eigenvalues of pure noise run from \\(0.25\\sigma^2\\) to \\(2.25\\sigma^2\\).",
+    "tags": [
+      "marchenko-pastur",
+      "random matrix theory"
+    ]
+  },
+  {
+    "id": "mp-ratio-meaning",
+    "level": 1,
+    "q": "What single number controls how badly a sample covariance matrix is distorted?",
+    "a": "The ratio \\(y = N/T\\) of variables to observations. The spread of noise eigenvalues, the bias of the smallest one and the inflation of an optimised portfolio's risk all depend on it, not on \\(N\\) or \\(T\\) separately.",
+    "tags": [
+      "marchenko-pastur",
+      "estimation error"
+    ]
+  },
+  {
+    "id": "js-formula",
+    "level": 1,
+    "q": "Write the James–Stein estimator for \\(x \\sim N(\\theta, \\sigma^2 I_p)\\).",
+    "a": "\\(\\big(1 - (p - 2)\\sigma^2/\\lVert x\\rVert^2\\big)x\\): the whole vector is pulled towards 0 by a factor estimated from its own length. It beats \\(x\\) in total squared error for every \\(\\theta\\) when \\(p \\ge 3\\).",
+    "tags": [
+      "james-stein",
+      "shrinkage"
+    ]
+  },
+  {
+    "id": "js-positive-part",
+    "level": 1,
+    "q": "What is the positive-part James–Stein estimator and why use it?",
+    "a": "\\(\\max(0, 1 - (p-2)\\sigma^2/\\lVert x\\rVert^2)\\,x\\). When \\(\\lVert x\\rVert^2 < (p-2)\\sigma^2\\) the plain factor is negative and flips every sign; setting the estimate to 0 there lowers the risk further.",
+    "tags": [
+      "james-stein"
+    ]
+  },
+  {
+    "id": "lw-target",
+    "level": 1,
+    "q": "Ledoit–Wolf shrinkage to a scaled identity: what is the estimator, and what is \\(m\\)?",
+    "a": "\\(\\delta mI + (1 - \\delta)S\\) with \\(m = \\operatorname{tr}(S)/N\\), the average sample variance, and \\(0 \\le \\delta \\le 1\\) estimated from the data. The target keeps the trace and has no estimation noise in its shape.",
+    "tags": [
+      "ledoit-wolf",
+      "covariance shrinkage"
+    ]
+  },
+  {
+    "id": "clipping-rule",
+    "level": 1,
+    "q": "Eigenvalue clipping of a correlation matrix: what is kept and what is replaced?",
+    "a": "Eigenvalues above \\((1 + \\sqrt{N/T})^2\\) and their eigenvectors are kept; all the others are replaced by their average, which preserves the trace. The result is rescaled to a unit diagonal.",
+    "tags": [
+      "eigenvalue clipping",
+      "correlation matrix"
+    ]
+  },
+  {
+    "id": "factor-model-shape",
+    "level": 1,
+    "q": "What is the structure of a PCA factor-model covariance?",
+    "a": "\\(F = B + D\\): \\(B\\) is the top-\\(k\\) part of the eigen-decomposition of \\(S\\) (rank \\(k\\)) and \\(D\\) is diagonal, \\(D = \\operatorname{diag}(S - B)\\), the specific variances. It keeps every variance and about \\(N(k+1)\\) parameters.",
+    "tags": [
+      "factor model",
+      "pca"
+    ]
+  },
+  {
+    "id": "woodbury",
+    "level": 1,
+    "q": "State the Woodbury identity.",
+    "a": "\\((D + UCU^\\top)^{-1} = D^{-1} - D^{-1}U(C^{-1} + U^\\top D^{-1}U)^{-1}U^\\top D^{-1}\\). For \\(D\\) diagonal and \\(U\\) of width \\(k\\), inverting costs a \\(k \\times k\\) solve instead of an \\(N \\times N\\) one.",
+    "tags": [
+      "woodbury",
+      "factor model"
+    ]
+  },
+  {
+    "id": "mp-mean",
+    "level": 2,
+    "q": "What are the mean and variance of the Marchenko–Pastur law, and why?",
+    "a": "Mean \\(\\sigma^2\\) (the trace of \\(S\\) is unbiased) and second moment \\(\\sigma^4(1 + y)\\), so variance \\(\\sigma^4 y\\). The spread of the eigenvalues is a pure dimension effect.",
+    "tags": [
+      "marchenko-pastur"
+    ]
+  },
+  {
+    "id": "mp-atom",
+    "level": 2,
+    "q": "\\(N = 400\\) assets, \\(T = 100\\) days. What fraction of the sample covariance's eigenvalues are exactly zero, and why?",
+    "a": "Three quarters (\\(1 - 1/y\\) with \\(y = 4\\)): \\(S\\) has rank at most \\(T = 100\\) (99 once the mean is removed), so at least 300 of its 400 eigenvalues vanish.",
+    "tags": [
+      "marchenko-pastur",
+      "random matrix theory"
+    ]
+  },
+  {
+    "id": "js-p-minus-2",
+    "level": 2,
+    "q": "Where does the \\(p - 2\\) in James–Stein come from?",
+    "a": "Under \\(\\theta \\sim N(0, \\tau^2 I)\\), \\(\\lVert x\\rVert^2 \\sim (\\sigma^2 + \\tau^2)\\chi^2_p\\) and \\(E[1/\\chi^2_p] = 1/(p - 2)\\), so \\((p-2)\\sigma^2/\\lVert x\\rVert^2\\) is unbiased for the Bayes factor \\(\\sigma^2/(\\sigma^2 + \\tau^2)\\). Equivalently it minimises Stein's unbiased risk estimate.",
+    "tags": [
+      "james-stein"
+    ]
+  },
+  {
+    "id": "js-risk-zero",
+    "level": 2,
+    "q": "What is the risk of James–Stein at \\(\\theta = 0\\)?",
+    "a": "\\(2\\sigma^2\\), whatever \\(p \\ge 3\\) is: down from \\(p\\sigma^2\\) for the raw observation. Stein's identity turns the risk into an expectation of \\(1/\\lVert x\\rVert^2\\), which is easy to evaluate at \\(\\theta = 0\\).",
+    "tags": [
+      "james-stein",
+      "mean squared error"
+    ]
+  },
+  {
+    "id": "noncentral-mixture",
+    "level": 2,
+    "q": "How is a noncentral \\(\\chi^2_p(\\lambda)\\) a mixture of central chi-squares?",
+    "a": "Given \\(K \\sim \\text{Poisson}(\\lambda/2)\\), it is \\(\\chi^2_{p + 2K}\\). So \\(E[g(S)] = \\sum_k \\text{Pois}(k; \\lambda/2)\\,E[g(\\chi^2_{p+2k})]\\), which turns its moments into series.",
+    "tags": [
+      "noncentral chi-square",
+      "poisson mixture"
+    ]
+  },
+  {
+    "id": "lw-noise-estimate",
+    "level": 2,
+    "q": "In Ledoit–Wolf, how is the noise in \\(S\\) estimated?",
+    "a": "\\(S\\) is the average of \\(T\\) outer products \\(y_ty_t^\\top\\), so its error variance is their scatter divided by \\(T\\): \\(\\frac{1}{T^2}\\sum_t\\lVert y_ty_t^\\top - S\\rVert^2\\), clipped at \\(\\lVert S - mI\\rVert^2\\). The intensity is that noise over the total dispersion.",
+    "tags": [
+      "ledoit-wolf",
+      "covariance shrinkage"
+    ]
+  },
+  {
+    "id": "shrink-spectrum",
+    "level": 2,
+    "q": "What does \\(\\delta mI + (1 - \\delta)S\\) do to the eigenvalues and eigenvectors of \\(S\\)?",
+    "a": "Same eigenvectors; each eigenvalue \\(\\lambda\\) becomes \\(\\delta m + (1 - \\delta)\\lambda\\). The trace is unchanged and the condition number falls, because the smallest eigenvalues are lifted the most relative to their size.",
+    "tags": [
+      "covariance shrinkage",
+      "eigenvalues"
+    ]
+  },
+  {
+    "id": "ridge-direction",
+    "level": 2,
+    "q": "In the SVD basis, what does ridge with penalty \\(\\lambda\\) do to the least-squares fit along a direction with singular value \\(d\\)?",
+    "a": "It keeps the fraction \\(d^2/(d^2 + \\lambda)\\): strong directions are barely touched, weak ones nearly removed. Summing these fractions over directions counts the degrees of freedom the fit really uses.",
+    "tags": [
+      "ridge",
+      "effective degrees of freedom",
+      "singular values"
+    ]
+  },
+  {
+    "id": "in-sample-optimism",
+    "level": 3,
+    "q": "Why does the in-sample variance of an optimised minimum-variance portfolio understate its true variance, although \\(S\\) is unbiased?",
+    "a": "The optimiser picks the direction in which \\(S\\) happens to be smallest. \\(E[\\min_w w^\\top Sw] \\le \\min_w E[w^\\top Sw]\\): a minimum of unbiased estimates is biased low. The true variance of that portfolio is also above the optimum.",
+    "tags": [
+      "estimation error",
+      "portfolio"
+    ]
+  },
+  {
+    "id": "oos-depends-on-dims",
+    "level": 3,
+    "q": "Why does the expected out-of-sample variance ratio of a plug-in minimum-variance portfolio depend only on \\(N\\) and \\(T\\)?",
+    "a": "Whiten by \\(\\Sigma^{-1/2}\\): the sample covariance becomes a standard Wishart matrix, which is invariant under rotations, so the direction of \\(\\Sigma^{-1/2}\\mathbf 1\\) can be put on the first axis. Nothing about \\(\\Sigma\\) survives except its dimension.",
+    "tags": [
+      "wishart",
+      "estimation error"
+    ]
+  },
+  {
+    "id": "clip-projector",
+    "level": 3,
+    "q": "Eigenvectors are not unique. Why is the clipped correlation matrix unique anyway?",
+    "a": "It equals \\(CP + \\bar\\lambda(I - P)\\) with \\(P\\) the projector onto the eigenspace of the eigenvalues above the edge. A projector onto a whole eigenspace does not depend on the basis or signs chosen, provided no eigenvalue sits exactly on the edge.",
+    "tags": [
+      "eigenvalue clipping",
+      "eigenvalues"
+    ]
+  },
+  {
+    "id": "market-mode-edge",
+    "level": 3,
+    "q": "Why rescale the noise edge by \\(1 - \\lambda_{\\max}/N\\) for equity correlations?",
+    "a": "The trace is \\(N\\), and the market eigenvalue takes \\(\\lambda_{\\max}\\) of it; the remaining noise has average variance \\(1 - \\lambda_{\\max}/N\\), not 1, so the band is narrower and weaker factors become visible.",
+    "tags": [
+      "eigenvalue clipping",
+      "marchenko-pastur"
+    ]
+  },
+  {
+    "id": "js-paradox",
+    "level": 3,
+    "q": "James–Stein improves estimates of unrelated quantities (tea prices, batting averages, Sharpe ratios) by pooling them. Why is that not absurd?",
+    "a": "The improvement is in the **sum** of squared errors, a loss that ties the problems together. No single coordinate is guaranteed to improve, and the gain shrinks to zero as \\(\\lVert\\theta\\rVert\\) grows relative to the noise.",
+    "tags": [
+      "james-stein",
+      "shrinkage"
+    ]
+  },
+  {
+    "id": "ridge-df-cap",
+    "level": 3,
+    "q": "Ridge regression with \\(p = 500\\) features and \\(n = 100\\) observations. What is the largest possible effective degrees of freedom?",
+    "a": "The rank of \\(X\\), at most 100: there are only \\(\\min(n, p)\\) non-zero singular values, and each direction contributes at most 1. More columns than rows never buys more than \\(n\\) degrees of freedom.",
+    "tags": [
+      "ridge",
+      "effective degrees of freedom"
+    ]
+  },
+  {
+    "id": "factor-overstates",
+    "level": 3,
+    "q": "A one-factor PCA model of an equicorrelated matrix (\\(N\\) assets, correlation \\(\\rho\\)): is the model's correlation above or below \\(\\rho\\)?",
+    "a": "Above. The specific variances are set so the diagonal comes out right, so the variance of the dropped components has nowhere to go but the off-diagonal. The bias shrinks as \\(N\\) grows.",
+    "tags": [
+      "factor model",
+      "pca"
+    ]
+  },
+  {
+    "id": "zero-specific",
+    "level": 3,
+    "q": "In a PCA factor model one asset gets a specific variance of almost zero. What happens to a minimum-variance optimiser?",
+    "a": "The precision matrix has a huge entry for that asset: the model believes it can be hedged perfectly by the factors, so the optimiser takes a large position in it against the factors. Floor the specific variances.",
+    "tags": [
+      "factor model",
+      "woodbury"
+    ]
+  }
+]

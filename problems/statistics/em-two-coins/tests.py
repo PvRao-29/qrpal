@@ -52,7 +52,14 @@ def tests():
         fn("All-heads and no-heads sessions", "em_two_coins", [0, 10, 1, 9, 0, 10, 2], [10] * 7, 0.7, 0.3, 4, **T),
         fn("Two thousand flips per session", "em_two_coins", BIG_H, BIG_N, 0.6, 0.4, 3,
            expected=[4510 / 6000, 1220 / 4000], **T),
+        # One coin explains every session overwhelmingly (likelihood ratio 4^3000). The other coin's weights are
+        # all below 1e-1000, but its update is their *ratio*: with a single session it is that session's h / n.
+        fn("One coin explains everything", "em_two_coins", [4000], [5000], 0.8, 0.2, 1, expected=[0.8, 0.8], **T),
     ]
+    # Two sessions, both far likelier under A. B's weights differ by a factor 4^200, so B's estimate is the
+    # 3900/5000 session's own ratio, to within 1e-100; A gets both sessions with weight ~1.
+    t.append(fn("Both sessions favour one coin", "em_two_coins", [4000, 3900], [5000, 5000], 0.8, 0.2, 1,
+                expected=[0.79, 0.78], hidden=True, **T))
     h, n = _sessions(rng, 40, 20, 20, 0.75, 0.4)
     t.append(fn("Forty random sessions, 25 iterations", "em_two_coins", h, n, 0.6, 0.5, 25, hidden=True, **T))
     h, n = _sessions(rng, 100, 5, 60, 0.35, 0.7)
@@ -82,6 +89,8 @@ def tests():
     h, n = _sessions(rng, 80, 15, 40, 0.8, 0.45, weight_a=0.25)
     t.append(fn("Follow-up: weighted, coin A is rare, 4 iterations", "em_two_coins_weighted", h, n, 0.7, 0.5, 0.5, 4,
                 hidden=True, **F, **T))
+    t.append(fn("Follow-up: weighted, one coin fades out", "em_two_coins_weighted", [4000, 3900, 4100], [5000] * 3,
+                0.8, 0.2, 0.5, 3, hidden=True, **F, **T))
     h, n = _sessions(rng, 15, 1200, 3000, 0.4, 0.6, weight_a=0.7)
     t.append(fn("Follow-up: weighted, long sessions, 5 iterations", "em_two_coins_weighted", h, n, 0.45, 0.55, 0.5, 5,
                 hidden=True, **F, **T))

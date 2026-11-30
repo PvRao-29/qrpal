@@ -44,20 +44,21 @@ $$w_i = \exp\left(-\frac{d_i^2}{2h^2}\right), \qquad \hat y(x_0) = \frac{\sum_i 
 kernel_predict(X: list, y: list, x0: list, bandwidth: float) -> float
 ```
 
-If `x0` is so far from every training row, relative to \(h\), that every weight underflows to `0.0` in floating
-point, there is nothing to average: return `None`.
+Make it work even when `x0` is far from every training row. Then every \(w_i\) can underflow to `0.0` in
+floating point, yet the prediction is still perfectly well defined: it is a ratio, and the weights are all
+positive. Compute it so that the ratio survives (the same trick as log-sum-exp).
 
 ```
 kernel_predict([[0], [1]], [0, 10], [0.5], 1)  -> 5.0          # equal distances, equal weights
 kernel_predict([[0], [1]], [0, 10], [0], 1)    -> 3.775407     # weights 1 and exp(-1/2)
-kernel_predict([[0], [1]], [0, 10], [100], 1)  -> None         # both weights are exp(-about 5000) = 0.0
+kernel_predict([[0], [1]], [0, 10], [100], 1)  -> 10.0         # both weights are exp(-about 5000), but row 1 is e^99.5 times heavier
 ```
 
 ### Constraints
 - \(1 \le k \le n \le 60\), \(1 \le d \le 4\), \(h > 0\).
 - Rounding never decides a test. Where two rows tie for a place, the coordinates are integers or halves, so the
-  tie is exact in floating point; everywhere else the competing distances are clearly different. Kernel tests
-  are never close to the underflow threshold.
+  tie is exact in floating point; everywhere else the competing distances are clearly different. Some kernel
+  tests put `x0` so far away that the raw weights underflow.
 - Answers are checked to a relative tolerance of \(10^{-9}\).
 
 ### What the interviewer is probing

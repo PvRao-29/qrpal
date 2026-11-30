@@ -64,7 +64,7 @@ trials_to_fake(1.0, 1.0) -> 4                # three expect 0.8463, four expect 
 ```
 
 ### Constraints
-- \(1 \le\) `n_tests`, \(0 \le\) `alpha` \(\le 1\); \(1 \le n \le 10^4\); \(1 \le\) `n_trials` \(\le 10^4\); `years` \(> 0\).
+- \(1 \le\) `n_tests`, \(0 \le\) `alpha` \(\le 1\) (some tests use a tiny `alpha`, such as \(10^{-10}\): keep its digits); \(1 \le n \le 10^4\); \(1 \le\) `n_trials` \(\le 10^4\); `years` \(> 0\).
 - `trials_to_fake`: the answer never exceeds \(10^4\) in the tests, and no test sits within \(10^{-6}\) of a
   boundary between two answers. The expected maximum increases with the number of trials, so you do not have to
   scan every \(N\).

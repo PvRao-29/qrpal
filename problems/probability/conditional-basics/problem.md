@@ -45,7 +45,7 @@ prob_other_side_a(0, 0, 4) -> None
 ```
 
 ### Constraints
-- \(1 \le n \le 50\), \(0 \le p \le 1\); the card counts are between 0 and \(10^6\), and the bag is not empty.
+- \(1 \le n \le 50\), \(0 \le p \le 1\) (some tests use a tiny \(p\), such as \(10^{-12}\): keep its digits); the card counts are between 0 and \(10^6\), and the bag is not empty.
 - Answers are checked to a relative tolerance of \(10^{-9}\).
 
 ### What the interviewer is probing

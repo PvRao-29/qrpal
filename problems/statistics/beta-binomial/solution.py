@@ -13,7 +13,9 @@ credible_mass_above:   for integer A, B the A-th smallest of N = A + B - 1 indep
                        Beta(A, B) distribution. It exceeds x exactly when fewer than A of the draws fall
                        below x, so  P(p > x | data) = P(Binomial(N, x) <= A - 1).
 
-Time O(m) and O(A), space O(1).
+                       The terms are summed as logarithms: C(N, j) alone overflows a double for N > ~1030.
+
+Time O(m) and O(A), space O(A).
 """
 import math
 
@@ -33,4 +35,13 @@ def prob_next_all_heads(a, b, k, n, m):
 def credible_mass_above(a, b, k, n, x):
     A, B = a + k, b + n - k
     N = A + B - 1
-    return min(1.0, sum(math.comb(N, j) * x ** j * (1.0 - x) ** (N - j) for j in range(A)))
+    if x <= 0.0:
+        return 1.0
+    if x >= 1.0:
+        return 0.0
+    # Each term C(N, j) x^j (1 - x)^(N - j) as a logarithm, added with log-sum-exp. Directly, C(N, j) overflows a
+    # double once N passes about 1030 (a strong prior), and x^j can underflow, though every term is below 1.
+    lx, l1x, lgN = math.log(x), math.log1p(-x), math.lgamma(N + 1)
+    logs = [lgN - math.lgamma(j + 1) - math.lgamma(N - j + 1) + j * lx + (N - j) * l1x for j in range(A)]
+    m = max(logs)
+    return min(1.0, math.exp(m) * sum(math.exp(v - m) for v in logs))

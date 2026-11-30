@@ -1,0 +1,236 @@
+[
+ {
+  "id": "po-portfolio-variance",
+  "level": 1,
+  "q": "Write the variance of a portfolio with weights \\(w\\) and covariance \\(\\Sigma\\) as a double sum. Why is it below the weighted average of the variances?",
+  "a": "\\(w^\\top\\Sigma w = \\sum_i\\sum_j w_iw_j\\Sigma_{ij} = \\sum_i w_i^2\\sigma_i^2 + \\sum_{i\\ne j}w_iw_j\\rho_{ij}\\sigma_i\\sigma_j\\). With correlations below one the cross terms are smaller than in the perfectly correlated case, where the volatility would equal the weighted average \\(\\sum_i w_i\\sigma_i\\) (for long weights).",
+  "tags": [
+   "portfolio variance",
+   "mean-variance"
+  ]
+ },
+ {
+  "id": "po-budget-or-cash",
+  "level": 1,
+  "q": "Budget constraint \\(\\mathbf 1^\\top w = 1\\) versus a cash account: what is the difference, and which is a mean–variance problem with a risk-free asset?",
+  "a": "With a budget the weights are a split of capital across risky assets only. With cash, \\(1 - \\mathbf 1^\\top w\\) sits in a risk-free asset (negative means borrowing), so the weights on risky assets are free; that is the risk-free-asset problem, and its optimum scales with risk aversion instead of being normalised.",
+  "tags": [
+   "mean-variance"
+  ]
+ },
+ {
+  "id": "po-active-risk",
+  "level": 1,
+  "q": "Define tracking error and the information ratio of a fund against a benchmark.",
+  "a": "Tracking error is the volatility of the **active return**, the fund's return minus the benchmark's (equivalently of the active weights \\(w - b\\)); it is not the difference of the two volatilities. The information ratio is the expected active return divided by the tracking error: a Sharpe ratio of the active bet.",
+  "tags": [
+   "tracking error",
+   "information ratio"
+  ]
+ },
+ {
+  "id": "po-complementary-slackness",
+  "level": 1,
+  "q": "State complementary slackness for a constraint \\(w_i \\ge 0\\) with multiplier \\(\\nu_i\\), and what it says about a held asset.",
+  "a": "\\(\\nu_i \\ge 0\\) and \\(\\nu_iw_i = 0\\): the multiplier can be positive only if the constraint binds. For an asset that is held (\\(w_i > 0\\)) the multiplier is zero, so its first-order condition holds with equality, like an unconstrained asset.",
+  "tags": [
+   "kkt",
+   "active set"
+  ]
+ },
+ {
+  "id": "po-var-cvar",
+  "level": 1,
+  "q": "Define VaR and CVaR (expected shortfall) at level \\(\\beta\\) for a loss \\(L\\).",
+  "a": "VaR is the \\(\\beta\\)-quantile of the loss: exceeded with probability at most \\(1 - \\beta\\). CVaR is the average loss in the worst \\(1 - \\beta\\) of outcomes (beyond the VaR). CVaR is always at least VaR and, unlike VaR, says how bad the tail is.",
+  "tags": [
+   "expected shortfall"
+  ]
+ },
+ {
+  "id": "po-risk-parity-def",
+  "level": 1,
+  "q": "What is a risk parity (equal risk contribution) portfolio?",
+  "a": "A long-only, fully invested portfolio in which every asset's contribution \\(w_i\\,\\partial\\sigma/\\partial w_i\\) to the portfolio volatility is the same, so each carries \\(1/n\\) of the risk. It uses the covariance matrix but no expected returns.",
+  "tags": [
+   "risk parity",
+   "risk contributions"
+  ]
+ },
+ {
+  "id": "po-frontier-def",
+  "level": 1,
+  "q": "What is the efficient frontier, and which portfolio sits at its vertex?",
+  "a": "For each target expected return, the fully invested portfolio with the smallest variance; the efficient part is the upper branch (more return for the same risk). The vertex is the global minimum-variance portfolio, the least risky fully invested portfolio regardless of returns.",
+  "tags": [
+   "efficient frontier",
+   "two-fund theorem"
+  ]
+ },
+ {
+  "id": "po-bl-ingredients",
+  "level": 1,
+  "q": "What are the inputs of Black–Litterman, and what plays the role of the prior?",
+  "a": "The covariance \\(\\Sigma\\), market weights and a risk aversion (which give the market-implied returns, the prior mean), a scalar \\(\\tau\\) for the prior's uncertainty (\\(\\tau\\Sigma\\)), and views: a matrix \\(P\\) of view portfolios, their expected returns \\(Q\\) and the view uncertainty \\(\\Omega\\).",
+  "tags": [
+   "black-litterman"
+  ]
+ },
+ {
+  "id": "po-euler-theorem",
+  "level": 2,
+  "q": "State Euler's theorem for homogeneous functions. Why does a risk manager care?",
+  "a": "If \\(f(cw) = cf(w)\\) for all \\(c > 0\\) (degree-one homogeneous) and \\(f\\) is differentiable, then \\(f(w) = \\sum_i w_i\\,\\partial f/\\partial w_i\\). Volatility, VaR and expected shortfall are of this kind, so \"weight times marginal risk\" splits the total exactly across positions, with no residual.",
+  "tags": [
+   "euler allocation",
+   "risk contributions"
+  ]
+ },
+ {
+  "id": "po-multiplier-price",
+  "level": 2,
+  "q": "What does the Lagrange multiplier of a budget constraint measure?",
+  "a": "The rate at which the optimal objective changes as the constraint is relaxed: \\(dV/dB\\) for a budget \\(B\\) (the envelope theorem). In a utility-maximising portfolio it is the utility of one more unit of capital; every held asset earns that same risk-adjusted marginal return at the optimum.",
+  "tags": [
+   "kkt"
+  ]
+ },
+ {
+  "id": "po-quadratic-form-mean",
+  "level": 2,
+  "q": "\\(x\\) has mean \\(m\\) and covariance \\(V\\). What is \\(E[x^\\top Ax]\\)?",
+  "a": "\\(m^\\top Am + \\operatorname{tr}(AV)\\). Write \\(x = m + e\\): the cross term has mean zero and \\(E[e^\\top Ae] = \\operatorname{tr}(A\\,E[ee^\\top])\\). It is the tool for pricing estimation error in any quadratic objective.",
+  "tags": [
+   "estimation error"
+  ]
+ },
+ {
+  "id": "po-ru-minimiser",
+  "level": 2,
+  "q": "In \\(\\min_z\\, z + \\frac{1}{(1-\\beta)S}\\sum_s (L_s - z)^+\\), which \\(z\\) attains the minimum, and why?",
+  "a": "The VaR. The function is convex in \\(z\\) with right slope \\(1 - \\#\\{s : L_s > z\\}/((1-\\beta)S)\\), which turns non-negative once fewer than \\((1 - \\beta)S\\) losses exceed \\(z\\): at the \\(\\lceil(1-\\beta)S\\rceil\\)-th largest loss. The minimum value is then the tail average.",
+  "tags": [
+   "expected shortfall",
+   "linear programming"
+  ]
+ },
+ {
+  "id": "po-bland",
+  "level": 2,
+  "q": "What can make the simplex method loop forever, and what is Bland's rule?",
+  "a": "Degenerate pivots (a basic variable at zero) can leave the objective unchanged and cycle through bases. Bland's rule enters the lowest-index improving variable and, on ratio-test ties, removes the lowest-index basic variable; it provably never cycles.",
+  "tags": [
+   "linear programming"
+  ]
+ },
+ {
+  "id": "po-correlation-metric",
+  "level": 2,
+  "q": "Why is \\(d_{ij} = \\sqrt{(1-\\rho_{ij})/2}\\) a proper distance between assets?",
+  "a": "Standardise each return series to mean 0 and unit length (\\(\\lVert z\\rVert = 1\\)). Then \\(\\lVert z_i - z_j\\rVert^2 = 2 - 2\\rho_{ij}\\), so \\(d_{ij} = \\lVert z_i - z_j\\rVert/2\\): a Euclidean distance, hence symmetric and satisfying the triangle inequality. It is 0 at \\(\\rho = 1\\) and 1 at \\(\\rho = -1\\).",
+  "tags": [
+   "clustering",
+   "hierarchical risk parity"
+  ]
+ },
+ {
+  "id": "po-single-linkage-mst",
+  "level": 2,
+  "q": "How is single-linkage clustering related to a minimum spanning tree?",
+  "a": "Single linkage merges the two closest clusters by their closest pair; that is exactly Kruskal's algorithm on the complete distance graph. So the merge heights are the MST's edge weights, and the clusters at any height are the connected components of edges below it.",
+  "tags": [
+   "clustering",
+   "hierarchical risk parity"
+  ]
+ },
+ {
+  "id": "po-precision-weighting",
+  "level": 2,
+  "q": "Prior \\(\\theta \\sim N(m_0, v_0)\\), one observation \\(y \\sim N(\\theta, v)\\). Posterior mean and variance?",
+  "a": "Precisions add: posterior variance \\(1/(1/v_0 + 1/v)\\), posterior mean \\((m_0/v_0 + y/v)/(1/v_0 + 1/v)\\), a precision-weighted average. Black–Litterman is the multivariate version with linear views.",
+  "tags": [
+   "black-litterman",
+   "bayesian"
+  ]
+ },
+ {
+  "id": "po-clip-trap",
+  "level": 3,
+  "q": "The unconstrained optimum has a negative weight. You set it to zero and renormalise the rest. Is that the long-only optimum?",
+  "a": "In general no. The dropped asset was hedging or diversifying the others, so their optimal weights change too; the face problem must be re-solved, and an asset that was negative can even come back. Check the KKT conditions: the clipped portfolio usually violates stationarity for the held assets.",
+  "tags": [
+   "active set",
+   "kkt"
+  ]
+ },
+ {
+  "id": "po-duplicate-asset",
+  "level": 3,
+  "q": "You add an exact copy of one asset. What happens to the minimum-variance portfolio, the risk parity portfolio and 1/N?",
+  "a": "Minimum variance: \\(\\Sigma\\) becomes singular and the split between the copies is arbitrary, but the total weight on that risk is unchanged. Risk parity: each copy gets a full \\(1/n\\) share of risk, so that source now carries two shares. 1/N: the source gets two slots of capital. Heuristics without an optimiser are not invariant to duplicates.",
+  "tags": [
+   "risk parity",
+   "mean-variance"
+  ]
+ },
+ {
+  "id": "po-var-not-convex",
+  "level": 3,
+  "q": "Why can CVaR be minimised by linear programming over scenarios, but VaR cannot?",
+  "a": "CVaR on scenarios is the largest average over subsets of the losses of a fixed size, a maximum of linear functions, hence convex and piecewise linear (an LP via auxiliary variables). VaR is a single order statistic of linear functions; it is not convex, can reward concentrating losses beyond the quantile, and has many local minima.",
+  "tags": [
+   "expected shortfall",
+   "linear programming"
+  ]
+ },
+ {
+  "id": "po-kelly-markowitz",
+  "level": 3,
+  "q": "Kelly sizing and mean–variance optimisation are approximately the same problem. With which risk aversion, and what is half Kelly in those terms?",
+  "a": "Maximising expected log growth is, to second order in the returns, mean–variance with risk aversion 1 (the curvature of log utility at current wealth). Holding a fraction \\(f\\) of the Kelly position is the mean–variance optimum with risk aversion \\(1/f\\): half Kelly is risk aversion 2.",
+  "tags": [
+   "kelly criterion",
+   "mean-variance"
+  ]
+ },
+ {
+  "id": "po-box-uncertainty",
+  "level": 3,
+  "q": "You only know each mean to within a box, \\(|\\mu_i - \\hat\\mu_i| \\le \\delta_i\\). What does the worst case do to a mean–variance objective?",
+  "a": "The adversary sets \\(\\mu_i = \\hat\\mu_i - \\delta_i\\operatorname{sign}(w_i)\\), subtracting \\(\\sum_i\\delta_i|w_i|\\): an L1 penalty on positions, like a proportional cost on holdings. It creates a dead zone where weights are exactly zero, whereas an ellipsoidal set gives a (non-separable) norm penalty instead.",
+  "tags": [
+   "robust optimisation",
+   "lasso"
+  ]
+ },
+ {
+  "id": "po-mdp-max-sharpe",
+  "level": 3,
+  "q": "When is the maximum diversification portfolio also the maximum Sharpe ratio portfolio?",
+  "a": "When every asset's expected excess return is proportional to its volatility (all assets have the same Sharpe ratio) and there are no extra constraints: then the weighted average volatility in the diversification ratio is proportional to the expected excess return, and the two ratios are the same objective up to a constant.",
+  "tags": [
+   "maximum diversification",
+   "tangency portfolio"
+  ]
+ },
+ {
+  "id": "po-why-1n",
+  "level": 3,
+  "q": "Why is the equal-weighted portfolio so hard to beat out of sample with an optimised one?",
+  "a": "The optimiser needs expected returns, and each of the \\(N\\) estimated means adds noise that the optimiser exploits, while the true advantage of the optimal direction over equal weights is usually small. Unless the sample is very long (centuries of monthly data in typical examples), the estimation cost outweighs the gain.",
+  "tags": [
+   "estimation error",
+   "mean-variance"
+  ]
+ },
+ {
+  "id": "po-long-only-shrinkage",
+  "level": 3,
+  "q": "Why does adding a no-short constraint often improve an estimated minimum-variance portfolio out of sample?",
+  "a": "Estimation error makes some covariances look too high or too low, and the optimiser responds with large offsetting long-short positions. Binding no-short constraints cut exactly those positions; the constrained solution equals the unconstrained one for a covariance matrix shrunk in the directions where the constraint binds (Jagannathan and Ma).",
+  "tags": [
+   "active set",
+   "estimation error"
+  ]
+ }
+]

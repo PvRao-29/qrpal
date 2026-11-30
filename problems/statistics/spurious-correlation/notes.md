@@ -36,6 +36,11 @@ quietly run the 200 tests.
 - Forgetting the absolute value for negative \(r\), or rounding the sample size down.
 - Counting overlapping or autocorrelated observations as independent. The effective \(n\) is much smaller.
 - Confusing significant with large: with a million points, \(r = 0.002\) is significant.
+- Reading the sample size of part (a) as the one you need to *detect* a true correlation \(\rho\). At that \(n\)
+  the expected statistic sits exactly on the threshold, so a study that size finds the effect only about half
+  the time (50% power). For power \(1 - \beta\) the expected \(\operatorname{atanh}(\rho)\sqrt{n-3}\) must clear
+  \(z_{\alpha} + z_{\beta}\): \(n \approx 3 + \big((z_\alpha + z_\beta)/\operatorname{atanh}\rho\big)^2\), which for 80% power
+  at the two-sided 5% level is about twice as many points.
 
 ### Follow-ups an interviewer asks next
 - *Confidence interval for \(\rho\)?* \(\tanh\big(\operatorname{atanh}(r) \pm z/\sqrt{n - 3}\big)\).

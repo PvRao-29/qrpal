@@ -1,0 +1,236 @@
+[
+ {
+  "id": "best-response",
+  "level": 1,
+  "q": "What is a best response, and how does it define a Nash equilibrium?",
+  "a": "A strategy that maximises your payoff given the others' strategies. A Nash equilibrium is a profile in which every player's strategy is a best response to the rest: no one gains by deviating alone.",
+  "tags": [
+   "best response",
+   "nash equilibrium"
+  ]
+ },
+ {
+  "id": "strict-dominance",
+  "level": 1,
+  "q": "When is a strategy strictly dominated, and why can you delete it?",
+  "a": "When another strategy (pure or mixed) pays strictly more against every strategy the opponents might use. A rational player never plays it, whatever they believe about the others, so it can be removed before any other reasoning.",
+  "tags": [
+   "dominance"
+  ]
+ },
+ {
+  "id": "mixed-strategy",
+  "level": 1,
+  "q": "What is a mixed strategy, and why are mixed strategies needed for equilibrium to exist?",
+  "a": "A probability distribution over pure strategies. In games like matching pennies every pure profile gives someone a profitable deviation; Nash's theorem guarantees an equilibrium in every finite game only once mixing is allowed.",
+  "tags": [
+   "mixed strategies",
+   "nash equilibrium"
+  ]
+ },
+ {
+  "id": "value-of-game",
+  "level": 1,
+  "q": "What is the value of a two-player zero-sum game?",
+  "a": "The payoff the row player can guarantee with an optimal mixed strategy, \\(\\max_x\\min_y x^\\top A y\\), which by the minimax theorem equals what the column player can hold them to, \\(\\min_y\\max_x x^\\top A y\\).",
+  "tags": [
+   "zero-sum games",
+   "minimax"
+  ]
+ },
+ {
+  "id": "private-common",
+  "level": 1,
+  "q": "Private values versus common values in an auction?",
+  "a": "Private: each bidder knows what the item is worth to them, and others' information would not change it. Common: the item is worth the same to everyone, each bidder only has an estimate, and the others' estimates are informative.",
+  "tags": [
+   "auctions",
+   "common value"
+  ]
+ },
+ {
+  "id": "p-positions",
+  "level": 1,
+  "q": "In an impartial game (last mover wins), what makes a position lost for the player to move?",
+  "a": "Every move leads to a won position. A position is won if some move leads to a lost one. Terminal positions (no moves) are lost.",
+  "tags": [
+   "combinatorial games"
+  ]
+ },
+ {
+  "id": "grundy-value",
+  "level": 1,
+  "q": "Define the mex and the Grundy value of a position.",
+  "a": "mex of a set of non-negative integers is the smallest one not in it. The Grundy value is the mex of the Grundy values of the positions reachable in one move; a position with no moves has value 0.",
+  "tags": [
+   "sprague-grundy"
+  ]
+ },
+ {
+  "id": "subgame-perfect",
+  "level": 1,
+  "q": "What is a subgame-perfect equilibrium?",
+  "a": "A profile that is a Nash equilibrium in every subgame, including ones never reached. In finite games with perfect information it is found by backward induction, and it rules out threats a player would not carry out.",
+  "tags": [
+   "subgame perfection"
+  ]
+ },
+ {
+  "id": "indifference",
+  "level": 2,
+  "q": "In a mixed Nash equilibrium of a two-player game, whose payoffs determine the row player's mixture?",
+  "a": "The column player's. The row player's probabilities must make the column player indifferent among the columns they mix over; otherwise the column player would drop the worse one.",
+  "tags": [
+   "mixed strategies",
+   "nash equilibrium"
+  ]
+ },
+ {
+  "id": "two-heap-nim",
+  "level": 2,
+  "q": "Why is Nim with two equal heaps lost for the player to move?",
+  "a": "Mirror strategy: whatever the mover takes from one heap, the opponent takes the same from the other, restoring equal heaps. The opponent always has a move, so the mover runs out first.",
+  "tags": [
+   "nim",
+   "combinatorial games"
+  ]
+ },
+ {
+  "id": "revenue-equivalence",
+  "level": 2,
+  "q": "State the revenue equivalence theorem and its main assumptions.",
+  "a": "With independent private values, risk-neutral bidders, an auction that gives the item to the highest value (above any reserve) and a lowest type that expects zero, every auction has the same expected revenue and the same expected payment for each type. The reason: the payment is pinned down by the allocation through the envelope theorem.",
+  "tags": [
+   "revenue equivalence",
+   "auctions"
+  ]
+ },
+ {
+  "id": "weak-duality",
+  "level": 2,
+  "q": "Prove weak LP duality for max \\(c^\\top x\\), \\(Ax \\le b\\), \\(x \\ge 0\\) and its dual.",
+  "a": "For feasible \\(x\\) and \\(y\\) (\\(A^\\top y \\ge c\\), \\(y \\ge 0\\)): \\(c^\\top x \\le (A^\\top y)^\\top x = y^\\top A x \\le y^\\top b\\). Each step uses only signs, so every dual feasible \\(y\\) bounds the primal.",
+  "tags": [
+   "lp duality"
+  ]
+ },
+ {
+  "id": "complementary-slackness",
+  "level": 2,
+  "q": "State complementary slackness.",
+  "a": "Feasible \\(x\\) and \\(y\\) are both optimal iff \\(y_i > 0\\) only on primal constraints that are tight and \\(x_j > 0\\) only where the dual constraint is tight. A slack resource has a zero shadow price.",
+  "tags": [
+   "complementary slackness",
+   "lp duality"
+  ]
+ },
+ {
+  "id": "minimax-is-duality",
+  "level": 2,
+  "q": "How is the minimax theorem a statement about linear programming?",
+  "a": "The row player's problem (maximise \\(v\\) with \\(x^\\top A_{\\cdot j} \\ge v\\) for all \\(j\\)) and the column player's problem are a primal-dual pair, and strong duality says their optima are equal.",
+  "tags": [
+   "minimax",
+   "zero-sum games",
+   "lp duality"
+  ]
+ },
+ {
+  "id": "bertrand-paradox",
+  "level": 2,
+  "q": "Two firms with the same unit cost sell an identical good and compete on price. What is the equilibrium price, and why?",
+  "a": "Equal to the cost. Any higher common price lets one firm undercut slightly and take the whole market; a price below cost loses money. Two firms are enough for the competitive outcome.",
+  "tags": [
+   "oligopoly"
+  ]
+ },
+ {
+  "id": "kyle-lambda",
+  "level": 2,
+  "q": "In Kyle's model, why is the market maker's price impact a regression coefficient?",
+  "a": "The competitive market maker sets the price to \\(E[v \\mid y]\\); with jointly normal variables that is linear in the order flow, with slope \\(\\mathrm{Cov}(v, y)/\\mathrm{Var}(y)\\).",
+  "tags": [
+   "kyle model",
+   "price impact"
+  ]
+ },
+ {
+  "id": "winners-curse",
+  "level": 3,
+  "q": "In a common-value auction, why does bidding your unbiased estimate lose money, and more so with more bidders?",
+  "a": "You win exactly when the others' estimates are lower than yours, so the value given that you win is below your estimate. With more bidders, winning means beating more signals, which is worse news.",
+  "tags": [
+   "common value",
+   "auctions"
+  ]
+ },
+ {
+  "id": "weak-dominance-order",
+  "level": 3,
+  "q": "Why can iterated deletion of weakly dominated strategies give different answers in different orders?",
+  "a": "A weak dominance can depend on a single opponent strategy that pays the same; delete that strategy first and the dominance disappears. Strict dominance survives the removal of opponent strategies, so its result is order-independent.",
+  "tags": [
+   "dominance"
+  ]
+ },
+ {
+  "id": "own-payoff-paradox",
+  "level": 3,
+  "q": "In a 2x2 game with a unique, fully mixed equilibrium, you raise the row player's payoffs in one cell. Whose equilibrium probabilities change?",
+  "a": "Only the column player's: the column player's mixture is what keeps the row player indifferent, and the row player's mixture depends only on the column player's payoffs.",
+  "tags": [
+   "mixed strategies",
+   "nash equilibrium"
+  ]
+ },
+ {
+  "id": "shift-payoffs",
+  "level": 3,
+  "q": "You add 10 to every entry of a zero-sum payoff matrix, or multiply them all by 3. What happens to the value and to the optimal strategies?",
+  "a": "The value becomes \\(v + 10\\), or \\(3v\\); the optimal strategies do not change. That is why you may shift payoffs to make the value positive before writing the LP.",
+  "tags": [
+   "zero-sum games",
+   "minimax"
+  ]
+ },
+ {
+  "id": "ce-beats-nash",
+  "level": 3,
+  "q": "Can a correlated equilibrium give both players more than every Nash equilibrium? How?",
+  "a": "Yes. A mediator can avoid the bad outcome a mixed equilibrium sometimes produces (both drivers going in chicken) while keeping each recommendation self-enforcing. The set of correlated equilibria is a polytope containing all Nash equilibria, so the best welfare over it is at least the best Nash welfare.",
+  "tags": [
+   "correlated equilibrium",
+   "nash equilibrium"
+  ]
+ },
+ {
+  "id": "reserve-tradeoff",
+  "level": 3,
+  "q": "A reserve price sometimes leaves the item unsold even when a bidder values it above the seller. Why can it still raise expected revenue?",
+  "a": "It extracts more from the top bidder whenever only one bid clears it (they pay the reserve instead of a low second bid). Raising the reserve from the seller's own value, that gain is first-order while the lost sales are second-order, so a reserve above the seller's value always helps.",
+  "tags": [
+   "reserve price",
+   "auctions"
+  ]
+ },
+ {
+  "id": "pig-hold-20",
+  "level": 3,
+  "q": "Why is \"hold at 20\" not optimal in a two-player race to 100 at Pig?",
+  "a": "It maximises the expected points of one turn, but the goal is the probability of winning the race. Far behind or with the opponent near the target you should take more risk; far ahead, less. The state includes both scores.",
+  "tags": [
+   "games",
+   "dynamic programming"
+  ]
+ },
+ {
+  "id": "no-noise-kyle",
+  "level": 3,
+  "q": "In Kyle's model, what happens if there are no noise traders?",
+  "a": "The market maker would read the insider's information straight from the order flow, so any trade moves the price to the value and the insider cannot profit: the market breaks down (price impact becomes infinite). Noise trading is what pays for informed trading.",
+  "tags": [
+   "kyle model",
+   "price impact"
+  ]
+ }
+]

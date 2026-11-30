@@ -1,0 +1,311 @@
+[
+ {
+  "id": "parity-statement",
+  "level": 1,
+  "q": "State put-call parity for European options on a stock with continuous dividend yield \\(q\\).",
+  "a": "\\(C - P = Se^{-qT} - Ke^{-rT}\\). A long call plus a short put pays \\(S_T - K\\) in every state, which is also what \\(e^{-qT}\\) shares and a loan of \\(Ke^{-rT}\\) pay.",
+  "tags": [
+   "put-call parity",
+   "forwards"
+  ]
+ },
+ {
+  "id": "rn-prob-one-step",
+  "level": 1,
+  "q": "One step: the stock goes from 100 to 120 or 80, the rate is zero. What is the risk-neutral up probability, and what is a call struck at 100 worth?",
+  "a": "\\(q = (1 - 0.8)/(1.2 - 0.8) = \\tfrac12\\), the probability that makes the stock a martingale. The call pays 20 or 0, so it is worth 10.",
+  "tags": [
+   "risk-neutral pricing",
+   "binomial tree"
+  ]
+ },
+ {
+  "id": "bs-formula",
+  "level": 1,
+  "q": "Write the Black–Scholes call price with dividend yield \\(q\\), including \\(d_1\\) and \\(d_2\\).",
+  "a": "\\(C = Se^{-qT}\\Phi(d_1) - Ke^{-rT}\\Phi(d_2)\\), \\(d_{1,2} = \\dfrac{\\ln(S/K) + (r - q \\pm \\tfrac12\\sigma^2)T}{\\sigma\\sqrt T}\\).",
+  "tags": [
+   "black-scholes"
+  ]
+ },
+ {
+  "id": "prob-itm",
+  "level": 1,
+  "q": "In Black–Scholes, what is the risk-neutral probability that a call finishes in the money, and what is \\(\\Phi(d_1)\\)?",
+  "a": "\\(\\Phi(d_2)\\). \\(\\Phi(d_1)\\) (times \\(e^{-qT}\\)) is the delta, the probability of finishing in the money under the stock measure.",
+  "tags": [
+   "black-scholes",
+   "digital options"
+  ]
+ },
+ {
+  "id": "greeks-defs",
+  "level": 1,
+  "q": "Define delta, gamma, vega and theta, with the usual conventions.",
+  "a": "\\(\\partial V/\\partial S\\), \\(\\partial^2V/\\partial S^2\\), \\(\\partial V/\\partial\\sigma\\) (per unit of vol) and \\(\\partial V/\\partial t\\) (calendar decay, \\(-\\partial V/\\partial T\\)). Gamma and vega are the same for a call and a put.",
+  "tags": [
+   "greeks"
+  ]
+ },
+ {
+  "id": "atm-rule",
+  "level": 1,
+  "q": "Quick price of an at-the-money-forward call with \\(F = 100\\), \\(\\sigma = 20\\%\\), \\(T = 1\\), \\(r = 0\\)?",
+  "a": "About \\(0.4\\,F\\sigma\\sqrt T = 8\\) (exactly 7.97), because \\(2\\Phi(x) - 1 \\approx x\\sqrt{2/\\pi}\\) for small \\(x\\).",
+  "tags": [
+   "black-scholes"
+  ]
+ },
+ {
+  "id": "implied-vol-def",
+  "level": 1,
+  "q": "What is implied volatility, and why does every price strictly between the arbitrage bounds have exactly one?",
+  "a": "The \\(\\sigma\\) at which Black–Scholes reproduces the price. The price is strictly increasing in \\(\\sigma\\) (vega \\(> 0\\)) from the lower bound at \\(\\sigma = 0\\) to the upper bound as \\(\\sigma \\to \\infty\\).",
+  "tags": [
+   "implied volatility"
+  ]
+ },
+ {
+  "id": "call-bounds",
+  "level": 1,
+  "q": "Give the no-arbitrage bounds on a European call price.",
+  "a": "\\(\\max(Se^{-qT} - Ke^{-rT}, 0) \\le C \\le Se^{-qT}\\): it is worth at least the forward and nothing less than zero, and never more than the stock it can deliver.",
+  "tags": [
+   "arbitrage bounds"
+  ]
+ },
+ {
+  "id": "black76",
+  "level": 1,
+  "q": "Why does an option on a futures price use Black-76 with no drift in \\(F\\)?",
+  "a": "Entering a futures contract costs nothing, so under the risk-neutral measure its price has zero expected change: \\(F\\) is a martingale. Only the premium is discounted: \\(e^{-rT}[F\\Phi(d_1) - K\\Phi(d_2)]\\).",
+  "tags": [
+   "black-76"
+  ]
+ },
+ {
+  "id": "in-out-parity",
+  "level": 1,
+  "q": "What is in-out parity for barrier options?",
+  "a": "Knock-in plus knock-out (same barrier, strike, expiry) equals the vanilla: on every path exactly one of them is alive at expiry.",
+  "tags": [
+   "barrier options"
+  ]
+ },
+ {
+  "id": "gamma-theta",
+  "level": 2,
+  "q": "Derive the P&L over one step of a delta-hedged short option in Black–Scholes.",
+  "a": "\\(\\tfrac12\\Gamma S^2\\big(\\sigma^2\\,dt - (\\delta S/S)^2\\big)\\): Taylor-expand the option, use the BS equation to replace theta, and the delta and financing terms cancel.",
+  "tags": [
+   "gamma-theta",
+   "delta hedging"
+  ]
+ },
+ {
+  "id": "vega-gamma",
+  "level": 2,
+  "q": "Show that vega \\(= \\Gamma S^2\\sigma T\\) in Black–Scholes. What does it imply for hedging?",
+  "a": "\\(\\Gamma = e^{-qT}\\varphi(d_1)/(S\\sigma\\sqrt T)\\) and vega \\(= Se^{-qT}\\varphi(d_1)\\sqrt T\\). Options of one expiry have the same vega/gamma ratio, so you need two expiries to neutralise both.",
+  "tags": [
+   "greeks",
+   "vega"
+  ]
+ },
+ {
+  "id": "digital-limit",
+  "level": 2,
+  "q": "Price a cash-or-nothing digital from call prices, and say how the smile enters.",
+  "a": "\\(D = -\\partial C/\\partial K\\), the limit of a call spread divided by its width. With \\(C(K) = \\text{BS}(K, \\sigma(K))\\): \\(D = e^{-rT}\\Phi(d_2) - \\text{vega}\\cdot\\sigma'(K)\\).",
+  "tags": [
+   "digital options",
+   "static replication"
+  ]
+ },
+ {
+  "id": "bl-density",
+  "level": 2,
+  "q": "How do you get the risk-neutral density from call prices?",
+  "a": "\\(f(K) = e^{rT}\\,\\partial^2C/\\partial K^2\\) (Breeden–Litzenberger): the second strike-derivative of \\((S_T - K)^+\\) is a point mass at \\(S_T\\). On a grid, a butterfly divided by the strike spacing squared.",
+  "tags": [
+   "risk-neutral density"
+  ]
+ },
+ {
+  "id": "forward-var",
+  "level": 2,
+  "q": "Vols are 20% at 6 months and 25% at 1 year. What is the forward vol between them?",
+  "a": "Forward variance \\(= (0.0625 - 0.02)/0.5 = 0.085\\), so about 29.2%. Variances add over time, vols do not.",
+  "tags": [
+   "forward variance",
+   "volatility surface"
+  ]
+ },
+ {
+  "id": "margrabe",
+  "level": 2,
+  "q": "Price the option to exchange asset 2 for asset 1. Why is there no interest rate in it?",
+  "a": "\\(S_1e^{-q_1T}\\Phi(d_1) - S_2e^{-q_2T}\\Phi(d_2)\\) with vol \\(\\sqrt{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}\\): measured in units of asset 2 it is a call on the ratio with strike 1, and both legs are financed alike.",
+  "tags": [
+   "exchange options",
+   "change of numeraire"
+  ]
+ },
+ {
+  "id": "quanto-drift",
+  "level": 2,
+  "q": "What is the quanto drift adjustment, and its sign?",
+  "a": "Under the domestic measure the foreign stock drifts at \\(r_f - q - \\rho\\sigma_S\\sigma_X\\) (\\(X\\) = domestic per foreign). Positive correlation lowers the quanto forward: the hedge gains on FX exactly when the stock is high.",
+  "tags": [
+   "quanto"
+  ]
+ },
+ {
+  "id": "varswap-strip",
+  "level": 2,
+  "q": "Why does a strip of OTM options weighted by \\(1/K^2\\) replicate variance?",
+  "a": "Itô: \\(\\int\\sigma^2dt = 2\\int dS/S - 2\\ln(S_T/S_0)\\). The first term is a dynamic hedge, the second a log contract, and \\(-\\ln S_T\\) has second derivative \\(1/S^2\\), so its static replication uses \\(dK/K^2\\).",
+  "tags": [
+   "variance swap",
+   "static replication"
+  ]
+ },
+ {
+  "id": "reflection",
+  "level": 2,
+  "q": "Driftless Brownian motion from 0, barrier at \\(b < 0\\): probability of touching \\(b\\) by \\(T\\)?",
+  "a": "\\(2\\Phi(b/\\sqrt T)\\): reflecting every touching path after its first hit maps paths ending above \\(b\\) to paths ending below, so touching is twice as likely as ending below.",
+  "tags": [
+   "barrier options",
+   "reflection principle"
+  ]
+ },
+ {
+  "id": "crr-p",
+  "level": 2,
+  "q": "In a CRR tree, what are \\(u\\), \\(d\\) and \\(p\\), and when does \\(p\\) leave \\((0, 1)\\)?",
+  "a": "\\(u = e^{\\sigma\\sqrt{\\Delta t}}\\), \\(d = 1/u\\), \\(p = (e^{(r-q)\\Delta t} - d)/(u - d)\\). It leaves \\((0,1)\\) when \\(|r - q|\\sqrt{\\Delta t}\\) is comparable to \\(\\sigma\\): few steps, low vol, large carry.",
+  "tags": [
+   "binomial tree",
+   "lattice convergence"
+  ]
+ },
+ {
+  "id": "am-call",
+  "level": 3,
+  "q": "Why is an American call on a non-dividend stock never exercised early, while an American put often is?",
+  "a": "\\(C \\ge S - Ke^{-rT} > S - K\\): the call is worth more alive. Exercising a put gets you \\(K\\) now, which earns interest; deep in the money that beats the remaining optionality.",
+  "tags": [
+   "american options"
+  ]
+ },
+ {
+  "id": "hedge-wrong-vol",
+  "level": 3,
+  "q": "You sold at 20% implied and the stock realised 30%. Is your hedged loss determined by realised vol alone?",
+  "a": "No: the P&L is \\(\\sum\\tfrac12\\Gamma S^2(\\sigma_{impl}^2 - \\sigma_{real}^2)dt\\) along the path, so it depends on where the stock was (how much gamma) when the variance was realised.",
+  "tags": [
+   "delta hedging",
+   "gamma-theta"
+  ]
+ },
+ {
+  "id": "sqrt-n",
+  "level": 3,
+  "q": "Rebalancing 4 times as often: what happens to the hedging error, and what to the costs?",
+  "a": "The sd of the hedging error halves (it scales like \\(1/\\sqrt N\\)); transaction costs roughly double (they grow like \\(\\sqrt N\\)). There is an optimal frequency.",
+  "tags": [
+   "hedging error"
+  ]
+ },
+ {
+  "id": "lr-vs-pathwise",
+  "level": 3,
+  "q": "Monte Carlo delta of a digital: pathwise or likelihood ratio?",
+  "a": "Likelihood ratio. The pathwise derivative of an indicator is 0 almost surely, which is a biased (wrong) answer; LR differentiates the density, which is smooth, at the cost of more variance.",
+  "tags": [
+   "mc greeks",
+   "monte carlo"
+  ]
+ },
+ {
+  "id": "cv-factor",
+  "level": 3,
+  "q": "A control variate has correlation 0.99 with your payoff. How much does the optimal control cut the standard error?",
+  "a": "Variance falls by \\(1 - \\rho^2 = 0.0199\\), so the standard error by a factor of about 7: worth 50 times as many plain paths.",
+  "tags": [
+   "control variates",
+   "asian options"
+  ]
+ },
+ {
+  "id": "crr-zigzag",
+  "level": 3,
+  "q": "Your CRR price at 100 steps is below Black–Scholes and at 101 steps above. Has it converged?",
+  "a": "Not necessarily: at the money the error alternates sign between even and odd \\(n\\) and shrinks only like \\(1/n\\). Average neighbours, or put the strike on a node.",
+  "tags": [
+   "lattice convergence",
+   "binomial tree"
+  ]
+ },
+ {
+  "id": "lsm-bias",
+  "level": 3,
+  "q": "Is the in-sample Longstaff–Schwartz price biased, and which way?",
+  "a": "High: the exercise rule is fitted to the same paths it is evaluated on. Applying the fitted rule to fresh paths gives a low-biased estimate; the truth lies between.",
+  "tags": [
+   "longstaff-schwartz",
+   "american options"
+  ]
+ },
+ {
+  "id": "cn-wiggle",
+  "level": 3,
+  "q": "Crank–Nicolson is unconditionally stable. Why can its gamma still oscillate near the strike?",
+  "a": "Its amplification factor tends to \\(-1\\) for high-frequency modes, so the payoff's kink is not damped. A few fully implicit steps at the start (Rannacher) fix it.",
+  "tags": [
+   "crank-nicolson",
+   "pde"
+  ]
+ },
+ {
+  "id": "heston-trap",
+  "level": 3,
+  "q": "Your Heston prices are off by whole units for 10-year options. What is the usual cause?",
+  "a": "The complex logarithm in the characteristic function, in the form that winds around the origin: the principal branch jumps and the integrand is discontinuous. Use the form with \\(g = (b - d)/(b + d)\\) and \\(e^{-dT}\\).",
+  "tags": [
+   "fourier pricing",
+   "characteristic function"
+  ]
+ },
+ {
+  "id": "local-vs-implied-skew",
+  "level": 3,
+  "q": "How does local-vol skew compare with implied-vol skew near the money, and why?",
+  "a": "About twice as steep: the implied vol at strike \\(K\\) is roughly an average of local vols between spot and \\(K\\), so its slope is about half the local slope.",
+  "tags": [
+   "local volatility",
+   "volatility surface"
+  ]
+ },
+ {
+  "id": "calendar-arb",
+  "level": 3,
+  "q": "6-month implied vol 30%, 1-year 20%. Arbitrage?",
+  "a": "Yes: total variance falls from 0.045 to 0.04, a negative forward variance. Total implied variance must be non-decreasing in maturity (at fixed forward moneyness).",
+  "tags": [
+   "forward variance",
+   "arbitrage"
+  ]
+ },
+ {
+  "id": "erfc-tail",
+  "level": 3,
+  "q": "Why compute a far out-of-the-money option with erfc rather than \\(1 - \\Phi\\)?",
+  "a": "\\(1 - \\Phi(x)\\) is exactly 0 in floating point for \\(x \\gtrsim 8.3\\), destroying prices of \\(10^{-20}\\) or less; \\(\\tfrac12\\operatorname{erfc}(x/\\sqrt2)\\) keeps full relative precision.",
+  "tags": [
+   "black-scholes",
+   "numerical stability"
+  ]
+ }
+]

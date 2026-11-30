@@ -16,6 +16,7 @@ exactly when the visible face belongs to an A/A card:
 
 Time O(1), space O(1).
 """
+import math
 from typing import Optional
 
 
@@ -26,7 +27,9 @@ def prob_all_heads_given_one(n: int) -> float:
 def prob_all_given_at_least_one(n: int, p: float) -> Optional[float]:
     if p <= 0.0:
         return None                       # "at least one head" has probability zero
-    return p ** n / (1.0 - (1.0 - p) ** n)
+    # the denominator 1 - (1 - p)^n via expm1/log1p, so that a tiny p does not cancel away its digits
+    at_least_one = 1.0 if p >= 1.0 else -math.expm1(n * math.log1p(-p))
+    return p ** n / at_least_one
 
 
 def prob_other_side_a(both_a: int, mixed: int, both_b: int) -> Optional[float]:

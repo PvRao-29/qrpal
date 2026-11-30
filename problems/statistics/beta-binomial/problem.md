@@ -50,7 +50,9 @@ credible_mass_above(1, 1, 3, 3, 0.5) -> 0.9375
 ```
 
 ### Constraints
-- \(a, b > 0\) (positive integers in part (b)), \(0 \le k \le n \le 500\), \(0 \le m \le 500\), \(0 \le x \le 1\).
+- \(a, b > 0\) (positive integers, at most 3000, in part (b)), \(0 \le k \le n \le 500\), \(0 \le m \le 500\),
+  \(0 \le x \le 1\). A strong prior makes \(a + b + n\) run into the thousands, where a binomial coefficient on
+  its own no longer fits in a double although every probability does.
 - Answers are checked to a relative tolerance of \(10^{-9}\): use exact formulas, not numerical integration.
   `math.lgamma` is available if you want Gamma or Beta functions of non-integer arguments.
 

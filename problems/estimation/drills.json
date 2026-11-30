@@ -1,0 +1,238 @@
+[
+ {
+  "id": "mom-def",
+  "level": 1,
+  "q": "What is the method of moments?",
+  "a": "Write the model's first few moments as functions of the parameters, set them equal to the sample moments and solve. Gamma: \\(k\\theta = \\bar x\\), \\(k\\theta^2 = v\\) gives \\(\\hat\\theta = v/\\bar x\\), \\(\\hat k = \\bar x^2/v\\).",
+  "tags": [
+   "method of moments"
+  ]
+ },
+ {
+  "id": "map-def",
+  "level": 1,
+  "q": "What is a MAP estimate, and when does it equal the MLE?",
+  "a": "The mode of the posterior: maximise likelihood times prior. It equals the MLE under a flat prior (and in the limit of infinite data, where the likelihood dominates).",
+  "tags": [
+   "map estimate",
+   "bayesian"
+  ]
+ },
+ {
+  "id": "fisher-info-def",
+  "level": 1,
+  "q": "Define the Fisher information of one observation.",
+  "a": "\\(I(\\theta) = E[(\\partial_\\theta \\log f(X \\mid \\theta))^2] = -E[\\partial_\\theta^2 \\log f(X \\mid \\theta)]\\): the variance of the score. It adds up over independent observations.",
+  "tags": [
+   "fisher information"
+  ]
+ },
+ {
+  "id": "crb-def",
+  "level": 1,
+  "q": "State the Cramér-Rao bound.",
+  "a": "For an unbiased estimator of \\(g(\\theta)\\) from \\(n\\) iid observations, \\(\\mathrm{Var} \\ge g'(\\theta)^2/(nI(\\theta))\\). With several parameters, use the diagonal of \\(I^{-1}\\).",
+  "tags": [
+   "cramer-rao bound"
+  ]
+ },
+ {
+  "id": "sufficient-def",
+  "level": 1,
+  "q": "What makes a statistic sufficient?",
+  "a": "The likelihood depends on the data only through it: \\(f(x \\mid \\theta) = g(T(x), \\theta)\\,h(x)\\) (factorisation). Given \\(T\\), the data carry no further information about \\(\\theta\\).",
+  "tags": [
+   "sufficient statistic"
+  ]
+ },
+ {
+  "id": "power-def",
+  "level": 1,
+  "q": "What are the size and the power of a test?",
+  "a": "Size: the probability of rejecting when the null is true (\\(\\alpha\\)). Power: the probability of rejecting when a given alternative is true, \\(1 - \\beta\\).",
+  "tags": [
+   "power",
+   "hypothesis test"
+  ]
+ },
+ {
+  "id": "coverage-def",
+  "level": 1,
+  "q": "What is the coverage of a confidence interval procedure?",
+  "a": "For a fixed true parameter, the probability that the random interval contains it. A 95% procedure should cover with probability at least 95% at every parameter value.",
+  "tags": [
+   "coverage",
+   "confidence interval"
+  ]
+ },
+ {
+  "id": "censoring-def",
+  "level": 1,
+  "q": "How does a right-censored observation enter a likelihood?",
+  "a": "Through the survival function \\(S(t) = P(T > t)\\): you only know the unit lasted beyond \\(t\\). Failures contribute the density \\(f(t)\\).",
+  "tags": [
+   "censoring",
+   "maximum likelihood"
+  ]
+ },
+ {
+  "id": "bernoulli-info",
+  "level": 2,
+  "q": "Fisher information about \\(p\\) in one Bernoulli trial, and the Cramér-Rao bound for \\(n\\) trials?",
+  "a": "The score is \\((x - p)/(p(1-p))\\), so \\(I = 1/(p(1-p))\\) and the bound is \\(p(1-p)/n\\), attained by \\(\\hat p\\).",
+  "tags": [
+   "fisher information",
+   "cramer-rao bound"
+  ]
+ },
+ {
+  "id": "median-var",
+  "level": 2,
+  "q": "Asymptotic variance of the sample median, and its efficiency against the mean for normal data?",
+  "a": "\\(1/(4nf(m)^2)\\). For a normal, \\(f(m) = 1/(\\sigma\\sqrt{2\\pi})\\), so the variance is \\(\\pi\\sigma^2/(2n)\\) and the efficiency is \\(2/\\pi \\approx 0.64\\).",
+  "tags": [
+   "asymptotic relative efficiency",
+   "robust statistics"
+  ]
+ },
+ {
+  "id": "normal-prior-map",
+  "level": 2,
+  "q": "Normal data with known \\(\\sigma^2\\) and prior \\(\\mu \\sim N(m_0, \\tau^2)\\): what is the MAP of \\(\\mu\\)?",
+  "a": "The precision-weighted average \\(\\frac{(n/\\sigma^2)\\bar x + m_0/\\tau^2}{n/\\sigma^2 + 1/\\tau^2}\\): the prior counts as \\(\\sigma^2/\\tau^2\\) extra observations at \\(m_0\\).",
+  "tags": [
+   "map estimate",
+   "shrinkage"
+  ]
+ },
+ {
+  "id": "min-mse-divisor",
+  "level": 2,
+  "q": "Which divisor of \\(\\sum(x_i - \\bar x)^2\\) minimises the MSE for normal data, and why not \\(n - 1\\)?",
+  "a": "\\(n + 1\\). \\(n - 1\\) removes the bias, but the MSE is a quadratic in \\(1/d\\) whose minimum trades a little bias for less variance; the minimum MSE is \\(2\\sigma^4/(n+1)\\).",
+  "tags": [
+   "bias",
+   "mean squared error"
+  ]
+ },
+ {
+  "id": "expfam-moments",
+  "level": 2,
+  "q": "In \\(f(x) = h(x)e^{\\eta x - A(\\eta)}\\), what are \\(A'\\) and \\(A''\\), and what equation does the MLE solve?",
+  "a": "\\(A' = E[X]\\) and \\(A'' = \\mathrm{Var}(X)\\). The score is \\(\\sum x_i - nA'(\\eta)\\), so the MLE matches the mean: \\(A'(\\hat\\eta) = \\bar x\\).",
+  "tags": [
+   "exponential family",
+   "sufficient statistic"
+  ]
+ },
+ {
+  "id": "np-lemma",
+  "level": 2,
+  "q": "State the Neyman-Pearson lemma.",
+  "a": "For a simple null against a simple alternative, the most powerful test of size \\(\\alpha\\) rejects when \\(f_1(x)/f_0(x) > k\\) (randomising at equality), with \\(k\\) set so that the size is exactly \\(\\alpha\\).",
+  "tags": [
+   "neyman-pearson",
+   "likelihood ratio"
+  ]
+ },
+ {
+  "id": "sample-size-formula",
+  "level": 2,
+  "q": "Sample size for a two-sided z-test at level \\(\\alpha\\) with power \\(1 - \\beta\\) against an effect \\(\\delta\\)?",
+  "a": "\\(n \\approx ((z_{1-\\alpha/2} + z_{1-\\beta})\\sigma/\\delta)^2\\); at 5% and 80% that is \\(7.85(\\sigma/\\delta)^2\\). The expected statistic must clear the critical value by \\(z_{1-\\beta}\\).",
+  "tags": [
+   "sample size",
+   "power"
+  ]
+ },
+ {
+  "id": "wilks",
+  "level": 2,
+  "q": "What does Wilks' theorem say, and how do you count the degrees of freedom?",
+  "a": "Under the null, \\(2\\log\\Lambda = 2(\\hat\\ell_{\\text{big}} - \\hat\\ell_{\\text{null}})\\) is approximately \\(\\chi^2\\) with as many degrees of freedom as the null removes free parameters (\\(k - 1\\) for the hypothesis that \\(k\\) rates are equal).",
+  "tags": [
+   "wilks theorem",
+   "likelihood ratio"
+  ]
+ },
+ {
+  "id": "significance-vs-power",
+  "level": 3,
+  "q": "You choose \\(n\\) so that the expected effect would be exactly significant at 5%. What is the power?",
+  "a": "About 50%: the test statistic is centred on the critical value, so it lands above it half the time. For 80% the centre must sit 0.84 standard errors further out.",
+  "tags": [
+   "power",
+   "significance"
+  ]
+ },
+ {
+  "id": "peeking-five",
+  "level": 3,
+  "q": "You test at \\(|z| \\ge 1.96\\) after each of five equal batches and stop at the first rejection. Roughly what is the Type I error?",
+  "a": "About 14%, not 5% (two looks: 8.3%). The statistics are correlated, so it is less than \\(1 - 0.95^5 = 23\\%\\). Pocock's constant for five looks is about 2.41.",
+  "tags": [
+   "optional stopping",
+   "group sequential"
+  ]
+ },
+ {
+  "id": "wald-zero",
+  "level": 3,
+  "q": "Zero successes in \\(n\\) trials: what does the Wald interval say, and what should you say instead?",
+  "a": "\\([0, 0]\\), a claim of certainty, because the plug-in standard error is 0. The score interval gives \\([0, z^2/(n + z^2)]\\); the exact one-sided 95% bound is about \\(3/n\\).",
+  "tags": [
+   "coverage",
+   "confidence interval"
+  ]
+ },
+ {
+  "id": "rb-poisson-zero",
+  "level": 3,
+  "q": "How do you get the best unbiased estimator of \\(P(X = 0)\\) from \\(n\\) Poisson counts, and is \\(e^{-\\bar x}\\) it?",
+  "a": "Condition \\(1\\{X_1 = 0\\}\\) on \\(T = \\sum X_i\\): \\(X_1 \\mid T \\sim \\text{Bin}(T, 1/n)\\), giving \\((1 - 1/n)^T\\). \\(e^{-\\bar x}\\) is the MLE but biased upwards (Jensen).",
+  "tags": [
+   "rao-blackwell",
+   "sufficient statistic"
+  ]
+ },
+ {
+  "id": "nuisance-cost",
+  "level": 3,
+  "q": "When does estimating a nuisance parameter cost no precision on the parameter you care about?",
+  "a": "When the information matrix is diagonal (the parameters are orthogonal): then \\([I^{-1}]_{11} = 1/I_{11}\\). Otherwise the bound with the nuisance unknown is strictly larger.",
+  "tags": [
+   "fisher information",
+   "cramer-rao bound"
+  ]
+ },
+ {
+  "id": "sign-information",
+  "level": 3,
+  "q": "You only learn the sign of \\(X - \\mu\\) for \\(X \\sim N(\\mu, \\sigma^2)\\). What share of the information about \\(\\mu\\) is left?",
+  "a": "\\(2/\\pi \\approx 64\\%\\): one cut at \\(\\mu\\) carries \\(4\\varphi(0)^2/\\sigma^2 = 2/(\\pi\\sigma^2)\\) against the full \\(1/\\sigma^2\\). The same \\(2/\\pi\\) is the efficiency of the median.",
+  "tags": [
+   "fisher information",
+   "asymptotic relative efficiency"
+  ]
+ },
+ {
+  "id": "censored-drop",
+  "level": 3,
+  "q": "Estimating a failure rate, you drop the units still running at the end. Which way is the estimate biased?",
+  "a": "Upwards. The survivors contributed time on test without failing; dropping them (or counting their times as failures) shrinks the exposure behind each failure.",
+  "tags": [
+   "censoring",
+   "bias"
+  ]
+ },
+ {
+  "id": "t-tails-median",
+  "level": 3,
+  "q": "For Student-t data with 3 degrees of freedom, which is more efficient, the mean or the median?",
+  "a": "The median, by a factor \\(16/\\pi^2 \\approx 1.62\\). Heavy tails inflate the mean's variance while the density at the centre stays high; the crossover is near 4.7 degrees of freedom.",
+  "tags": [
+   "robust statistics",
+   "asymptotic relative efficiency"
+  ]
+ }
+]

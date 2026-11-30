@@ -28,17 +28,26 @@ Options (keyword args on fn/cls):
              "unordered_deep" -> also sorts nested lists' order at the top level
     expected give the answer yourself instead of recording it from the reference. Pin textbook values
              this way: validation then fails if the reference solution disagrees with the known answer.
+    grade    name of a grader function in tests.py: grade(got, ctx) -> {"ok", "score", "summary", "checks"}.
+             Makes this a research test: there is no expected value, the grader judges the output instead
+             (out-of-sample, on hidden data it rebuilds from ctx). Python problems only.
+    ctx      JSON the grader receives with the output: a seed, a world id, thresholds. It stays in the server
+             and is never sent to the learner's process or the browser.
 """
 
 
 def _opts(d, kw):
     d["tag"] = kw.pop("tag", "Part 1")
     d["hidden"] = kw.pop("hidden", False)
-    for k in ("float", "rtol", "atol", "compare", "expected", "n"):
+    for k in ("float", "rtol", "atol", "compare", "expected", "n", "grade", "ctx"):
         if k in kw:
             d[k] = kw.pop(k)
     if kw:
         raise TypeError(f"unknown options: {sorted(kw)}")
+    if "ctx" in d and "grade" not in d:
+        raise TypeError("ctx= is only for research tests: give grade= too")
+    if "grade" in d and "expected" in d:
+        raise TypeError("a research test (grade=) has no expected value: its grader judges the output")
     return d
 
 

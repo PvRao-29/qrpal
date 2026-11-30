@@ -1,18 +1,36 @@
-"""How a result is compared with the expected value.
+"""How a result is compared with the expected value: the one definition of "equal" for every problem.
 
-canon, tolerance and same are copied from engine/harness.py, which grades a Python solution inside the solution's
-own process. A C++ solution is graded after its run by engine/cpp.py, with this copy, so that both languages share
-one definition of "equal". Keep the two in step: tools/validate.py fails if they drift apart.
+The learner's process (engine/harness.py for Python, the qrpal.hpp binary for C++) only records what the code
+returned; it never sees the expected values. Grading happens afterwards, in the server's process, with grade().
+
+    grade(r, t, mode)   sets r["status"] ("pass" / "fail", or "recorded" in record mode) and, for a class test,
+                        r["first_bad"], the index of the first op whose result differs
 """
 import json
 import math
 
 
+def _key(v):
+    """A total order on JSON values that sorts numbers by value (not by their text), so that an unordered list of
+    floats lines up element by element with the expected one before tolerances are applied."""
+    if v is None:
+        return (0, 0.0)
+    if isinstance(v, bool):
+        return (1, float(v))
+    if isinstance(v, (int, float)):
+        return (2, float(v))
+    if isinstance(v, str):
+        return (3, v)
+    if isinstance(v, list):
+        return (4, tuple(_key(x) for x in v))
+    return (5, json.dumps(v, sort_keys=True, default=repr))
+
+
 def canon(x, how):
     if how == "unordered" and isinstance(x, list):
-        return sorted(x, key=lambda v: json.dumps(v, sort_keys=True, default=repr))
+        return sorted(x, key=_key)
     if how == "unordered_deep" and isinstance(x, list):
-        return sorted((canon(v, how) for v in x), key=lambda v: json.dumps(v, sort_keys=True, default=repr))
+        return sorted((canon(v, how) for v in x), key=_key)
     return x
 
 
@@ -34,3 +52,42 @@ def same(a, b, tol):
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
     return a == b
+
+
+def equal(got, expected, how, tol):
+    """got == expected under the test's comparison mode and tolerance. For an unordered answer, sorting can still
+    pair elements wrongly when two of them are within tolerance of each other (pairs with nearly equal first
+    components), so a failed sorted comparison falls back to matching each expected element with an unused
+    equal one."""
+    a, b = canon(got, how), canon(expected, how)
+    if same(a, b, tol):
+        return True
+    if how in ("unordered", "unordered_deep") and tol and isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        used = [False] * len(a)
+        for y in b:
+            j = next((j for j, x in enumerate(a) if not used[j] and same(x, y, tol)), None)
+            if j is None:
+                return False
+            used[j] = True
+        return True
+    return False
+
+
+def grade(r, t, mode):
+    """Grade one recorded result r against test t (mode "test"), or mark it recorded (mode "record")."""
+    is_class = t["kind"] == "class"
+    if is_class:
+        r["first_bad"] = None
+    if mode == "record":
+        r["status"] = "recorded"
+        return
+    how, tol, got, expected = t.get("compare"), tolerance(t), r.get("got"), t["expected"]
+    if not is_class:
+        ok = equal(got, expected, how, tol)
+    else:   # one result per op: find the first that differs
+        got = got if isinstance(got, list) else []
+        n = len(expected) if isinstance(expected, list) else 0
+        r["first_bad"] = next((j for j in range(max(len(got), n)) if j >= len(got) or j >= n
+                               or not equal(got[j], expected[j], how, tol)), None)
+        ok = r["first_bad"] is None
+    r["status"] = "pass" if ok else "fail"

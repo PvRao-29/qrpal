@@ -1,4 +1,9 @@
-"""Signing trades from a merged quote-and-trade tape (the Lee-Ready procedure).
+"""Signing trades from a merged quote-and-trade tape: a simplified variant of the Lee-Ready procedure.
+
+It differs from Lee and Ready (1991) in two ways, both fixed by the statement: trades are compared with the quote
+prevailing now (they lagged quotes by five seconds), and a zero tick copies the previous trade's *label* (as in
+Max Dama's code) where the classical tick test uses the direction of the last *non-zero* price change. The two
+disagree when the quote moves between trades at the same price; see notes.md.
 
 One pass with three pieces of state: twice the prevailing mid (bid + ask, kept as a sum so that the comparison
 with 2 * price stays in integers), the previous trade's price, and the previous trade's label.

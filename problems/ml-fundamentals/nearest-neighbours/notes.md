@@ -41,6 +41,10 @@ with soft edges. The bandwidth \(h\) does the job of \(k\).
   first, with training statistics.
 - Sorting by distance alone and letting the sort decide ties arbitrarily.
 - Returning the weighted **sum** for the kernel, not the weighted mean.
+- Exponentiating the raw exponents. Far from the data every weight underflows to 0.0 and the ratio becomes 0/0,
+  although it is perfectly well defined. Subtract the smallest exponent from all of them first: the weights are
+  only needed up to a common factor, the largest becomes 1, and far away the answer tends to the nearest row's
+  target.
 
 ### Follow-ups an interviewer asks next
 - How do you choose \(k\) or \(h\)? (Cross-validation. Leave-one-out is cheap here: drop each point from its own
@@ -49,5 +53,5 @@ with soft edges. The bandwidth \(h\) does the job of \(k\).
   variance is far lower; with weak signals variance is what decides.)
 - What does the 1-nearest-neighbour rule look like in classification? (Each training point owns the region
   closer to it than to any other: a Voronoi tessellation.)
-- How would you avoid the `None`? (Subtract the smallest exponent from all of them before exponentiating. The
-  weights are only needed up to a common factor, and the limit is the nearest row's target.)
+- Where else does the same rescaling appear? (Softmax, mixture responsibilities, likelihood ratios: anywhere a ratio
+  of exponentials is needed, as in this topic's logistic and the statistics topic's EM problem.)

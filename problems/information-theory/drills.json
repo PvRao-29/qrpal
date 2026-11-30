@@ -1,0 +1,243 @@
+[
+ {
+  "id": "bits-nats",
+  "level": 1,
+  "q": "How do you convert between bits and nats, and which logarithm gives which?",
+  "a": "\\(\\log_2\\) gives bits, \\(\\ln\\) gives nats; 1 nat \\(= \\log_2 e \\approx 1.4427\\) bits, 1 bit \\(= \\ln 2 \\approx 0.693\\) nats. Every identity holds in either unit as long as you do not mix them.",
+  "tags": [
+   "entropy"
+  ]
+ },
+ {
+  "id": "entropy-def",
+  "level": 1,
+  "q": "Define entropy. What is the entropy of \\((1/2, 1/4, 1/4)\\) in bits?",
+  "a": "\\(H = -\\sum_x p(x)\\log_2 p(x)\\), the expected surprise \\(E[-\\log_2 p(X)]\\), with \\(0\\log 0 = 0\\). Here \\(\\tfrac12\\cdot 1 + 2\\cdot\\tfrac14\\cdot 2 = 1.5\\) bits.",
+  "tags": [
+   "entropy"
+  ]
+ },
+ {
+  "id": "entropy-range",
+  "level": 1,
+  "q": "What are the smallest and largest possible entropies on \\(m\\) outcomes, and which distributions attain them?",
+  "a": "0, for a certain outcome; \\(\\log_2 m\\), only for the uniform distribution (by Gibbs' inequality against the uniform: \\(\\log_2 m - H = D(p\\,\\|\\,\\text{uniform}) \\ge 0\\)).",
+  "tags": [
+   "entropy",
+   "maximum entropy"
+  ]
+ },
+ {
+  "id": "kl-def",
+  "level": 1,
+  "q": "Define the relative entropy \\(D(p\\,\\|\\,q)\\). When is it zero, and when is it infinite?",
+  "a": "\\(D(p\\,\\|\\,q) = \\sum_x p(x)\\log\\frac{p(x)}{q(x)} = E_p[\\log p(X) - \\log q(X)]\\), the expected log-likelihood ratio when \\(p\\) is true. Zero iff \\(p = q\\); infinite if \\(q(x) = 0\\) for some \\(x\\) with \\(p(x) > 0\\).",
+  "tags": [
+   "kl divergence"
+  ]
+ },
+ {
+  "id": "mi-def",
+  "level": 1,
+  "q": "Give three equivalent formulas for the mutual information \\(I(X;Y)\\).",
+  "a": "\\(D\\big(p(x,y)\\,\\|\\,p(x)p(y)\\big)\\); \\(H(Y) - H(Y\\mid X)\\); \\(H(X) + H(Y) - H(X,Y)\\). It is symmetric, \\(\\ge 0\\), and zero iff \\(X\\) and \\(Y\\) are independent.",
+  "tags": [
+   "mutual information"
+  ]
+ },
+ {
+  "id": "kraft",
+  "level": 1,
+  "q": "State Kraft's inequality. Can a prefix code have codeword lengths 1, 2, 2, 3?",
+  "a": "A binary prefix code with lengths \\(\\ell_i\\) exists iff \\(\\sum_i 2^{-\\ell_i} \\le 1\\). Here \\(\\tfrac12 + \\tfrac14 + \\tfrac14 + \\tfrac18 = 1.125 > 1\\): no.",
+  "tags": [
+   "source coding",
+   "huffman coding"
+  ]
+ },
+ {
+  "id": "capacity-def",
+  "level": 1,
+  "q": "What is a discrete memoryless channel, and what is its capacity?",
+  "a": "A matrix \\(W(y\\mid x)\\) of output probabilities for each input, applied independently at each use. The capacity is \\(\\max_r I(X;Y)\\) over input distributions \\(r\\): the most bits per use it can carry reliably.",
+  "tags": [
+   "channel capacity"
+  ]
+ },
+ {
+  "id": "doubling-rate-def",
+  "level": 1,
+  "q": "In a repeated bet, what is the doubling rate, and why is it the right objective?",
+  "a": "\\(W = E[\\log_2 S]\\), where \\(S\\) is the factor wealth is multiplied by per round. By the law of large numbers \\(\\tfrac1n\\log_2(\\text{wealth}_n) \\to W\\), so wealth grows like \\(2^{nW}\\): almost surely, the strategy with the larger \\(W\\) ends up ahead.",
+  "tags": [
+   "doubling rate",
+   "horse race"
+  ]
+ },
+ {
+  "id": "proper-def",
+  "level": 1,
+  "q": "What does it mean for a scoring rule to be strictly proper?",
+  "a": "If outcomes follow \\(p\\), the expected score is optimised only by reporting \\(q = p\\). An honest forecaster has no incentive to shade the report; log loss and the Brier score are both strictly proper.",
+  "tags": [
+   "scoring rules",
+   "log loss"
+  ]
+ },
+ {
+  "id": "gibbs-proof",
+  "level": 2,
+  "q": "Prove \\(D(p\\,\\|\\,q) \\ge 0\\) in one line.",
+  "a": "\\(-D = E_p\\big[\\log\\tfrac{q(X)}{p(X)}\\big] \\le \\log E_p\\big[\\tfrac{q(X)}{p(X)}\\big] = \\log\\sum_{p(x)>0} q(x) \\le \\log 1 = 0\\), by Jensen (log is concave). Equality needs \\(q/p\\) constant on the support, i.e. \\(q = p\\).",
+  "tags": [
+   "kl divergence"
+  ]
+ },
+ {
+  "id": "chain-rule",
+  "level": 2,
+  "q": "State the chain rules for entropy and for mutual information.",
+  "a": "\\(H(X,Y) = H(X) + H(Y\\mid X)\\), and \\(I(X; Y, Z) = I(X;Y) + I(X; Z\\mid Y)\\): information revealed in stages adds up, each stage counted given the earlier ones.",
+  "tags": [
+   "conditional mutual information",
+   "mutual information"
+  ]
+ },
+ {
+  "id": "zero-corr-info",
+  "level": 2,
+  "q": "\\(X\\) is uniform on \\(\\{-1, 0, 1\\}\\) and \\(Y = X^2\\). Correlation? Mutual information?",
+  "a": "\\(\\operatorname{Cov}(X, Y) = E[X^3] - E[X]E[X^2] = 0\\), so the correlation is 0. But \\(Y\\) is a function of \\(X\\): \\(I = H(Y) = H_2(1/3) = 0.918\\) bits.",
+  "tags": [
+   "mutual information"
+  ]
+ },
+ {
+  "id": "normal-entropy",
+  "level": 2,
+  "q": "What is the differential entropy of \\(N(\\mu, \\sigma^2)\\), and why does \\(\\mu\\) not appear?",
+  "a": "\\(h = \\tfrac12\\ln(2\\pi e\\sigma^2)\\) nats: \\(E[-\\ln f(X)] = \\tfrac12\\ln(2\\pi\\sigma^2) + E[(X-\\mu)^2]/(2\\sigma^2)\\). Shifting a density does not change it, so the mean cannot matter; rescaling by \\(c\\) adds \\(\\ln|c|\\).",
+  "tags": [
+   "bivariate normal",
+   "mutual information"
+  ]
+ },
+ {
+  "id": "huffman-greedy",
+  "level": 2,
+  "q": "Why does Huffman's algorithm merge the two least likely symbols first?",
+  "a": "Some optimal code has the two least likely symbols as siblings at the deepest level (swap them there otherwise; it cannot cost more). Merging them gives a smaller problem whose cost differs by exactly their total probability, so solving it optimally solves the original.",
+  "tags": [
+   "huffman coding"
+  ]
+ },
+ {
+  "id": "info-invariance",
+  "level": 2,
+  "q": "What happens to \\(I(X;Y)\\) if you replace \\(X\\) by \\(\\log X\\) or by its rank, and \\(Y\\) by \\(3Y + 1\\)?",
+  "a": "Nothing: mutual information is invariant under invertible transformations of each variable separately. Correlation is not. That is why rank or normal-score transforms are safe before estimating it.",
+  "tags": [
+   "mutual information",
+   "signal-to-noise"
+  ]
+ },
+ {
+  "id": "plugin-downward",
+  "level": 2,
+  "q": "Why is the plug-in entropy estimate biased downward?",
+  "a": "Entropy is a concave function of the probabilities and the empirical frequencies are unbiased for them, so by Jensen \\(E[H(\\hat p)] \\le H(E\\hat p) = H(p)\\). Sampling noise makes frequencies look less uniform than the truth, and unseen symbols contribute nothing.",
+  "tags": [
+   "plug-in estimator",
+   "entropy"
+  ]
+ },
+ {
+  "id": "log-not-mean",
+  "level": 2,
+  "q": "Why not choose bets to maximise expected wealth instead of expected log wealth?",
+  "a": "Expected wealth is maximised by staking everything on the best expected return each time; one loss then wipes you out, and repeated, ruin is almost certain. Long-run wealth is a product, and its typical growth is governed by \\(E[\\log S]\\), not \\(E[S]\\).",
+  "tags": [
+   "doubling rate",
+   "kelly criterion"
+  ]
+ },
+ {
+  "id": "kl-zero-support",
+  "level": 3,
+  "q": "You fit a model \\(q\\) by minimising \\(D(p_{\\text{data}}\\,\\|\\,q)\\) versus \\(D(q\\,\\|\\,p_{\\text{data}})\\). Which one is ruined by a \\(q\\) that is zero where the data have mass, and what does each tend to do?",
+  "a": "\\(D(p\\,\\|\\,q)\\) is infinite if \\(q = 0\\) where \\(p > 0\\), so it forces \\(q\\) to cover all the data (mass-covering; this is maximum likelihood). \\(D(q\\,\\|\\,p)\\) is infinite if \\(q\\) puts mass where \\(p\\) has none, so it prefers to sit on one mode (mode-seeking).",
+  "tags": [
+   "kl divergence"
+  ]
+ },
+ {
+  "id": "plugin-null",
+  "level": 3,
+  "q": "You bin a signal and next-day returns into 10 buckets each, have 1000 days, and the plug-in MI is 0.05 nats. Excited?",
+  "a": "No. Under independence the plug-in MI is about \\((r-1)(s-1)/(2n) = 81/2000 \\approx 0.04\\) nats. Compare with a permutation (or block-shuffled) null before believing anything, and use fewer bins.",
+  "tags": [
+   "plug-in estimator",
+   "mutual information"
+  ]
+ },
+ {
+  "id": "vol-clustering",
+  "level": 3,
+  "q": "Daily returns have essentially zero autocorrelation. Does that mean yesterday's return carries no information about today's?",
+  "a": "No. Volatility clusters: \\(|r_t|\\) and \\(|r_{t+1}|\\) are correlated, so \\(r_t\\) carries information about the distribution of \\(r_{t+1}\\) (its scale) even though not about its sign. Mutual information sees this; correlation does not.",
+  "tags": [
+   "mutual information",
+   "transfer entropy"
+  ]
+ },
+ {
+  "id": "te-own-past",
+  "level": 3,
+  "q": "Why does transfer entropy condition on the target's own past instead of just measuring \\(I(X_t; Y_{t+1})\\)?",
+  "a": "If \\(Y\\) is autocorrelated and \\(X_t\\) is correlated with \\(Y_t\\) at the same time, \\(X_t\\) predicts \\(Y_{t+1}\\) through \\(Y_t\\) with no lead at all. Conditioning on \\(Y\\)'s past removes that route and leaves what only \\(X\\) supplies.",
+  "tags": [
+   "transfer entropy",
+   "lead-lag"
+  ]
+ },
+ {
+  "id": "te-history",
+  "level": 3,
+  "q": "Why not use a history of 5 lags and 10 bins in a plug-in transfer entropy?",
+  "a": "The table then has \\(10^{5}\\cdot 10^{5}\\cdot 10\\) cells: almost all empty, the plug-in bias (of order cells over samples) dwarfs any signal, and the estimate measures the sample size, not a lead. Keep the state space small or use parametric (Gaussian, Granger) versions.",
+  "tags": [
+   "transfer entropy",
+   "plug-in estimator"
+  ]
+ },
+ {
+  "id": "zero-forecast",
+  "level": 3,
+  "q": "A model assigns probability 0 to an event, and it happens. What is its log loss on that observation, and its Brier score?",
+  "a": "Log loss \\(-\\ln 0 = \\infty\\): one confident mistake makes the average infinite. The Brier score is bounded (at most 2 for a categorical forecast). Log loss punishes overconfidence without limit, which is why probabilities are clipped away from 0 and 1 in practice.",
+  "tags": [
+   "log loss",
+   "brier score"
+  ]
+ },
+ {
+  "id": "base-rate-forecaster",
+  "level": 3,
+  "q": "A forecaster always predicts the long-run base rate. Is that forecast calibrated? Is it useful?",
+  "a": "Calibrated: whenever it says \\(\\bar o\\), the event happens a fraction \\(\\bar o\\) of the time. But it never separates one case from another (zero resolution), so its log loss is just the entropy of the base rate. Calibration is necessary, not sufficient.",
+  "tags": [
+   "scoring rules",
+   "log loss"
+  ]
+ },
+ {
+  "id": "uniform-not-optimal",
+  "level": 3,
+  "q": "Is the uniform input distribution always the one that achieves a channel's capacity?",
+  "a": "Not in general. For a symmetric channel (rows permutations of each other and equal column sums) it is. For an asymmetric channel such as the Z channel the optimal input favours the more reliable symbol, and in general you have to optimise, for example by Blahut-Arimoto.",
+  "tags": [
+   "channel capacity",
+   "blahut-arimoto"
+  ]
+ }
+]

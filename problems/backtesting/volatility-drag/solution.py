@@ -25,7 +25,8 @@ def annual_vol(returns, periods_per_year):
 
 
 def up_down_net(x):
-    return (1.0 + x) * (1.0 - x) - 1.0
+    # (1 + x)(1 - x) - 1 = -x^2. Written as the product it cancels for small x (x = 1e-6 keeps only ~4 digits).
+    return -x * x
 
 
 def geometric_mean_return(returns):

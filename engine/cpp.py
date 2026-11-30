@@ -21,7 +21,7 @@ import tempfile
 import threading
 import time
 
-from engine.compare import canon, same, tolerance
+from engine import compare
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INCLUDE = os.path.join(ROOT, "engine", "cpp")
@@ -254,7 +254,7 @@ def execute(code, pdir, tests, mode, timeout=20, extra=None, slots=None):
                 error = _stop_reason(status, stderr)
             r, stopped = {"i": k, "status": "tle" if timed_out else "error", "error": error}, True
         elif "status" not in r:
-            _grade(r, t, mode)
+            compare.grade(r, t, mode)
         stopped = stopped or k in crashed
         results.append(r)
     return {"results": results, "timed_out": timed_out, "elapsed": elapsed, "compile_s": compile_s}
@@ -271,19 +271,72 @@ def _stop_reason(status, stderr):
     return (stderr + "\n" if stderr else "") + reason
 
 
-def _grade(r, t, mode):
-    """Set r["status"] (and "first_bad" for a class test) from what the binary returned, as engine/harness.py does."""
-    is_class = t["kind"] == "class"
-    if is_class:
-        r["first_bad"] = None
-    if mode == "record":
-        r["status"] = "recorded"
-        return
-    how, tol, got, expected = t.get("compare"), tolerance(t), r.get("got"), t["expected"]
-    if not is_class:
-        ok = same(canon(got, how), canon(expected, how), tol)
-    else:   # one result per op: find the first that differs
-        r["first_bad"] = next((j for j, g in enumerate(got) if not isinstance(expected, list) or j >= len(expected)
-                               or not same(canon(g, how), canon(expected[j], how), tol)), None)
-        ok = r["first_bad"] is None
-    r["status"] = "pass" if ok else "fail"
+# ----------------------------------------------------------------------------- assembly
+
+ASM_FLAGS = ["-std=c++20", "-O2", "-S", "-fno-asynchronous-unwind-tables", "-fno-exceptions", "-w"]
+_LABEL = re.compile(r"^([A-Za-z_$][\w$.@]*):")
+_LOCAL = re.compile(r"^(\.?L|ltmp|lCPI|lJTI|_?OUTLINED_FUNCTION|GCC_except)")
+
+
+def _demangle(names):
+    """Demangled forms of mangled names, via c++filt when it is installed (else the names unchanged)."""
+    tool = shutil.which("c++filt") or shutil.which("llvm-cxxfilt")
+    if not tool or not names:
+        return {n: n for n in names}
+    try:
+        out = subprocess.run([tool], input="\n".join(names), capture_output=True, text=True, timeout=10).stdout.splitlines()
+    except (OSError, subprocess.TimeoutExpired):
+        return {n: n for n in names}
+    fixed = []
+    for n, d in zip(names, out):
+        if d == n and n.startswith("__Z"):      # macOS symbols carry one extra leading underscore
+            d = subprocess.run([tool], input=n[1:], capture_output=True, text=True, timeout=10).stdout.strip() or n
+        fixed.append(d)
+    return dict(zip(names, fixed)) if len(fixed) == len(names) else {n: n for n in names}
+
+
+def assembly(code):
+    """The optimised assembly of the learner's own functions (solution.cpp compiled on its own, -O2), one block per
+    function, without assembler directives. Library code (std::) is left out. Exceptions are switched off so
+    that unwinding tables don't drown the loops; a solution that needs them is reported as such."""
+    cc = compiler()
+    if cc is None:
+        return {"error": NO_COMPILER}
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "solution.cpp"), "w") as f:
+            f.write(code)
+        status, stderr = _compile(cc[0] + ASM_FLAGS + ["solution.cpp", "-o", "solution.s"], d)
+        if status is None:
+            return {"error": "Compilation took too long."}
+        if status != 0:
+            if "exceptions" in stderr:      # code that throws: compile again with exceptions on
+                status, stderr = _compile(cc[0] + [f for f in ASM_FLAGS if f != "-fno-exceptions"] + ["solution.cpp", "-o", "solution.s"], d)
+            if status != 0:
+                return {"compile_error": _diagnostics(stderr, d)}
+        text = open(os.path.join(d, "solution.s")).read()
+    blocks, curname = [], None
+    for line in text.splitlines():
+        m = _LABEL.match(line)
+        if m and not _LOCAL.match(m[1]):
+            curname = m[1]
+            blocks.append([curname, []])
+            continue
+        if curname is None:
+            continue
+        s = line.strip()
+        if not s or s.startswith((".", ";", "#", "@", "//")) and not s.startswith((".L", ".LBB")):
+            continue
+        if _LABEL.match(s) or not s.startswith("."):
+            blocks[-1][1].append(line.split(" ; ")[0].split(" # ")[0].rstrip() if not _LABEL.match(s) else s.split()[0])
+    names = _demangle([b[0] for b in blocks])
+    funcs = []
+    for raw, lines in blocks:
+        name = names.get(raw, raw)
+        head = name.split("(")[0]
+        if not lines or "std::" in head or head.lstrip("_").startswith(("GLOBAL", "cxx_global")) or raw.startswith("___cxx"):
+            continue
+        if len(lines) > 600:
+            lines = lines[:600] + [f"    ... ({len(lines) - 600} more lines)"]
+        funcs.append({"name": name, "symbol": raw, "asm": "\n".join(lines),
+                      "instructions": sum(1 for l in lines if l.startswith((" ", "\t")))})
+    return {"functions": funcs, "compiler": cc[1].splitlines()[0], "flags": " ".join(f for f in ASM_FLAGS if f != "-S")}

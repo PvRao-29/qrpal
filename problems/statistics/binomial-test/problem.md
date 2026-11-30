@@ -47,7 +47,9 @@ z_test_p_value(100, 60, 0.5) -> 0.0455003
 - Answers are checked to a relative tolerance of \(10^{-9}\). In the tests no outcome's probability falls
   within one part in \(10^{4}\) of the observed outcome's unless the two are exactly equal, so the slack
   above only ever catches true ties.
-- The z-scores in the tests are at most 4 in absolute value.
+- Some exact p-values are tiny (down to about \(10^{-298}\), still an ordinary double). They must come back as
+  that number, not as 0: watch for intermediate results that underflow even when the answer does not.
+- In the z-test follow-up the z-scores are at most 4 in absolute value.
 
 ### What the interviewer is probing
 - Can you state what a p-value is, precisely, before computing one?

@@ -20,6 +20,9 @@ def tests():
     for i, (n, k, p0) in enumerate(((30, 4, 0.25), (67, 30, 0.32), (54, 6, 0.24), (47, 35, 0.88))):
         t.append(fn(f"Skewed null, hidden #{i + 1}", "p_value", n, k, p0, hidden=True, **T))
     t.append(fn("Large n", "p_value", 500, 270, 0.5, hidden=True, **T))
+    # deep in the tail: the pmf is ~1e-298 (a normal double) while p0^k = 1e-400 underflows. Pinned from exact
+    # Fraction arithmetic (verify.py).
+    t.append(fn("Deep in the tail", "p_value", 500, 400, 0.1, expected=5.57751527821978e-298, hidden=True, **T))
 
     F = {"tag": "Follow-up"}
     t += [

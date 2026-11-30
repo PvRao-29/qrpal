@@ -1,0 +1,297 @@
+[
+ {
+  "id": "stars-bars",
+  "level": 1,
+  "q": "How many ordered ways are there to write \\(t\\) as a sum of \\(r\\) non-negative integers? Why?",
+  "a": "\\(\\binom{t+r-1}{r-1}\\): a solution is a row of \\(t\\) stars and \\(r - 1\\) bars, and choosing the bar positions fixes it. For positive parts, hand each part one unit first: \\(\\binom{t-1}{r-1}\\).",
+  "tags": [
+   "stars and bars"
+  ]
+ },
+ {
+  "id": "composition-vs-partition",
+  "level": 1,
+  "q": "What is the difference between a composition and a partition of \\(n\\)? How many compositions does \\(n\\) have?",
+  "a": "A composition is an ordered sum (\\(1+2 \\ne 2+1\\)), a partition an unordered one. Compositions: \\(2^{n-1}\\) (cut or not in each of the \\(n - 1\\) gaps). Partitions have no closed form: \\(4\\) has 8 compositions but 5 partitions.",
+  "tags": [
+   "partitions"
+  ]
+ },
+ {
+  "id": "catalan-family",
+  "level": 1,
+  "q": "Name three families of objects counted by the Catalan numbers, and the recursion they share.",
+  "a": "Balanced bracket strings, \\(\\pm1\\) paths that never go below 0, binary trees (also polygon triangulations). Cut each at its first return: \\(C_{n+1} = \\sum_{k=0}^{n}C_kC_{n-k}\\), giving 1, 1, 2, 5, 14, 42.",
+  "tags": [
+   "catalan numbers",
+   "lattice paths"
+  ]
+ },
+ {
+  "id": "burnside-statement",
+  "level": 1,
+  "q": "State Burnside's lemma.",
+  "a": "For a finite group \\(G\\) acting on a set \\(X\\), the number of orbits is \\(\\frac{1}{|G|}\\sum_{g\\in G}|\\mathrm{Fix}(g)|\\): the average number of points a group element leaves unchanged. It holds because each orbit contributes exactly \\(|G|\\) pairs (element, fixed point).",
+  "tags": [
+   "burnside's lemma",
+   "group actions"
+  ]
+ },
+ {
+  "id": "fixed-colourings",
+  "level": 1,
+  "q": "A symmetry permutes the \\(m\\) positions of an object in \\(c\\) cycles. How many \\(k\\)-colourings does it fix, and why?",
+  "a": "\\(k^c\\): a colouring is unchanged exactly when each cycle is a single colour, and the colours of different cycles are free.",
+  "tags": [
+   "polya enumeration",
+   "burnside's lemma"
+  ]
+ },
+ {
+  "id": "stirling-defs",
+  "level": 1,
+  "q": "What do the Stirling numbers \\(S(n,k)\\) (second kind) and \\(c(n,k)\\) (first kind, unsigned) count?",
+  "a": "\\(S(n,k)\\): partitions of an \\(n\\)-set into \\(k\\) non-empty unlabelled blocks. \\(c(n,k)\\): permutations of \\(n\\) elements with exactly \\(k\\) cycles. Summing over \\(k\\) gives the Bell number \\(B(n)\\) and \\(n!\\) respectively.",
+  "tags": [
+   "stirling numbers",
+   "set partitions"
+  ]
+ },
+ {
+  "id": "inversion-def",
+  "level": 1,
+  "q": "What is an inversion of a permutation, and what does the number of inversions measure?",
+  "a": "A pair of positions \\(i < j\\) with \\(\\sigma(i) > \\sigma(j)\\). It is the number of adjacent swaps bubble sort performs (each swap removes exactly one), and the number of discordant pairs against the sorted order.",
+  "tags": [
+   "inversions",
+   "permutation statistics"
+  ]
+ },
+ {
+  "id": "descent-runs",
+  "level": 1,
+  "q": "How are the descents of a sequence related to its increasing runs?",
+  "a": "A descent is a position \\(i\\) with \\(\\sigma(i) > \\sigma(i+1)\\); each descent ends a maximal increasing run, so \\(k\\) descents means exactly \\(k + 1\\) increasing runs.",
+  "tags": [
+   "eulerian numbers",
+   "permutation statistics"
+  ]
+ },
+ {
+  "id": "bezout-inverse",
+  "level": 1,
+  "q": "When does \\(a\\) have an inverse modulo \\(m\\), and how do you compute it?",
+  "a": "Exactly when \\(\\gcd(a, m) = 1\\). Extended Euclid gives \\(au + mv = 1\\), so \\(u \\bmod m\\) is the inverse. For a prime \\(m\\) you can also use Fermat: \\(a^{m-2}\\).",
+  "tags": [
+   "modular inverse",
+   "modular arithmetic"
+  ]
+ },
+ {
+  "id": "tableau-def",
+  "level": 1,
+  "q": "What is a standard Young tableau of shape \\((3, 1)\\)? How many are there?",
+  "a": "A filling of a row of 3 cells above a row of 1 cell (left-justified) with 1..4, increasing along rows and down columns. 1 is in the corner and the cell under it holds 2, 3 or 4: 3 tableaux (hook lengths 4, 2, 1, 1, and \\(4!/8 = 3\\)).",
+  "tags": [
+   "young tableaux",
+   "hook length formula"
+  ]
+ },
+ {
+  "id": "reflection-max",
+  "level": 2,
+  "q": "For a simple symmetric random walk, how does the reflection principle give \\(P(\\max_{k\\le n}S_k \\ge m)\\) for \\(m > 0\\)?",
+  "a": "Reflect each path after its first visit to \\(m\\): paths that reach \\(m\\) and end below \\(m\\) pair with paths ending above \\(m\\). So \\(P(\\max \\ge m) = P(S_n \\ge m) + P(S_n > m)\\).",
+  "tags": [
+   "reflection principle",
+   "random walk"
+  ]
+ },
+ {
+  "id": "ie-divisible",
+  "level": 2,
+  "q": "How many integers in \\(1..100\\) are divisible by none of 2, 3, 5?",
+  "a": "Inclusion-exclusion: \\(100 - (50 + 33 + 20) + (16 + 10 + 6) - 3 = 26\\). Each term counts multiples of a product of a set of the primes.",
+  "tags": [
+   "inclusion-exclusion"
+  ]
+ },
+ {
+  "id": "tetrahedron",
+  "level": 2,
+  "q": "How many ways are there to colour the 4 faces of a tetrahedron with \\(k\\) colours, up to rotation?",
+  "a": "The 12 rotations: identity (\\(k^4\\)), 8 turns about a vertex axis (two cycles, \\(k^2\\)), 3 half-turns about an edge axis (two 2-cycles, \\(k^2\\)). Burnside: \\((k^4 + 11k^2)/12\\); 5 for two colours.",
+  "tags": [
+   "burnside's lemma",
+   "group actions"
+  ]
+ },
+ {
+  "id": "matrix-power",
+  "level": 2,
+  "q": "How do you get \\(a_n \\bmod p\\) for \\(a_n = 3a_{n-1} - a_{n-2}\\) at \\(n = 10^{18}\\)?",
+  "a": "\\((a_n, a_{n-1})^\\top = M(a_{n-1}, a_{n-2})^\\top\\) with \\(M = \\begin{pmatrix}3 & -1\\\\ 1 & 0\\end{pmatrix}\\). Raise \\(M\\) to the power \\(n - 1\\) by repeated squaring (about 60 squarings), reducing every entry mod \\(p\\) (negative entries into \\(0..p-1\\)).",
+  "tags": [
+   "linear recurrences",
+   "matrix powers"
+  ]
+ },
+ {
+  "id": "gf-small-parts",
+  "level": 2,
+  "q": "What is the generating function for partitions of \\(n\\) into parts of size at most 3?",
+  "a": "\\(\\frac{1}{(1-x)(1-x^2)(1-x^3)}\\): one geometric series per allowed part size, \\(1/(1 - x^j) = 1 + x^j + x^{2j} + \\dots\\) choosing how many parts equal \\(j\\).",
+  "tags": [
+   "generating functions",
+   "partitions"
+  ]
+ },
+ {
+  "id": "egf-product",
+  "level": 2,
+  "q": "Why do labelled structures use exponential generating functions \\(\\sum a_n x^n/n!\\)?",
+  "a": "Combining a structure on \\(a\\) labels with one on \\(b\\) labels needs a choice of which \\(a\\) of the \\(a + b\\) labels go to the first: \\(\\binom{a+b}{a}\\). That is exactly the coefficient rule of the product of two EGFs.",
+  "tags": [
+   "exponential generating functions",
+   "labelled graphs"
+  ]
+ },
+ {
+  "id": "fixed-points-mean",
+  "level": 2,
+  "q": "Expected number of fixed points of a uniform random permutation of \\(n\\)? Its variance?",
+  "a": "Both 1 (for \\(n \\ge 2\\)). Indicators \\(I_i = [\\sigma(i) = i]\\) have mean \\(1/n\\), so the mean is 1. Each has variance \\(\\frac1n(1 - \\frac1n)\\), and each of the \\(n(n-1)\\) ordered pairs has covariance \\(\\frac{1}{n(n-1)} - \\frac1{n^2}\\): \\((1 - \\frac1n) + \\frac1n = 1\\).",
+  "tags": [
+   "indicators",
+   "permutation statistics"
+  ]
+ },
+ {
+  "id": "binom-mod-small",
+  "level": 2,
+  "q": "How do you compute \\(\\binom nk \\bmod p\\) for many queries with \\(n < p\\), \\(p\\) prime?",
+  "a": "Precompute \\(n!\\bmod p\\) and the inverse factorials (one Fermat inverse of \\(N!\\), then multiply down by \\(i\\)). Each query is \\(n!\\,(k!)^{-1}((n-k)!)^{-1}\\): \\(O(1)\\).",
+  "tags": [
+   "binomial coefficients",
+   "modular arithmetic"
+  ]
+ },
+ {
+  "id": "bitmask-zeta-cost",
+  "level": 2,
+  "q": "Summing \\(f\\) over all submasks of every mask of \\(b\\) bits: why is the naive cost \\(3^b\\), and what is the fast cost?",
+  "a": "Each element is in neither, in the mask only, or in both, so (mask, submask) pairs number \\(3^b\\). Processing one bit at a time (add the value with that bit cleared) costs \\(O(b\\,2^b)\\).",
+  "tags": [
+   "bitmask dp",
+   "subset sums"
+  ]
+ },
+ {
+  "id": "recursion-habit",
+  "level": 2,
+  "q": "What is the first move on an unfamiliar counting question?",
+  "a": "Compute \\(n = 1, 2, 3, 4\\) by hand, then look for how a size-\\(n\\) object decomposes into smaller ones (where the largest element sits, how it ends, the first return). Prove the recurrence from the decomposition; do not guess it from the numbers.",
+  "tags": [
+   "recursion"
+  ]
+ },
+ {
+  "id": "divide-by-group",
+  "level": 3,
+  "q": "Why is the number of necklaces of \\(n\\) beads in \\(k\\) colours not \\(k^n/n\\)?",
+  "a": "Colourings with a rotational symmetry (0101..., all one colour) have fewer than \\(n\\) distinct rotations, so their orbits are smaller and dividing undercounts them. \\(k^n/n\\) is not even an integer in general; Burnside averages fixed points instead.",
+  "tags": [
+   "necklaces",
+   "burnside's lemma"
+  ]
+ },
+ {
+  "id": "alternating-floats",
+  "level": 3,
+  "q": "You evaluate an inclusion-exclusion sum \\(\\sum_j(-1)^j\\binom{200}{j}(1 - j/200)^m\\) in floating point and get \\(-3 \\times 10^{40}\\). What went wrong?",
+  "a": "Catastrophic cancellation: the terms reach \\(\\binom{200}{100} \\approx 10^{59}\\) while the answer is at most 1, so rounding errors of \\(10^{43}\\) swamp it. Use exact integers, or a method whose terms are all positive (a DP over the process).",
+  "tags": [
+   "inclusion-exclusion",
+   "numerical stability"
+  ]
+ },
+ {
+  "id": "touch-vs-cross",
+  "level": 3,
+  "q": "Paths that never touch \\(y = x + 1\\) versus paths that never cross the diagonal \\(y = x\\): same thing?",
+  "a": "Yes for lattice paths: crossing \\(y = x\\) means reaching \\(y = x + 1\\). But \"never touch \\(y = x\\)\" (except at the start) is stricter by one level. Decide which line the reflection uses, and test on a 2 x 2 grid.",
+  "tags": [
+   "reflection principle",
+   "lattice paths"
+  ]
+ },
+ {
+  "id": "cycle-lemma-why",
+  "level": 3,
+  "q": "Why does reflection fail for \"A always has more than twice B's votes\", and what replaces it?",
+  "a": "With steps \\(+1\\) and \\(-2\\) a reflected path is not a path of the same kind, so bad paths do not pair off. The cycle lemma (count rotations whose partial sums stay positive) works for any such step sizes.",
+  "tags": [
+   "cycle lemma",
+   "ballot problem"
+  ]
+ },
+ {
+  "id": "dependent-indicators",
+  "level": 3,
+  "q": "You write a count as \\(\\sum_i I_i\\) and the indicators each have probability 1/2. Is the variance \\(n/4\\)?",
+  "a": "Only if they are uncorrelated. Neighbouring descents, or inversion pairs that share an element, are correlated, and with \\(O(n)\\) or \\(O(n^3)\\) such pairs the covariance terms change the variance at the same order as the diagonal terms. Work out the covariance of one overlapping pair before adding.",
+  "tags": [
+   "indicators",
+   "permutation statistics"
+  ]
+ },
+ {
+  "id": "lucas-why",
+  "level": 3,
+  "q": "Why can't you compute \\(\\binom{n}{k} \\bmod p\\) as \\(n!\\,(k!)^{-1}((n-k)!)^{-1}\\) when \\(n \\ge p\\)?",
+  "a": "Then \\(p\\) divides \\(n!\\) (and possibly \\(k!\\)), and a multiple of \\(p\\) has no inverse mod \\(p\\): the formula reads \\(0 \\cdot 0^{-1}\\). The fix works digit by digit in base \\(p\\) (Lucas), or tracks powers of \\(p\\) separately.",
+  "tags": [
+   "lucas theorem",
+   "modular arithmetic"
+  ]
+ },
+ {
+  "id": "greedy-change",
+  "level": 3,
+  "q": "Does paying with the largest coin first always use the fewest coins?",
+  "a": "No. With coins 1, 3, 4 and amount 6, greedy pays 4 + 1 + 1 (three coins) but 3 + 3 uses two. Greedy is optimal for canonical systems like US coins; in general use a DP over amounts.",
+  "tags": [
+   "dynamic programming"
+  ]
+ },
+ {
+  "id": "rsk-identity",
+  "level": 3,
+  "q": "Why is \\(\\sum_{\\lambda \\vdash n}(f^\\lambda)^2 = n!\\)?",
+  "a": "Robinson-Schensted maps each permutation bijectively to a pair of standard tableaux of the same shape (insertion and recording tableaux), so permutations are counted by summing \\((f^\\lambda)^2\\) over shapes.",
+  "tags": [
+   "young tableaux",
+   "pattern avoidance"
+  ]
+ },
+ {
+  "id": "kendall-inversions",
+  "level": 3,
+  "q": "How is Kendall's tau between two rankings related to inversions?",
+  "a": "Order the items by the first ranking and read the second: discordant pairs are the inversions \\(I\\) of that permutation, and \\(\\tau = 1 - 4I/(n(n-1))\\). Under independence the permutation is uniform, which gives tau's exact null distribution.",
+  "tags": [
+   "inversions",
+   "permutation statistics"
+  ]
+ },
+ {
+  "id": "all-minus-disconnected",
+  "level": 3,
+  "q": "If \\(C(x)\\) is the exponential generating function of connected labelled structures, what counts the structures that are sets of them, and how do you go back?",
+  "a": "\\(\\exp(C(x))\\) (the exponential formula): a structure is a set of connected pieces on disjoint label sets. Going back is a logarithm, or, without series, condition on the piece containing label 1, which makes the decomposition unique.",
+  "tags": [
+   "labelled graphs",
+   "exponential generating functions"
+  ]
+ }
+]

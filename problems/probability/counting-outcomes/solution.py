@@ -22,13 +22,21 @@ Time O(1), space O(1).
 """
 
 
+import math
+
+
 def prob_sum(sides: int, total: int) -> float:
     ways = sides - abs(total - (sides + 1))
     return max(0, ways) / (sides * sides)
 
 
 def prob_at_least_one(p: float, n: int) -> float:
-    return 1.0 - (1.0 - p) ** n
+    # 1 - (1 - p)^n written so that a tiny p keeps its digits: 1 - (1 - 1e-12)^3 in floats keeps only about 4.
+    if n == 0:
+        return 0.0
+    if p >= 1.0:
+        return 1.0
+    return -math.expm1(n * math.log1p(-p))
 
 
 def prob_union(pa: float, pb: float, pab: float) -> float:

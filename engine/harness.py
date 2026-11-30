@@ -5,9 +5,9 @@ usage: python3 -I harness.py <solution.py> <job.json> <out.jsonl>
 job.json = {"mode": "test" | "record" | "bench", "tests": [spec, ...], "budget": seconds}
 
 Writes one JSON line per test, so partial results survive a timeout.
-  test   -> compares with spec["expected"]
-  record -> just records outputs (used to generate expected values from reference solutions)
-  bench  -> measures time and peak memory per spec (used by the complexity view)
+  test, record -> record what the code returned. The specs carry no expected values: the server grades the
+                  outputs afterwards (engine/compare.py), outside this process.
+  bench        -> measures time and peak memory per spec (used by the complexity view)
 """
 import contextlib
 import gc
@@ -88,34 +88,6 @@ def norm(x):
     return x
 
 
-def canon(x, how):
-    if how == "unordered" and isinstance(x, list):
-        return sorted(x, key=lambda v: json.dumps(v, sort_keys=True, default=repr))
-    if how == "unordered_deep" and isinstance(x, list):
-        return sorted((canon(v, how) for v in x), key=lambda v: json.dumps(v, sort_keys=True, default=repr))
-    return x
-
-
-def tolerance(t):
-    """(rel, abs) tolerance for a test's numbers, or None for exact comparison.
-    float=True -> (1e-6, 1e-6); rtol= / atol= set them explicitly (a missing one defaults to 1e-6 / 1e-12)."""
-    if "rtol" in t or "atol" in t:
-        return (t.get("rtol", 1e-6), t.get("atol", 1e-12))
-    return (1e-6, 1e-6) if t.get("float") else None
-
-
-def same(a, b, tol):
-    if isinstance(a, bool) or isinstance(b, bool):
-        return a is b if isinstance(a, bool) and isinstance(b, bool) else False
-    if tol and isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        return math.isclose(a, b, rel_tol=tol[0], abs_tol=tol[1])
-    if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
-    if isinstance(a, dict) and isinstance(b, dict):
-        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
-    return a == b
-
-
 def fresh(x):
     return json.loads(json.dumps(x))
 
@@ -140,17 +112,15 @@ def build(t):
 
 
 def run_test(i, t):
+    """Run one test and record what the code returned. Grading happens in the server (engine/compare.py), so
+    the expected values are never in this process."""
     res = {"i": i}
     buf = io.StringIO()
     t0 = time.perf_counter()
     try:
         with contextlib.redirect_stdout(buf):
-            how, tol = t.get("compare"), tolerance(t)
             if t["kind"] == "function":
-                got = norm(build(t)())
-                res["got"] = got
-                if mode == "test":
-                    ok = same(canon(got, how), canon(t["expected"], how), tol)
+                res["got"] = norm(build(t)())
             else:
                 cls = getattr(mod, t["cls"], None)
                 if cls is None:
@@ -158,16 +128,11 @@ def run_test(i, t):
                 obj = cls(*fresh(t["init"]))
                 got = []
                 res["got"] = got
-                ok, first_bad = True, None
-                for j, (m, a) in enumerate(fresh(t["ops"])):
+                for m, a in fresh(t["ops"]):
                     if not hasattr(obj, m):
                         raise AttributeError(f"'{t['cls']}' has no method '{m}'")
-                    r = norm(getattr(obj, m)(*a))
-                    got.append(r)
-                    if mode == "test" and ok and not same(canon(r, how), canon(t["expected"][j], how), tol):
-                        ok, first_bad = False, j
-                res["first_bad"] = first_bad
-        res["status"] = "recorded" if mode == "record" else ("pass" if ok else "fail")
+                    got.append(norm(getattr(obj, m)(*a)))
+        res["status"] = "recorded"
     except RecursionError:
         res.update(status="error", error="RecursionError: maximum recursion depth exceeded\n" + clean_tb()[-1500:])
     except BaseException:

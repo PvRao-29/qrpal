@@ -43,6 +43,11 @@ Some tests have thousands of flips per session. Then \(\theta^{h}(1-\theta)^{n-h
 both coins and the posterior becomes \(0/0\). The posterior only depends on the *ratio* of the two
 likelihoods; compute it from logarithms.
 
+A second regime is also tested: one coin explains **every** session far better than the other. The other coin's
+responsibilities are then all astronomically small, yet its update is a ratio of weighted sums and is perfectly
+well defined (with a single session it is just that session's \(h/n\)). Return it; a division by zero is a wrong
+answer.
+
 ### Follow-up: is it getting better, and an unknown mix
 **(a)** Return the log-likelihood of the observed data: the natural log of the probability of the recorded
 head counts, with each session's count being binomial under its coin (**include** the binomial coefficient)

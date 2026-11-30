@@ -49,6 +49,8 @@ With \(m = n - 1\) pairs and residuals \(e_t = x_t - \hat c - \hat\phi\,x_{t-1}\
   standard errors \(\hat\phi\) sits below the random-walk value 1.
 
 Both return `None` when `fit_ar1` does, and also when \(n < 4\) (no degrees of freedom left).
+`mean_reversion_t` also returns `None` when the fit is perfect (every residual is zero): the standard error is
+then zero and the ratio is undefined.
 
 ```
 residual_sd([1, 2, 2, 3])        -> 0.7071067811865476     # residuals 0, -0.5, 0.5; sqrt(0.5 / 1)

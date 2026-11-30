@@ -57,7 +57,7 @@ independent, the chance of a dry weekend would be \(0.6 \times 0.3 = 0.18\). Wit
 can say is that it lies somewhere between 0 and 0.3.
 
 ### Constraints
-- \(1 \le\) `sides` \(\le 1000\); `total` is any integer. \(0 \le p \le 1\) and \(0 \le n \le 1000\); with
+- \(1 \le\) `sides` \(\le 1000\); `total` is any integer. \(0 \le p \le 1\) and \(0 \le n \le 1000\) (some tests use a tiny \(p\), such as \(10^{-12}\): keep its digits); with
   \(n = 0\) there is nothing to succeed, so the answer is 0.
 - The follow-up inputs are always consistent (they come from real events), and all probabilities are in \([0, 1]\).
 - Answers are checked to a relative tolerance of \(10^{-9}\), with an absolute floor of \(10^{-12}\) for

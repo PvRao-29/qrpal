@@ -38,4 +38,9 @@ def tests():
         x = round(min(0.95, max(0.05, k / n + rng.uniform(-0.12, 0.12))), 3)
         t.append(fn(f"Follow-up: random credible mass #{i + 1}", "credible_mass_above", rng.randint(1, 5),
                     rng.randint(1, 5), k, n, x, hidden=True, **F, **T))
+    # A strong prior: N = A + B - 1 is in the thousands, so C(N, j) alone overflows a double.
+    t.append(fn("Follow-up: strong symmetric prior", "credible_mass_above", 2000, 2000, 10, 20, 0.5,
+                expected=0.5, hidden=True, **F, **T))           # Beta(2010, 2010) is symmetric about 1/2
+    t.append(fn("Follow-up: strong lopsided prior", "credible_mass_above", 3000, 1000, 40, 100, 0.74,
+                expected=0.5868639249835031, hidden=True, **F, **T))    # exact integer arithmetic, verify.py
     return t

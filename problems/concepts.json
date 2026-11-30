@@ -1,0 +1,1341 @@
+[
+ {
+  "id": "counting",
+  "name": "Counting and combinatorics",
+  "home": "math-toolkit",
+  "tags": [
+   "counting",
+   "binomial coefficients",
+   "stars and bars",
+   "combinatorics",
+   "inclusion-exclusion",
+   "derangements",
+   "ballot problem",
+   "generating functions",
+   "rook polynomials"
+  ]
+ },
+ {
+  "id": "lattice-paths",
+  "name": "Lattice paths and Catalan objects",
+  "home": "combinatorics",
+  "tags": [
+   "lattice paths",
+   "catalan numbers",
+   "cycle lemma",
+   "bijections"
+  ]
+ },
+ {
+  "id": "symmetry-counting",
+  "name": "Counting under symmetry (Burnside, Pólya)",
+  "home": "combinatorics",
+  "tags": [
+   "burnside's lemma",
+   "polya enumeration",
+   "group actions",
+   "necklaces"
+  ]
+ },
+ {
+  "id": "recurrences",
+  "name": "Recurrences, tilings and partitions",
+  "home": "combinatorics",
+  "tags": [
+   "linear recurrences",
+   "tilings",
+   "josephus",
+   "partitions"
+  ]
+ },
+ {
+  "id": "permutation-stats",
+  "name": "Permutation statistics and tableaux",
+  "home": "combinatorics",
+  "tags": [
+   "permutation statistics",
+   "stirling numbers",
+   "surjections",
+   "set partitions",
+   "inversions",
+   "eulerian numbers",
+   "pattern avoidance",
+   "young tableaux",
+   "hook length formula"
+  ]
+ },
+ {
+  "id": "labelled-structures",
+  "name": "Labelled trees and graphs",
+  "home": "combinatorics",
+  "tags": [
+   "cayley's formula",
+   "prufer codes",
+   "labelled graphs",
+   "exponential generating functions"
+  ]
+ },
+ {
+  "id": "series-approx",
+  "name": "Series, Taylor and approximation",
+  "home": "math-toolkit",
+  "tags": [
+   "series",
+   "geometric series",
+   "taylor series",
+   "approximation",
+   "discounting",
+   "exponentials"
+  ]
+ },
+ {
+  "id": "compounding",
+  "name": "Compounding and log returns",
+  "home": "math-toolkit",
+  "tags": [
+   "compounding",
+   "log returns",
+   "geometric mean",
+   "annualisation",
+   "returns"
+  ]
+ },
+ {
+  "id": "constrained-opt",
+  "name": "Constrained optimisation (Lagrange, KKT)",
+  "home": "math-toolkit",
+  "tags": [
+   "lagrange multipliers",
+   "kkt",
+   "optimisation",
+   "inequalities"
+  ]
+ },
+ {
+  "id": "root-finding",
+  "name": "Root finding and numerical methods",
+  "home": "math-toolkit",
+  "tags": [
+   "root finding",
+   "newton's method",
+   "numerical methods",
+   "integration",
+   "numerical integration",
+   "brent's method"
+  ]
+ },
+ {
+  "id": "number-theory",
+  "name": "Number theory and bits",
+  "home": "math-toolkit",
+  "tags": [
+   "number theory",
+   "factorials",
+   "modular arithmetic",
+   "bit manipulation",
+   "powers of two",
+   "information",
+   "encoding",
+   "chinese remainder theorem",
+   "modular inverse",
+   "lucas theorem"
+  ]
+ },
+ {
+  "id": "conditional-prob",
+  "name": "Conditional probability and Bayes",
+  "home": "probability",
+  "tags": [
+   "conditional probability",
+   "bayes",
+   "base rates",
+   "odds",
+   "law of total probability",
+   "independence"
+  ]
+ },
+ {
+  "id": "symmetry",
+  "name": "Symmetry and complements",
+  "home": "probability",
+  "tags": [
+   "symmetry",
+   "complement",
+   "exchangeability"
+  ]
+ },
+ {
+  "id": "continuous-prob",
+  "name": "Continuous and geometric probability",
+  "home": "probability",
+  "tags": [
+   "uniform",
+   "geometric probability",
+   "irwin-hall",
+   "integral equation",
+   "convolution"
+  ]
+ },
+ {
+  "id": "order-stats",
+  "name": "Order statistics",
+  "home": "probability",
+  "tags": [
+   "order statistics"
+  ]
+ },
+ {
+  "id": "normal",
+  "name": "The normal distribution",
+  "home": "probability",
+  "tags": [
+   "normal distribution",
+   "normal approximation",
+   "bivariate normal",
+   "moments"
+  ]
+ },
+ {
+  "id": "linearity",
+  "name": "Linearity of expectation and indicators",
+  "home": "expectation",
+  "tags": [
+   "linearity of expectation",
+   "indicators",
+   "expectation",
+   "expected value",
+   "tail sums",
+   "coupon collector",
+   "geometric waits",
+   "poisson binomial",
+   "runs",
+   "cards",
+   "dice"
+  ]
+ },
+ {
+  "id": "first-step",
+  "name": "First-step analysis and recursion",
+  "home": "expectation",
+  "tags": [
+   "first-step analysis",
+   "recursion",
+   "renewal",
+   "fixed point",
+   "pattern waiting time"
+  ]
+ },
+ {
+  "id": "optimal-stopping",
+  "name": "Optimal stopping and backward induction",
+  "home": "expectation",
+  "tags": [
+   "optimal stopping",
+   "backward induction",
+   "games",
+   "strategy",
+   "binomial tree",
+   "replication"
+  ]
+ },
+ {
+  "id": "dynamic-programming",
+  "name": "Dynamic programming",
+  "home": "algorithms",
+  "tags": [
+   "dynamic programming",
+   "divide and conquer",
+   "prefix sums",
+   "bitmask dp",
+   "subset sums"
+  ]
+ },
+ {
+  "id": "markov",
+  "name": "Markov chains",
+  "home": "markov-chains",
+  "tags": [
+   "markov chain",
+   "transition matrix",
+   "absorbing states",
+   "stationary distribution",
+   "matrix powers",
+   "linear system",
+   "return time",
+   "mixing"
+  ]
+ },
+ {
+  "id": "random-walk",
+  "name": "Random walks, ruin and reflection",
+  "home": "markov-chains",
+  "tags": [
+   "random walk",
+   "gambler's ruin",
+   "reflection principle",
+   "brownian motion",
+   "hitting time"
+  ]
+ },
+ {
+  "id": "martingale",
+  "name": "Martingales and stopping times",
+  "home": "markov-chains",
+  "tags": [
+   "martingale",
+   "stopping time"
+  ]
+ },
+ {
+  "id": "distributions",
+  "name": "Standard distributions",
+  "home": "statistics",
+  "tags": [
+   "binomial",
+   "poisson",
+   "exponential",
+   "distributions",
+   "beta distribution"
+  ]
+ },
+ {
+  "id": "mle",
+  "name": "Maximum likelihood and estimation",
+  "home": "statistics",
+  "tags": [
+   "maximum likelihood",
+   "estimation",
+   "bias",
+   "expectation-maximisation",
+   "mixture",
+   "method of moments",
+   "map estimate",
+   "censoring"
+  ]
+ },
+ {
+  "id": "bayesian",
+  "name": "Bayesian updating",
+  "home": "statistics",
+  "tags": [
+   "bayesian",
+   "posterior",
+   "prediction"
+  ]
+ },
+ {
+  "id": "testing",
+  "name": "Hypothesis tests and p-values",
+  "home": "statistics",
+  "tags": [
+   "hypothesis test",
+   "p-value",
+   "significance",
+   "sample size",
+   "sequential test",
+   "likelihood ratio",
+   "permutation test",
+   "sign-flip test"
+  ]
+ },
+ {
+  "id": "intervals",
+  "name": "Standard errors and confidence intervals",
+  "home": "statistics",
+  "tags": [
+   "standard error",
+   "standard errors",
+   "confidence interval",
+   "t-statistic",
+   "fisher transformation",
+   "degrees of freedom",
+   "coverage"
+  ]
+ },
+ {
+  "id": "asymptotics",
+  "name": "Asymptotic approximations: delta method, Slutsky, Edgeworth",
+  "home": "resampling",
+  "tags": [
+   "delta method",
+   "slutsky",
+   "edgeworth expansion",
+   "cornish-fisher"
+  ]
+ },
+ {
+  "id": "bootstrap",
+  "name": "Bootstrap and jackknife",
+  "home": "resampling",
+  "tags": [
+   "bootstrap",
+   "jackknife"
+  ]
+ },
+ {
+  "id": "monte-carlo",
+  "name": "Monte Carlo error and simulation size",
+  "home": "resampling",
+  "tags": [
+   "monte carlo"
+  ]
+ },
+ {
+  "id": "efficiency",
+  "name": "Fisher information and efficiency",
+  "home": "estimation",
+  "tags": [
+   "fisher information",
+   "cramer-rao bound",
+   "observed information",
+   "asymptotic relative efficiency",
+   "robust statistics"
+  ]
+ },
+ {
+  "id": "sufficiency",
+  "name": "Sufficiency and exponential families",
+  "home": "estimation",
+  "tags": [
+   "sufficient statistic",
+   "exponential family",
+   "rao-blackwell"
+  ]
+ },
+ {
+  "id": "test-design",
+  "name": "Optimal tests, power and repeated looks",
+  "home": "estimation",
+  "tags": [
+   "neyman-pearson",
+   "power",
+   "wilks theorem",
+   "score test",
+   "optional stopping",
+   "group sequential"
+  ]
+ },
+ {
+  "id": "multiple-testing",
+  "name": "Multiple testing and selection",
+  "home": "statistics",
+  "tags": [
+   "multiple testing",
+   "false discovery rate"
+  ]
+ },
+ {
+  "id": "variance",
+  "name": "Variance, covariance and decomposition",
+  "home": "statistics",
+  "tags": [
+   "variance",
+   "covariance",
+   "law of total variance",
+   "weights",
+   "online algorithm",
+   "units"
+  ]
+ },
+ {
+  "id": "correlation",
+  "name": "Correlation and rank correlation",
+  "home": "statistics",
+  "tags": [
+   "correlation",
+   "rank correlation",
+   "conditional distribution"
+  ]
+ },
+ {
+  "id": "linear-systems",
+  "name": "Linear systems and elimination",
+  "home": "linear-algebra",
+  "tags": [
+   "linear systems",
+   "elimination",
+   "pivoting",
+   "determinant",
+   "rank",
+   "vectors",
+   "dot product",
+   "matrix product",
+   "trace",
+   "tridiagonal",
+   "sherman-morrison"
+  ]
+ },
+ {
+  "id": "projection",
+  "name": "Projection and least squares geometry",
+  "home": "linear-algebra",
+  "tags": [
+   "projection",
+   "least squares",
+   "orthogonality",
+   "qr",
+   "qr decomposition",
+   "pseudo-inverse",
+   "hat matrix",
+   "leverage"
+  ]
+ },
+ {
+  "id": "eigen",
+  "name": "Eigenvalues, PCA and power iteration",
+  "home": "linear-algebra",
+  "tags": [
+   "eigenvalues",
+   "pca",
+   "power iteration",
+   "jacobi rotations",
+   "rank one",
+   "singular values"
+  ]
+ },
+ {
+  "id": "psd",
+  "name": "Covariance matrices, Cholesky, PSD",
+  "home": "linear-algebra",
+  "tags": [
+   "cholesky",
+   "positive semidefinite",
+   "correlation matrix",
+   "quadratic form",
+   "simulation",
+   "alternating projections"
+  ]
+ },
+ {
+  "id": "matrix-calculus",
+  "name": "Matrix calculus",
+  "home": "linear-algebra",
+  "tags": [
+   "matrix calculus",
+   "linear algebra"
+  ]
+ },
+ {
+  "id": "random-matrix",
+  "name": "Random matrices and noise eigenvalues",
+  "home": "high-dim-stats",
+  "tags": [
+   "marchenko-pastur",
+   "random matrix theory",
+   "eigenvalue clipping"
+  ]
+ },
+ {
+  "id": "stein-shrinkage",
+  "name": "Shrinkage in high dimensions (James-Stein, Ledoit-Wolf)",
+  "home": "high-dim-stats",
+  "tags": [
+   "james-stein",
+   "noncentral chi-square",
+   "poisson mixture",
+   "ledoit-wolf",
+   "covariance shrinkage"
+  ]
+ },
+ {
+  "id": "estimated-covariance",
+  "name": "Estimated covariance: error and structure",
+  "home": "high-dim-stats",
+  "tags": [
+   "estimation error",
+   "wishart",
+   "factor model",
+   "woodbury"
+  ]
+ },
+ {
+  "id": "ols",
+  "name": "OLS and its inference",
+  "home": "regression",
+  "tags": [
+   "ols",
+   "normal equations",
+   "residuals",
+   "intercept",
+   "r-squared",
+   "regression"
+  ]
+ },
+ {
+  "id": "regression-pitfalls",
+  "name": "Regression pitfalls (OVB, collinearity, measurement error)",
+  "home": "regression",
+  "tags": [
+   "omitted variable bias",
+   "measurement error",
+   "frisch-waugh",
+   "multicollinearity",
+   "vif",
+   "suppressor",
+   "regression to the mean"
+  ]
+ },
+ {
+  "id": "robust-se",
+  "name": "Robust and HAC standard errors",
+  "home": "regression",
+  "tags": [
+   "robust standard errors",
+   "heteroskedasticity",
+   "newey-west"
+  ]
+ },
+ {
+  "id": "conditioning",
+  "name": "Conditioning and numerical stability",
+  "home": "regression",
+  "tags": [
+   "conditioning",
+   "numerical stability",
+   "condition number"
+  ]
+ },
+ {
+  "id": "regularisation",
+  "name": "Shrinkage and regularisation",
+  "home": "ml-fundamentals",
+  "tags": [
+   "ridge",
+   "lasso",
+   "shrinkage",
+   "regularisation",
+   "sparsity",
+   "bias-variance",
+   "mean squared error",
+   "effective degrees of freedom"
+  ]
+ },
+ {
+  "id": "cross-validation",
+  "name": "Cross-validation and leakage",
+  "home": "ml-fundamentals",
+  "tags": [
+   "cross-validation",
+   "leakage",
+   "model selection",
+   "out-of-sample",
+   "standardisation",
+   "walk-forward",
+   "backtest paths"
+  ]
+ },
+ {
+  "id": "gradient-methods",
+  "name": "Gradient methods and convexity",
+  "home": "ml-fundamentals",
+  "tags": [
+   "gradient descent",
+   "momentum",
+   "convexity",
+   "coordinate descent",
+   "logistic regression",
+   "quasi-newton",
+   "line search",
+   "golden section"
+  ]
+ },
+ {
+  "id": "trees-knn",
+  "name": "Trees, boosting and neighbours",
+  "home": "ml-fundamentals",
+  "tags": [
+   "trees",
+   "boosting",
+   "nearest neighbours",
+   "kernel",
+   "features",
+   "variance reduction"
+  ]
+ },
+ {
+  "id": "ar-models",
+  "name": "Autoregressive models and stationarity",
+  "home": "time-series",
+  "tags": [
+   "ar(1)",
+   "ar(p)",
+   "yule-walker",
+   "pacf",
+   "stationarity",
+   "unit root",
+   "autocorrelation",
+   "autocovariance",
+   "difference equation"
+  ]
+ },
+ {
+  "id": "smoothing",
+  "name": "Exponential smoothing and online estimation",
+  "home": "time-series",
+  "tags": [
+   "ema",
+   "exponential weighting",
+   "smoothing",
+   "online algorithms",
+   "rolling window",
+   "running sums",
+   "normalisation",
+   "running aggregates"
+  ]
+ },
+ {
+  "id": "volatility",
+  "name": "Volatility estimation and scaling",
+  "home": "time-series",
+  "tags": [
+   "volatility",
+   "garch",
+   "volatility scaling",
+   "variance ratio"
+  ]
+ },
+ {
+  "id": "kalman",
+  "name": "Latent-state estimation (Kalman filtering)",
+  "home": "time-series",
+  "tags": [
+   "kalman filter",
+   "signal extraction"
+  ]
+ },
+ {
+  "id": "mean-reversion",
+  "name": "Mean reversion and pairs",
+  "home": "time-series",
+  "tags": [
+   "mean reversion",
+   "pairs trading"
+  ]
+ },
+ {
+  "id": "signal-eval",
+  "name": "Evaluating a forecast",
+  "home": "time-series",
+  "tags": [
+   "forecasting",
+   "signal evaluation",
+   "look-ahead"
+  ]
+ },
+ {
+  "id": "cointegration",
+  "name": "Cointegration and hedge ratios",
+  "home": "stat-arb",
+  "tags": [
+   "cointegration",
+   "johansen",
+   "hedge ratio",
+   "total least squares",
+   "distance method"
+  ]
+ },
+ {
+  "id": "ou-process",
+  "name": "Ornstein-Uhlenbeck spreads",
+  "home": "stat-arb",
+  "tags": [
+   "ornstein-uhlenbeck",
+   "half-life",
+   "first passage"
+  ]
+ },
+ {
+  "id": "neutral-books",
+  "name": "Neutral portfolios and residual returns",
+  "home": "stat-arb",
+  "tags": [
+   "market neutral",
+   "beta",
+   "factor neutrality",
+   "statistical factors",
+   "s-score"
+  ]
+ },
+ {
+  "id": "cross-sectional",
+  "name": "Cross-sectional signals and premia",
+  "home": "stat-arb",
+  "tags": [
+   "cross-sectional",
+   "ranks",
+   "quantile portfolios",
+   "fama-macbeth"
+  ]
+ },
+ {
+  "id": "alpha-combination",
+  "name": "Combining alpha and the fundamental law",
+  "home": "stat-arb",
+  "tags": [
+   "signal combination",
+   "fundamental law",
+   "transfer coefficient"
+  ]
+ },
+ {
+  "id": "cost-aware-trading",
+  "name": "Trading a signal against its costs",
+  "home": "stat-arb",
+  "tags": [
+   "alpha decay",
+   "holding period",
+   "capacity",
+   "no-trade band"
+  ]
+ },
+ {
+  "id": "async-prices",
+  "name": "Asynchronous prices",
+  "home": "stat-arb",
+  "tags": [
+   "asynchronous data",
+   "hayashi-yoshida",
+   "epps effect"
+  ]
+ },
+ {
+  "id": "long-run-variance",
+  "name": "Long-run variance and effective sample size",
+  "home": "dependent-data",
+  "tags": [
+   "effective sample size",
+   "long-run variance",
+   "spectral density",
+   "hac",
+   "bandwidth",
+   "overlapping returns",
+   "hansen-hodrick"
+  ]
+ },
+ {
+  "id": "block-bootstrap",
+  "name": "Bootstrapping dependent data",
+  "home": "dependent-data",
+  "tags": [
+   "block bootstrap",
+   "stationary bootstrap"
+  ]
+ },
+ {
+  "id": "persistent-regressors",
+  "name": "Regressions with persistent variables",
+  "home": "dependent-data",
+  "tags": [
+   "spurious regression",
+   "stambaugh bias",
+   "predictive regression"
+  ]
+ },
+ {
+  "id": "sharpe",
+  "name": "Sharpe ratio and its uncertainty",
+  "home": "backtesting",
+  "tags": [
+   "sharpe ratio",
+   "skewness",
+   "track record"
+  ]
+ },
+ {
+  "id": "backtest-hygiene",
+  "name": "Backtest hygiene (look-ahead, costs, turnover)",
+  "home": "backtesting",
+  "tags": [
+   "look-ahead bias",
+   "transaction costs",
+   "turnover",
+   "backtest loop",
+   "backtest statistics"
+  ]
+ },
+ {
+  "id": "risk",
+  "name": "Drawdown, VaR and tail risk",
+  "home": "backtesting",
+  "tags": [
+   "drawdown",
+   "running maximum",
+   "value at risk",
+   "expected shortfall",
+   "tail risk",
+   "quantiles",
+   "equity curve"
+  ]
+ },
+ {
+  "id": "sizing",
+  "name": "Position sizing and Kelly",
+  "home": "backtesting",
+  "tags": [
+   "kelly criterion",
+   "log utility",
+   "position sizing",
+   "bets",
+   "hit ratio",
+   "expectancy",
+   "breadth",
+   "concentration"
+  ]
+ },
+ {
+  "id": "diversification",
+  "name": "Portfolio variance and diversification",
+  "home": "backtesting",
+  "tags": [
+   "portfolio variance",
+   "diversification",
+   "portfolio"
+  ]
+ },
+ {
+  "id": "microstructure",
+  "name": "Microstructure and order flow",
+  "home": "market-making",
+  "tags": [
+   "microstructure",
+   "order flow",
+   "imbalance",
+   "spread estimation",
+   "fair value"
+  ]
+ },
+ {
+  "id": "market-making",
+  "name": "Market making and inventory",
+  "home": "market-making",
+  "tags": [
+   "market making",
+   "inventory",
+   "adverse selection",
+   "conditional expectation",
+   "pnl"
+  ]
+ },
+ {
+  "id": "execution",
+  "name": "Execution and market impact",
+  "home": "market-making",
+  "tags": [
+   "execution",
+   "market impact",
+   "slippage"
+  ]
+ },
+ {
+  "id": "order-book",
+  "name": "Order books and matching",
+  "home": "market-making",
+  "tags": [
+   "order book",
+   "matching engine"
+  ]
+ },
+ {
+  "id": "no-arbitrage",
+  "name": "No-arbitrage, parity and static replication",
+  "home": "derivatives",
+  "tags": [
+   "put-call parity",
+   "arbitrage",
+   "arbitrage bounds",
+   "static replication",
+   "forwards",
+   "risk-neutral pricing"
+  ]
+ },
+ {
+  "id": "black-scholes",
+  "name": "Black–Scholes and its relatives",
+  "home": "derivatives",
+  "tags": [
+   "black-scholes",
+   "black-76",
+   "bachelier",
+   "digital options",
+   "lognormal",
+   "exchange options",
+   "change of numeraire",
+   "quanto"
+  ]
+ },
+ {
+  "id": "greeks-hedging",
+  "name": "Greeks and hedging",
+  "home": "derivatives",
+  "tags": [
+   "greeks",
+   "vega",
+   "delta hedging",
+   "gamma-theta",
+   "hedging error",
+   "mc greeks"
+  ]
+ },
+ {
+  "id": "vol-surface",
+  "name": "Implied volatility and the volatility surface",
+  "home": "derivatives",
+  "tags": [
+   "implied volatility",
+   "volatility surface",
+   "forward variance",
+   "variance swap",
+   "risk-neutral density",
+   "local volatility",
+   "stochastic volatility"
+  ]
+ },
+ {
+  "id": "exotics",
+  "name": "Path-dependent and early-exercise options",
+  "home": "derivatives",
+  "tags": [
+   "american options",
+   "barrier options",
+   "asian options",
+   "longstaff-schwartz"
+  ]
+ },
+ {
+  "id": "numerical-pricing",
+  "name": "Numerical pricing: lattices, PDEs and Fourier",
+  "home": "derivatives",
+  "tags": [
+   "lattice convergence",
+   "crank-nicolson",
+   "pde",
+   "fourier pricing",
+   "characteristic function"
+  ]
+ },
+ {
+  "id": "heaps",
+  "name": "Heaps and order statistics on streams",
+  "home": "algorithms",
+  "tags": [
+   "heaps",
+   "lazy deletion",
+   "sampling",
+   "streams",
+   "merging"
+  ]
+ },
+ {
+  "id": "windows",
+  "name": "Sliding windows and monotonic structures",
+  "home": "algorithms",
+  "tags": [
+   "sliding window",
+   "monotonic deque",
+   "two pointers",
+   "constant space"
+  ]
+ },
+ {
+  "id": "sorting",
+  "name": "Sorting, sweeps and joins",
+  "home": "algorithms",
+  "tags": [
+   "sorting",
+   "merge sort",
+   "sweep line",
+   "intervals",
+   "joins",
+   "hashing",
+   "complexity"
+  ]
+ },
+ {
+  "id": "fixed-capacity",
+  "name": "Fixed-capacity structures",
+  "home": "cpp-low-latency",
+  "tags": [
+   "fixed capacity",
+   "ring buffer",
+   "queues",
+   "handles",
+   "memory",
+   "data structures"
+  ]
+ },
+ {
+  "id": "integer-arith",
+  "name": "Integer arithmetic and overflow",
+  "home": "cpp-low-latency",
+  "tags": [
+   "integer arithmetic",
+   "integer overflow",
+   "prices",
+   "rate limiting"
+  ]
+ },
+ {
+  "id": "cache",
+  "name": "Cache-friendly layout",
+  "home": "cpp-low-latency",
+  "tags": [
+   "cache",
+   "latency"
+  ]
+ },
+ {
+  "id": "feeds",
+  "name": "Market data feeds and parsing",
+  "home": "cpp-low-latency",
+  "tags": [
+   "market data",
+   "parsing",
+   "endianness",
+   "sequencing"
+  ]
+ },
+ {
+  "id": "concurrency",
+  "name": "Concurrency and atomics",
+  "home": "cpp-low-latency",
+  "tags": [
+   "concurrency",
+   "atomics"
+  ]
+ },
+ {
+  "id": "floating-point",
+  "name": "Floating point, cancellation and rounding",
+  "home": "numerical-methods",
+  "tags": [
+   "floating point",
+   "cancellation",
+   "machine epsilon",
+   "rounding error",
+   "summation",
+   "overflow",
+   "log-sum-exp"
+  ]
+ },
+ {
+  "id": "numerical-calculus",
+  "name": "Finite differences, extrapolation, quadrature and interpolation",
+  "home": "numerical-methods",
+  "tags": [
+   "finite differences",
+   "truncation error",
+   "extrapolation",
+   "quadrature",
+   "orthogonal polynomials",
+   "interpolation",
+   "splines"
+  ]
+ },
+ {
+  "id": "ode-solvers",
+  "name": "ODE solvers and stiffness",
+  "home": "numerical-methods",
+  "tags": [
+   "ode",
+   "runge-kutta",
+   "stability"
+  ]
+ },
+ {
+  "id": "variance-reduction",
+  "name": "Variance reduction and quasi-Monte Carlo",
+  "home": "numerical-methods",
+  "tags": [
+   "antithetic variates",
+   "control variates",
+   "importance sampling",
+   "quasi-monte carlo",
+   "low discrepancy",
+   "stratified sampling"
+  ]
+ },
+ {
+  "id": "fft",
+  "name": "The FFT and fast convolution",
+  "home": "numerical-methods",
+  "tags": [
+   "fft"
+  ]
+ },
+ {
+  "id": "entropy-coding",
+  "name": "Entropy, coding and maximum entropy",
+  "home": "information-theory",
+  "tags": [
+   "entropy",
+   "huffman coding",
+   "source coding",
+   "maximum entropy",
+   "exponential tilting"
+  ]
+ },
+ {
+  "id": "divergence-mi",
+  "name": "KL divergence and mutual information",
+  "home": "information-theory",
+  "tags": [
+   "kl divergence",
+   "mutual information",
+   "conditional mutual information",
+   "signal-to-noise",
+   "data processing"
+  ]
+ },
+ {
+  "id": "gambling-information",
+  "name": "Doubling rates and the value of information",
+  "home": "information-theory",
+  "tags": [
+   "doubling rate",
+   "horse race",
+   "side information"
+  ]
+ },
+ {
+  "id": "channel-capacity",
+  "name": "Channel capacity",
+  "home": "information-theory",
+  "tags": [
+   "channel capacity",
+   "blahut-arimoto"
+  ]
+ },
+ {
+  "id": "proper-scoring",
+  "name": "Proper scoring rules and log loss",
+  "home": "information-theory",
+  "tags": [
+   "scoring rules",
+   "log loss",
+   "brier score",
+   "calibration"
+  ]
+ },
+ {
+  "id": "information-estimation",
+  "name": "Estimating information from data",
+  "home": "information-theory",
+  "tags": [
+   "plug-in estimator",
+   "miller-madow",
+   "transfer entropy",
+   "lead-lag"
+  ]
+ },
+ {
+  "id": "mean-variance",
+  "name": "Mean-variance and the efficient frontier",
+  "home": "portfolio-optimization",
+  "tags": [
+   "mean-variance",
+   "efficient frontier",
+   "two-fund theorem",
+   "tangency portfolio",
+   "tracking error",
+   "information ratio"
+  ]
+ },
+ {
+  "id": "risk-budgeting",
+  "name": "Risk contributions and risk budgeting",
+  "home": "portfolio-optimization",
+  "tags": [
+   "risk contributions",
+   "euler allocation",
+   "risk parity",
+   "hierarchical risk parity",
+   "clustering",
+   "maximum diversification"
+  ]
+ },
+ {
+  "id": "portfolio-constraints",
+  "name": "Constraints, costs and linear programming",
+  "home": "portfolio-optimization",
+  "tags": [
+   "active set",
+   "linear programming",
+   "no-trade region"
+  ]
+ },
+ {
+  "id": "robust-portfolios",
+  "name": "Robust and Bayesian allocation",
+  "home": "portfolio-optimization",
+  "tags": [
+   "black-litterman",
+   "robust optimisation"
+  ]
+ },
+ {
+  "id": "nash-equilibrium",
+  "name": "Nash and correlated equilibrium",
+  "home": "game-theory",
+  "tags": [
+   "nash equilibrium",
+   "mixed strategies",
+   "best response",
+   "dominance",
+   "correlated equilibrium"
+  ]
+ },
+ {
+  "id": "zero-sum-lp",
+  "name": "Zero-sum games and LP duality",
+  "home": "game-theory",
+  "tags": [
+   "zero-sum games",
+   "minimax",
+   "simplex method",
+   "lp duality",
+   "complementary slackness"
+  ]
+ },
+ {
+  "id": "auctions",
+  "name": "Auctions and bidding",
+  "home": "game-theory",
+  "tags": [
+   "auctions",
+   "reserve price",
+   "bid shading",
+   "revenue equivalence",
+   "common value"
+  ]
+ },
+ {
+  "id": "combinatorial-games",
+  "name": "Combinatorial games and Grundy values",
+  "home": "game-theory",
+  "tags": [
+   "combinatorial games",
+   "sprague-grundy",
+   "nim"
+  ]
+ },
+ {
+  "id": "dynamic-games",
+  "name": "Competition, bargaining and subgame perfection",
+  "home": "game-theory",
+  "tags": [
+   "oligopoly",
+   "subgame perfection",
+   "bargaining",
+   "war of attrition"
+  ]
+ },
+ {
+  "id": "strategic-trading",
+  "name": "Strategic trading and price impact",
+  "home": "game-theory",
+  "tags": [
+   "kyle model",
+   "price impact"
+  ]
+ }
+]

@@ -16,6 +16,8 @@ def tests():
         fn("Twenty tests at the 5% level", "prob_any_false_positive", 20, 0.05,
            expected=float(1 - Fraction(19, 20) ** 20), **P),
         fn("One test", "prob_any_false_positive", 1, 0.05, expected=0.05, **P),
+        # a Bonferroni-sized level: 1 - (1 - alpha)^n cancels in floating point; pinned from exact fractions
+        fn("Five tests at a tiny level", "prob_any_false_positive", 5, 1e-10, expected=4.999999999e-10, hidden=True, **P),
         fn("Max of one normal", "expected_max_normal", 1, expected=0.0, rtol=1e-7, atol=1e-9),
         fn("Max of two normals", "expected_max_normal", 2, expected=1 / SQRT_PI, **T),
         fn("Max of three normals", "expected_max_normal", 3, expected=1.5 / SQRT_PI, **T),

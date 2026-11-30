@@ -1,0 +1,245 @@
+[
+ {
+  "id": "delta-method-def",
+  "level": 1,
+  "q": "State the delta method for one parameter.",
+  "a": "If \\( \\sqrt n(\\hat\\theta - \\theta) \\to N(0, \\tau^2) \\) and \\( g \\) is differentiable with \\( g'(\\theta) \\ne 0 \\), then \\( \\sqrt n(g(\\hat\\theta) - g(\\theta)) \\to N(0, g'(\\theta)^2\\tau^2) \\). Linearise: \\( g(\\hat\\theta) \\approx g(\\theta) + g'(\\theta)(\\hat\\theta - \\theta) \\), so the standard error is multiplied by \\( |g'| \\).",
+  "tags": [
+   "delta method",
+   "standard error"
+  ]
+ },
+ {
+  "id": "slutsky-def",
+  "level": 1,
+  "q": "State Slutsky's theorem and the use you make of it every day.",
+  "a": "If \\( Z_n \\to Z \\) in distribution and \\( c_n \\to c \\) in probability (a constant), then \\( Z_n + c_n \\to Z + c \\) and \\( c_n Z_n \\to cZ \\). It is why you may replace \\( \\sigma \\) by \\( s \\) in \\( \\sqrt n(\\bar x - \\mu)/\\sigma \\) and keep the \\( N(0,1) \\) limit. It says nothing about how fast.",
+  "tags": [
+   "slutsky",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "jackknife-def",
+  "level": 1,
+  "q": "Write the jackknife estimates of bias and standard error.",
+  "a": "With leave-one-out values \\( \\hat\\theta_{(i)} \\) and their mean \\( \\bar\\theta_{(\\cdot)} \\): bias \\( = (n-1)(\\bar\\theta_{(\\cdot)} - \\hat\\theta) \\), se \\( = \\sqrt{\\frac{n-1}{n}\\sum_i(\\hat\\theta_{(i)} - \\bar\\theta_{(\\cdot)})^2} \\). The \\( n - 1 \\) factors undo how little one deleted point moves the statistic.",
+  "tags": [
+   "jackknife",
+   "bias",
+   "standard error"
+  ]
+ },
+ {
+  "id": "bootstrap-def",
+  "level": 1,
+  "q": "What is a bootstrap resample, and what principle justifies it?",
+  "a": "\\( n \\) draws **with replacement** from the \\( n \\) observations. The plug-in principle: approximate the sampling distribution under the unknown \\( F \\) by the distribution of the same statistic when sampling from the empirical distribution \\( \\hat F \\).",
+  "tags": [
+   "bootstrap"
+  ]
+ },
+ {
+  "id": "mc-error-def",
+  "level": 1,
+  "q": "What is the standard error of a Monte Carlo estimate from \\( B \\) independent paths?",
+  "a": "\\( \\sigma/\\sqrt B \\), with \\( \\sigma \\) the standard deviation of one path's payoff; for a probability, \\( \\sqrt{p(1-p)/B} \\). The error falls like \\( 1/\\sqrt B \\): a hundred times the paths for one more digit.",
+  "tags": [
+   "monte carlo",
+   "standard error"
+  ]
+ },
+ {
+  "id": "two-bootstrap-errors",
+  "level": 1,
+  "q": "A bootstrap with \\( B \\) random resamples has two sources of error. Which, and which one does a larger \\( B \\) remove?",
+  "a": "Monte Carlo error (finite \\( B \\)), which vanishes as \\( B \\to \\infty \\), and the bootstrap's own error (using \\( \\hat F \\) in place of \\( F \\)), which only more **data** reduces. The exact bootstrap is the \\( B = \\infty \\) answer.",
+  "tags": [
+   "bootstrap",
+   "monte carlo"
+  ]
+ },
+ {
+  "id": "percentile-interval-def",
+  "level": 1,
+  "q": "Define the percentile bootstrap interval.",
+  "a": "The \\( \\alpha/2 \\) and \\( 1 - \\alpha/2 \\) quantiles of the bootstrap values \\( \\theta^*_b \\). It is right if some monotone transform of \\( \\hat\\theta \\) is normal and centred on the transformed \\( \\theta \\), and it respects transformations: the interval for \\( \\log\\theta \\) is the log of the interval for \\( \\theta \\).",
+  "tags": [
+   "bootstrap",
+   "confidence interval",
+   "quantiles"
+  ]
+ },
+ {
+  "id": "sign-flip-null",
+  "level": 1,
+  "q": "What null hypothesis justifies a sign-flip test on paired differences?",
+  "a": "Each difference is **symmetric about zero**, independently across pairs. Then, given the magnitudes, all \\( 2^n \\) sign patterns are equally likely, and the p-value is the share of them with a statistic at least as extreme as observed, ties included.",
+  "tags": [
+   "sign-flip test",
+   "p-value"
+  ]
+ },
+ {
+  "id": "ratio-delta",
+  "level": 2,
+  "q": "Delta-method variance of \\( \\bar x/\\bar y \\) from \\( n \\) iid pairs?",
+  "a": "\\( \\dfrac{v_x - 2Rc_{xy} + R^2 v_y}{n\\mu_y^2} = \\dfrac{\\mathrm{Var}(X - RY)}{n\\mu_y^2} \\), \\( R = \\mu_x/\\mu_y \\), from the gradient \\( (1/\\mu_y, -\\mu_x/\\mu_y^2) \\). Positive covariance between numerator and denominator shrinks it.",
+  "tags": [
+   "delta method",
+   "standard error"
+  ]
+ },
+ {
+  "id": "log-mean-se",
+  "level": 2,
+  "q": "Standard error of \\( \\log\\bar x \\) for a positive variable with mean \\( \\mu \\) and sd \\( \\sigma \\)?",
+  "a": "About \\( \\sigma/(\\mu\\sqrt n) \\): the coefficient of variation over \\( \\sqrt n \\), since \\( g' = 1/\\mu \\). It is the relative error of \\( \\bar x \\).",
+  "tags": [
+   "delta method"
+  ]
+ },
+ {
+  "id": "jackknife-plugin-variance",
+  "level": 2,
+  "q": "Jackknife the plug-in variance \\( \\frac1n\\sum(x_i - \\bar x)^2 \\). What is the bias-corrected estimate?",
+  "a": "Exactly the unbiased \\( s^2 = \\frac{1}{n-1}\\sum(x_i - \\bar x)^2 \\): the jackknife bias estimate is \\( -s^2/n \\), which is the true bias \\( -\\sigma^2/n \\) with \\( s^2 \\) in place of \\( \\sigma^2 \\).",
+  "tags": [
+   "jackknife",
+   "bias"
+  ]
+ },
+ {
+  "id": "bootstrap-mean-variance",
+  "level": 2,
+  "q": "Exact bootstrap variance of the sample mean?",
+  "a": "\\( \\hat\\sigma^2/n \\) with the **plug-in** variance \\( \\hat\\sigma^2 = \\frac1n\\sum(x_i - \\bar x)^2 \\): each resampled point has variance \\( \\hat\\sigma^2 \\) under \\( \\hat F \\). So the bootstrap se of the mean is \\( \\sqrt{(n-1)/n} \\) times \\( s/\\sqrt n \\).",
+  "tags": [
+   "bootstrap",
+   "standard error"
+  ]
+ },
+ {
+  "id": "point-left-out",
+  "level": 2,
+  "q": "What is the probability that a given observation appears in a bootstrap resample, for large \\( n \\)?",
+  "a": "About 63%: work out the chance that it is missed by every one of the n draws, and take n large. So roughly 37% of the observations are missing from each resample, the source of the \\\".632 bootstrap\\\" and of out-of-bag error estimates.",
+  "tags": [
+   "bootstrap",
+   "order statistics"
+  ]
+ },
+ {
+  "id": "sharpe-se",
+  "level": 2,
+  "q": "Asymptotic standard error of an estimated per-period Sharpe ratio for iid normal returns?",
+  "a": "\\( \\sqrt{(1 + \\text{SR}^2/2)/n} \\). The 1 is the mean's error, the \\( \\text{SR}^2/2 \\) the volatility's. With skewness \\( \\gamma \\) and kurtosis \\( \\kappa \\): \\( \\sqrt{(1 - \\gamma\\,\\text{SR} + \\frac{\\kappa - 1}{4}\\text{SR}^2)/n} \\).",
+  "tags": [
+   "sharpe ratio",
+   "delta method",
+   "skewness"
+  ]
+ },
+ {
+  "id": "rare-event-hits",
+  "level": 2,
+  "q": "Estimating a rare probability by simulation to 10% relative error at \\( z = 2 \\): how many paths?",
+  "a": "About \\( z^2/(p\\cdot 0.1^2) = 400/p \\): roughly 400 **hits** whatever \\( p \\) is, since the relative error of a count of \\( k \\) hits is about \\( 1/\\sqrt k \\). A one-in-a-million event needs 400 million paths, hence importance sampling.",
+  "tags": [
+   "monte carlo",
+   "sample size"
+  ]
+ },
+ {
+  "id": "t-critical-values",
+  "level": 2,
+  "q": "Two-sided 95% Student \\( t \\) critical values for 1, 2, 9 and 30 degrees of freedom?",
+  "a": "12.71, 4.30, 2.26 and 2.04, against 1.96 in the limit. The heavy tails come from estimating \\( \\sigma \\); with one degree of freedom \\( t \\) is the Cauchy, and \\( \\bar x \\pm 1.96 s/\\sqrt n \\) covers only about 70%.",
+  "tags": [
+   "t-statistic",
+   "coverage",
+   "slutsky"
+  ]
+ },
+ {
+  "id": "edgeworth-orders",
+  "level": 3,
+  "q": "In the Edgeworth expansion of a standardised mean, what enters at order \\( 1/\\sqrt n \\) and what at \\( 1/n \\)?",
+  "a": "Skewness alone at \\( 1/\\sqrt n \\) (an even polynomial times \\( \\varphi \\), so it moves mass between the tails); excess kurtosis and the square of the skewness at \\( 1/n \\). Symmetric data have no \\( 1/\\sqrt n \\) term, which is why two-sided intervals are more accurate than one-sided ones.",
+  "tags": [
+   "edgeworth expansion",
+   "skewness",
+   "normal approximation"
+  ]
+ },
+ {
+  "id": "bootstrap-max-fails",
+  "level": 3,
+  "q": "Why is the bootstrap inconsistent for the sample maximum?",
+  "a": "The resample maximum equals the sample maximum with probability about \\( 1 - 1/e \\), so the bootstrap law of \\( \\max - M^* \\) has an atom of 0.63 at zero, while the true law of \\( \\theta - \\max \\) is continuous. The maximum is not a smooth functional and sits at the edge of the support. Resampling \\( m \\ll n \\) points repairs it.",
+  "tags": [
+   "bootstrap",
+   "order statistics"
+  ]
+ },
+ {
+  "id": "paired-resampling",
+  "level": 3,
+  "q": "You bootstrap the Sharpe difference of two strategies traded on the same days. What must the resampling preserve, and what goes wrong otherwise?",
+  "a": "Resample **days**, using the same indices for both series, so their correlation survives. Independent resampling of each series treats them as independent and overstates the se of the difference by about \\( 1/\\sqrt{1-\\rho} \\) for small Sharpe ratios.",
+  "tags": [
+   "bootstrap",
+   "sharpe ratio"
+  ]
+ },
+ {
+  "id": "jackknife-median",
+  "level": 3,
+  "q": "Is the jackknife standard error of the median reliable?",
+  "a": "No. For even \\( n \\) the leave-one-out medians take just two values, so the estimate depends on a single gap between the middle order statistics; it is not consistent. Use the bootstrap, or a delete-\\( d \\) jackknife with \\( d \\) of order \\( \\sqrt n \\).",
+  "tags": [
+   "jackknife",
+   "order statistics"
+  ]
+ },
+ {
+  "id": "basic-vs-percentile",
+  "level": 3,
+  "q": "The bootstrap distribution is right-skewed. How do the percentile and basic intervals differ?",
+  "a": "The basic interval is the percentile interval reflected about \\( \\hat\\theta \\), \\( [2\\hat\\theta - Q_{1-\\alpha/2},\\ 2\\hat\\theta - Q_{\\alpha/2}] \\), so it stretches to the left where the percentile one stretches to the right. Which is better depends on whether skewness reflects a transform (percentile) or a pivot (basic); BCa adjusts for both.",
+  "tags": [
+   "bootstrap",
+   "confidence interval"
+  ]
+ },
+ {
+  "id": "shuffle-time-series",
+  "level": 3,
+  "q": "You test a timing signal by shuffling the return series 10,000 times. What is wrong with that null?",
+  "a": "Shuffling assumes the returns are exchangeable. It destroys autocorrelation and volatility clustering, so a signal that merely tracks volatility regimes looks significant. Shuffle what is exchangeable under the null (signs of a symmetric quantity, block positions) or use a block bootstrap.",
+  "tags": [
+   "permutation test",
+   "bootstrap"
+  ]
+ },
+ {
+  "id": "slutsky-rate",
+  "level": 3,
+  "q": "Slutsky guarantees \\( \\bar x \\pm 1.96 s/\\sqrt n \\) covers 95% in the limit. At \\( n = 30 \\) normal data, what is the coverage, and what makes it worse for real returns?",
+  "a": "About 94%: the \\( t_{29} \\) tails cost a point. For skewed returns each one-sided tail is off at order \\( 1/\\sqrt n \\) (Edgeworth), so one-sided error rates can be far from 2.5% even when the two-sided total looks fine.",
+  "tags": [
+   "slutsky",
+   "coverage",
+   "edgeworth expansion"
+  ]
+ },
+ {
+  "id": "delta-near-zero",
+  "level": 3,
+  "q": "When is the delta method for a ratio \\( \\bar x/\\bar y \\) useless, whatever \\( n \\)?",
+  "a": "When \\( \\mu_y \\) is within a few standard errors of zero: \\( \\bar y \\) can be tiny or change sign, the ratio then has no finite variance, and the linearisation around \\( \\mu_y \\) misses the dominant behaviour. Report the numerator and denominator separately, or invert a test (Fieller's interval).",
+  "tags": [
+   "delta method"
+  ]
+ }
+]

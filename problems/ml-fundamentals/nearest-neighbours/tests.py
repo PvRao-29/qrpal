@@ -61,7 +61,8 @@ def tests():
         fn("Kernel: two features", "kernel_predict", [[0, 0], [3, 4]], [1, 2], [0, 0], 5, expected=1 + 1 / (1 + math.sqrt(math.e)), **FU),
         fn("Kernel: a tiny bandwidth acts like one neighbour", "kernel_predict", [[0], [1], [2]], [5, 7, 9], [0.9], 0.01, expected=7.0, **FU),
         fn("Kernel: a huge bandwidth approaches the mean of y", "kernel_predict", [[0], [1], [2]], [5, 7, 12], [0], 1000, **FU),
-        fn("Kernel: every weight underflows", "kernel_predict", TWO, [0, 10], [100], 1, expected=None, tag="Follow-up"),
+        # every raw weight underflows, but the ratio is defined: row 1 outweighs row 0 by e^99.5, so 10 / (1 + e^-99.5)
+        fn("Kernel: every raw weight underflows", "kernel_predict", TWO, [0, 10], [100], 1, expected=10.0, **FU),
     ]
     for i, (n, d, k) in enumerate([(15, 1, 3), (30, 2, 5), (40, 3, 7), (60, 4, 1)]):
         t.append(fn(f"Random cloud #{i + 1} (d = {d}, k = {k})", "knn_predict", *_knn_case(rng, n, d, k), hidden=True, **T))
@@ -72,5 +73,5 @@ def tests():
         x0 = [round(rng.uniform(-2, 2), 2) for _ in range(d)]
         t.append(fn(f"Kernel: random cloud #{i + 1} (bandwidth {h})", "kernel_predict", X, y, x0, h, hidden=True, **FU))
     X, y = _cloud(rng, 10, 2)
-    t.append(fn("Kernel: random cloud, query far away", "kernel_predict", X, y, [40, -40], 0.5, expected=None, hidden=True, tag="Follow-up"))
+    t.append(fn("Kernel: random cloud, query far away", "kernel_predict", X, y, [40, -40], 0.5, hidden=True, **FU))
     return t

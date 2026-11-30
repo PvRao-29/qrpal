@@ -7,14 +7,26 @@ C++ problems (language: cpp) go through the same checks; their starter must comp
     python3 tools/validate.py regression           # one topic
     python3 tools/validate.py regression/ols-fit   # one problem
     python3 tools/validate.py --no-bench           # skip complexity benchmarks
+    python3 tools/validate.py --verify-report      # which problems have an independent oracle (verify.py)
+
+Independent verification. The expected values are recorded from solution.py, so a wrong reference would grade
+itself as right. Two things guard against that: values pinned in tests.py with expected=, and verify.py, an
+oracle written by a *different method* (enumeration, exact fractions, a DP, a seeded simulation, a plain model of
+a data structure). verify.py defines the same functions or classes the tests call; every test, hidden ones
+included, is run through it and must agree with the reference. Optional in verify.py:
+    covers(test) -> bool     skip tests the oracle is too slow for (brute force on big inputs)
+    TOLERANCE = {...}        rtol / atol for comparing with the oracle (a simulation needs a loose one)
+    check(ref) -> [str]      property checks on the reference module (invariants); each string is a failure
 """
-import os, sys, json, ast, textwrap
+import os, re, sys, json, ast, textwrap, runpy, math, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from engine import core
+from engine.compare import equal, tolerance
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 bench = "--no-bench" not in sys.argv
+report = "--verify-report" in sys.argv
 targets = []
 for t in core.list_topics():
     for p in t["problems"]:
@@ -38,7 +50,86 @@ def has_float(x):
     return False
 
 
+def norm(x):
+    """What the harness does to a returned value before it is compared: tuples become lists, and so on."""
+    if isinstance(x, (list, tuple)):
+        return [norm(v) for v in x]
+    if isinstance(x, (set, frozenset)):
+        return sorted((norm(v) for v in x), key=lambda v: json.dumps(v, sort_keys=True, default=repr))
+    if isinstance(x, dict):
+        return {str(k): norm(v) for k, v in x.items()}
+    if isinstance(x, float) and (math.isnan(x) or math.isinf(x)):
+        return repr(x)
+    return x
+
+
+def pinned_by_model(pdir):
+    """True if tests.py pins expected= on every test and never loads the reference: the answers then come from
+    tests.py alone (a plain Python model, exact arithmetic, or values worked out by hand), and the reference is
+    checked against all of them. The C++ problems are built this way; it counts as an independent oracle."""
+    src = open(os.path.join(pdir, "tests.py")).read()
+    if re.search(r"import solution|from solution|solution\.(py|cpp)['\"]|run_path", src):
+        return False
+    raw = core.load_tests_module(pdir)["tests"]()
+    return bool(raw) and all("expected" in t for t in raw)
+
+
+def verify(pdir, tests):
+    """Run every test through verify.py and compare with the recorded expected values.
+    Returns (n checked, n tests, [issues]) or None if the problem has no verify.py."""
+    path = os.path.join(pdir, "verify.py")
+    if not os.path.isfile(path):
+        return None
+    try:
+        oracle = runpy.run_path(path, run_name="verify")
+    except Exception as e:
+        return 0, len(tests), [f"verify.py raises on import: {type(e).__name__}: {e}"]
+    covers, tol_override, issues, n = oracle.get("covers", lambda t: True), oracle.get("TOLERANCE"), [], 0
+    for t in tests:
+        if t.get("grade") or not covers(t):
+            continue
+        name = t.get("call") or t.get("cls")
+        if name not in oracle:
+            issues.append(f"verify.py has no '{name}'")
+            break
+        try:
+            if t["kind"] == "function":
+                got = norm(oracle[name](*json.loads(json.dumps(t["args"]))))
+            else:
+                obj = oracle[name](*json.loads(json.dumps(t["init"])))
+                got = [norm(getattr(obj, m)(*a)) for m, a in json.loads(json.dumps(t["ops"]))]
+        except Exception as e:
+            issues.append(f"oracle raised on '{t['name']}': {type(e).__name__}: {e}")
+            continue
+        n += 1
+        tol = tolerance(tol_override) if tol_override else tolerance(t)
+        if not equal(got, t["expected"], t.get("compare"), tol):
+            issues.append(f"oracle disagrees on '{t['name']}': reference {json.dumps(t['expected'], default=repr)[:200]}, "
+                          f"oracle {json.dumps(got, default=repr)[:200]}")
+    if "check" in oracle and os.path.isfile(os.path.join(pdir, "solution.py")):
+        try:
+            ref = runpy.run_path(os.path.join(pdir, "solution.py"), run_name="solution")
+            issues += [f"property check failed: {m}" for m in oracle["check"](ref)]
+        except Exception as e:
+            issues.append(f"property checks raised: {type(e).__name__}: {e}")
+    return n, len(tests), issues
+
+
+if report:
+    have, missing = [], []
+    for topic, slug in targets:
+        pd = core.problem_dir(topic, slug)
+        (have if os.path.isfile(os.path.join(pd, "verify.py")) or pinned_by_model(pd) else missing).append(f"{topic}/{slug}")
+    by_topic = {}
+    for k in missing:
+        by_topic.setdefault(k.split("/")[0], []).append(k.split("/")[1])
+    print(f"{len(have)} of {len(targets)} problems have an independent oracle (verify.py, or a model in tests.py pinning every test).")
+    for t, ps in by_topic.items():
+        print(f"  {t}: missing {len(ps)}: {', '.join(ps)}")
+    sys.exit(0)
+
 bad = 0
+n_verified = 0
 for key, miss in core.incomplete_problems():
     if not args or any(key == a or key.split("/")[0] == a for a in args):
         print(f"FAIL {key}: incomplete problem folder, missing {', '.join(miss)} (the app hides it until it is complete)")
@@ -76,7 +167,7 @@ for topic, slug in targets:
         issues.append("need at least 2 visible tests")
     if not any(t["hidden"] for t in tests):
         issues.append("no hidden tests: without hidden parameter sets the visible answers can be hard-coded")
-    exact = [t["name"] for t in tests if has_float(t["expected"]) and not (t.get("float") or "rtol" in t or "atol" in t)]
+    exact = [t["name"] for t in tests if not t.get("grade") and has_float(t["expected"]) and not (t.get("float") or "rtol" in t or "atol" in t)]
     if exact:
         issues.append(f"float answers compared exactly (add float=True or rtol=): {exact}")
     entries = {t.get("call") or t.get("cls") for t in tests}
@@ -85,7 +176,41 @@ for topic, slug in targets:
             issues.append(f"starter.{ext} doesn't define '{e}'")
     sol = open(os.path.join(pdir, f"solution.{ext}")).read()
     r = core.execute(sol, tests, "test", timeout=max(p["timeout"] * 3, 60), **run)
-    failed = [t["name"] for t, res in zip(tests, r.get("results", [])) if res.get("status") != "pass"]
+    results = r.get("results", [])
+    failed = [t["name"] for t, res in zip(tests, results) if res.get("status") not in ("pass", "graded")]
+    if not r.get("compile_error") and (len(results) != len(tests) or [res.get("i") for res in results] != list(range(len(tests)))):
+        issues.append(f"the run returned {len(results)} results for {len(tests)} tests")
+    mod = core.load_tests_module(pdir)
+    for t, res in zip(tests, results):      # research tests: the reference must pass its own graders
+        if t.get("grade") and res.get("status") == "graded":
+            g = core.grade(mod, t, res.get("got"))
+            if not g["ok"]:
+                failed.append(t["name"])
+                notes.append(f"reference fails grader on '{t['name']}': {g['summary']} "
+                             + "; ".join(f"{c['name']}={c['value']} (need {c['need']})" for c in g["checks"] if not c["ok"]))
+    if p.get("perf") and not r.get("compile_error") and not failed:
+        try:
+            sp = core.measure_speedup(sol, pdir)
+            if sp.get("error"):
+                issues.append(f"speed benchmark failed: {sp['error']}")
+            elif sp["speedup"] < p["perf"] * 1.15:
+                issues.append(f"reference is only {sp['speedup']:.2f}x the baseline; the target {p['perf']:g}x needs a 15% margin")
+            else:
+                notes.append(f"reference speedup {sp['speedup']:.2f}x (target {p['perf']:g}x)")
+            base = core.execute(open(os.path.join(pdir, "baseline.cpp")).read(), tests, "test", timeout=max(p["timeout"] * 3, 60), **run)
+            bfail = [t["name"] for t, res in zip(tests, base.get("results", [])) if res.get("status") != "pass"]
+            if base.get("compile_error") or bfail:
+                issues.append(f"baseline.cpp must be correct (only slow): {base.get('compile_error') or bfail}")
+        except Exception as e:
+            issues.append(f"speed benchmark failed: {type(e).__name__}: {e}")
+    v = verify(pdir, tests)
+    if v is None and pinned_by_model(pdir):
+        v = (len(tests), len(tests), [], "pinned")
+    if v is None:
+        notes.append("no verify.py: the expected values beyond the pinned ones come from the reference alone")
+    else:
+        n_verified += 1
+        issues += v[2]
     if cpp and r.get("compile_error"):
         issues.append("solution.cpp does not compile with driver.cpp:\n" + indent(r["compile_error"]))
     elif r.get("compile_error") or failed:
@@ -114,9 +239,31 @@ for topic, slug in targets:
                 notes.append(f"benchmark only measured {len(pts)} sizes; use smaller/more sizes")
     status = "FAIL" if issues else "ok  "
     bad += bool(issues)
-    print(f"{status} {key}: {len(tests)} tests ({sum(t['hidden'] for t in tests)} hidden){cx}")
+    vtxt = (f", all {v[1]} pinned by the model in tests.py" if len(v) > 3 else f", {v[0]}/{v[1]} verified independently") if v else ""
+    print(f"{status} {key}: {len(tests)} tests ({sum(t['hidden'] for t in tests)} hidden){vtxt}{cx}")
     for i in issues: print(f"     ✗ {i}")
     for n in notes: print(f"     · {n}")
+# ---- concepts: every tag belongs to a concept (problems/concepts.json), every named concept exists
+concepts = core.load_concepts()
+tag_owner = {g: c["id"] for c in concepts for g in c["tags"]}
+ids = {c["id"] for c in concepts}
+topic_slugs = {t["slug"] for t in core.list_topics()}
+c_issues = [f"concept '{c['id']}' has unknown home topic '{c['home']}'" for c in concepts if c["home"] not in topic_slugs]
+unmapped = {}
+for t in core.list_topics():
+    if args and not any(a == t["slug"] or a.startswith(t["slug"] + "/") for a in args):
+        continue
+    for p in t["problems"]:
+        for g in p["tags"]:
+            if g not in tag_owner:
+                unmapped.setdefault(g, []).append(f"{t['slug']}/{p['slug']}")
+        c_issues += [f"{t['slug']}/{p['slug']}: unknown concept '{c}' in concepts:" for c in p["concepts"] if c not in ids]
+if c_issues:
+    bad += 1
+    print("FAIL concepts")
+    for i in c_issues: print(f"     ✗ {i}")
+for g, ps in sorted(unmapped.items()):
+    print(f"     · tag '{g}' ({', '.join(ps[:3])}) is in no concept: add it to problems/concepts.json")
 # ---- topic content: lesson.md and drills.json
 for t in core.list_topics():
     if args and not any(a == t["slug"] or a.startswith(t["slug"] + "/") for a in args):
@@ -143,12 +290,6 @@ for t in core.list_topics():
     print(f"{'FAIL' if issues else 'ok  '} {t['slug']} (topic): lesson {'yes' if t['has_lesson'] else 'no'}, {t['drills']} drills")
     for i in issues: print(f"     ✗ {i}")
     for n in notes: print(f"     · {n}")
-# ---- engine: C++ results are graded with engine/compare.py, which must match the functions in engine/harness.py
-def defs(path):
-    tree = ast.parse(open(os.path.join(ROOT, "engine", path)).read())
-    return {n.name: ast.dump(n) for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("canon", "tolerance", "same")}
-if defs("compare.py") != defs("harness.py"):
-    bad += 1
-    print("FAIL engine: canon / tolerance / same differ between engine/compare.py and engine/harness.py; copy them across")
+print(f"\n{n_verified} of {len(targets)} problems checked against an independent oracle (verify.py, or a model in tests.py pinning every test)")
 print("\nall valid" if not bad else f"\n{bad} with issues")
 sys.exit(1 if bad else 0)

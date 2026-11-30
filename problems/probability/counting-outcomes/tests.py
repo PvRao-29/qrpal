@@ -19,6 +19,8 @@ def tests():
         fn("At least one head in three flips", "prob_at_least_one", 0.5, 3, expected=0.875, **T),
         fn("No trials at all", "prob_at_least_one", 0.3, 0, expected=0.0, **T),
         fn("Certain success", "prob_at_least_one", 1.0, 5, expected=1.0, **T),
+        # 1 - (1 - p)^n cancels for tiny p: in floats it keeps only about 4 digits here. Pinned exactly.
+        fn("A one-in-a-trillion chance, three tries", "prob_at_least_one", 1e-12, 3, expected=2.999999999997e-12, hidden=True, **T),
         fn("Follow-up: a heart or a king", "prob_union", 13 / 52, 4 / 52, 1 / 52, expected=16 / 52, tag="Follow-up", **T),
         fn("Follow-up: disjoint events just add", "prob_union", 0.2, 0.5, 0.0, expected=0.7, tag="Follow-up", **T),
         fn("Follow-up: divisible by 2, 3 or 5", "prob_union3", [15 / 30, 10 / 30, 6 / 30], [5 / 30, 3 / 30, 2 / 30], 1 / 30,

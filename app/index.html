@@ -327,6 +327,19 @@ textarea{width:100%;min-height:84px}
 .g0{background:color-mix(in srgb,var(--red) 24%,var(--panel))}.g1{background:color-mix(in srgb,var(--yellow) 24%,var(--panel))}.g2{background:color-mix(in srgb,var(--green) 26%,var(--panel))}
 kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--panel3);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px}
 
+/* ---------- mastery and blind mode ---------- */
+.pips{white-space:nowrap}.pips i{display:inline-block;width:15px;height:9px;border-radius:2px;background:var(--panel3);margin-right:2px}
+.pips i.on{background:var(--accent)}.pips i.on.l5{background:var(--green)}
+.lvdist{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.lvdist .card{padding:10px 12px}.lvdist .v{font-size:22px;font-weight:700}
+.blindbox textarea{width:100%;min-height:60px;margin-top:6px}
+.reveal{border:1px solid var(--accent);border-radius:9px;padding:10px 14px;margin:10px 0}
+/* ---------- research score cards, downloads, assembly ---------- */
+.gsum{padding:6px 10px;border-radius:7px;background:var(--panel2);margin:2px 0 6px}.gsum.ok{color:var(--green)}.gsum.bad{color:var(--red)}
+.gtab tr.bad td{color:var(--red)}
+a.dl{display:inline-block;margin:4px 8px 4px 0;font-size:13px}
+#asmBody pre{max-height:60vh;overflow:auto;font-size:12px}
+#asmBody select{width:100%;margin:8px 0}
 /* ---------- complexity ---------- */
 .cx-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .chip{background:var(--panel2);border-radius:9px;padding:10px 12px}
@@ -361,6 +374,8 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--pan
     <a href="#/problems" data-n="problems">Problems</a>
     <a href="#/drills" data-n="drills">Drills<span class="badge" id="navDrills"></span></a>
     <a href="#/review" data-n="review">Review<span class="badge" id="navReview"></span></a>
+    <a href="#/blind" data-n="blind" title="Problems without their title, topic or tags">Blind</a>
+    <a href="#/mastery" data-n="mastery" title="Mastery level of every concept, 0 to 5">Mastery</a>
   </nav>
   <span class="spacer"></span>
   <div id="wsbar" hidden>
@@ -378,6 +393,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--pan
     <button id="runBtn" title="Cmd/Ctrl+Enter: visible tests">▶ Run</button>
     <button id="submitBtn" class="go" title="Cmd/Ctrl+Shift+Enter: also runs the hidden parameter sets">Submit</button>
     <button id="cxBtn" title="Measure time and space complexity">Complexity</button>
+    <button id="asmBtn" title="The assembly your C++ compiles to (-O2)" hidden>Asm</button>
     <button id="probeBtn" class="primary" title="Ask Claude for help (Cmd/Ctrl+I)">Probe</button>
   </div>
   <div class="themewrap">
@@ -444,6 +460,14 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--pan
     <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">Time and space complexity</h3><button id="cxClose" class="ghost">Close</button></div>
     <div class="hint">Runs your code on growing inputs and fits the curve. Measurements are empirical, so treat them as a check on your own analysis.</div>
     <div id="cxBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="asmModal">
+  <div class="card wide">
+    <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">Assembly</h3><button id="asmClose" class="ghost">Close</button></div>
+    <div class="hint">Your solution.cpp compiled on its own at -O2, one function at a time, without assembler directives and library code. Look for the loop body: is it vectorised, branch-free, does it reload from memory?</div>
+    <div id="asmBody"></div>
   </div>
 </div>
 
@@ -531,15 +555,16 @@ $('#themePop').onclick = e => e.stopPropagation();
 // ================================================================ content + learning state
 // The path: stages in the order a learner should meet them. Topics not listed here appear under "More".
 const STAGES = [
-  {title:'Foundations', blurb:'The maths and the coding instincts everything else leans on.', topics:['math-toolkit','algorithms']},
-  {title:'Probability', blurb:'From conditional probability to stopping times: the language of every model you will build.', topics:['probability','expectation','markov-chains']},
-  {title:'Statistics and models', blurb:'Estimating things from noisy data, and knowing how far to trust the estimate.', topics:['statistics','linear-algebra','regression','ml-fundamentals']},
-  {title:'Research practice', blurb:'Turning a series into a signal and a signal into an honest backtest.', topics:['time-series','backtesting']},
-  {title:'Markets and systems', blurb:'How prices are made and how the code that trades them is written.', topics:['market-making','cpp-low-latency','order-books']},
+  {title:'Foundations', blurb:'The maths and the coding instincts everything else leans on.', topics:['math-toolkit','numerical-methods','algorithms']},
+  {title:'Probability', blurb:'From conditional probability to stopping times: the language of every model you will build.', topics:['probability','combinatorics','expectation','markov-chains','information-theory','game-theory']},
+  {title:'Statistics and models', blurb:'Estimating things from noisy data, and knowing how far to trust the estimate.', topics:['statistics','estimation','resampling','linear-algebra','high-dim-stats','regression','ml-fundamentals']},
+  {title:'Research practice', blurb:'Turning a series into a signal and a signal into an honest backtest.', topics:['time-series','dependent-data','backtesting','research-methods','stat-arb','portfolio-optimization']},
+  {title:'Markets and systems', blurb:'How prices are made and how the code that trades them is written.', topics:['market-making','derivatives','cpp-low-latency','cpp-performance','order-books']},
 ];
 const TIERS = [['Easy','Foundations'],['Medium','Core'],['Hard','Challenge']];
 const LANG = {python:'Python', cpp:'C++'};
-let topics = [], drills = [], cur = null, lastRun = {}, lastCx = {}, view = {name:''};
+let topics = [], drills = [], concepts = [], cur = null, lastRun = {}, lastCx = {}, view = {name:''};
+let blindK = null, blindN = null;      // the problem open in blind mode (its key, and its number in the session)
 const key = () => cur ? `${cur.topic}/${cur.slug}` : '';
 const topicOf = slug => topics.find(t => t.slug === slug);
 function stages(){   // STAGES resolved against the topics that exist, plus a "More" stage for the rest
@@ -603,7 +628,14 @@ function markSolved(k){
   const prev = solved(k) || {}, help = store.get('help:' + k, 0) || 0;
   const assisted = !!store.get('notes:' + k, false) || help >= 3;
   const box = assisted ? 0 : Math.min((prev.box ?? 0) + 1, P_DAYS.length - 1);   // clean: 1 week, then 3 weeks, 2 months...
-  const rec = {at: Date.now(), first: prev.first || prev.at || Date.now(), time: fmt(elapsedMs()), assisted, box, due: Date.now() + P_DAYS[box] * DAY};
+  // evidence for the mastery levels, accumulated over every solve: clean (no help), fast (clean, inside the time limit,
+  // in blind mode or a review: an unseen or long-unseen variation on the clock), blind (clean without the labels)
+  const ontime = !!cur && elapsedMs() <= (cur.minutes || 20) * 60000, isBlind = blindK === k, isReview = reviewing(k) || isDue(k);
+  const ev = prev.ever || {clean: !!prev.at && !prev.assisted && !prev.manual};
+  const ever = {clean: ev.clean || !assisted, fast: ev.fast || (!assisted && ontime && (isBlind || isReview)),
+                blind: ev.blind || (!assisted && isBlind), blindFast: ev.blindFast || (!assisted && isBlind && ontime)};
+  const rec = {at: Date.now(), first: prev.first || prev.at || Date.now(), time: fmt(elapsedMs()), assisted, box, due: Date.now() + P_DAYS[box] * DAY,
+               ever, last: {blind: isBlind, ontime, review: isReview}};
   store.set('solved:' + k, rec);
   ['reviewing:', 'notes:', 'help:'].forEach(x => store.set(x + k, null));
   return rec;
@@ -665,12 +697,19 @@ function route(){
   }
   const [a, b, c] = parts;
   if (a === 'p' && b && c) return openProblem(b, c);
+  if (a === 'blind' && b) {
+    const bc = store.get('blind:cur', null);
+    if (bc && String(bc.n) === b && bc.k.includes('/')) { const [bt, bs] = bc.k.split('/'); return openProblem(bt, bs, {blind: bc}); }
+    return go('#/blind');
+  }
   leaveProblem();
   if (a === 'topic' && topicOf(b)) return pageTopic(topicOf(b));
   if (a === 'lesson' && topicOf(b)) return pageLesson(topicOf(b));
   if (a === 'problems') return pageProblems();
   if (a === 'drills') return pageDrills(topicOf(b) ? b : null);
   if (a === 'review') return pageReview();
+  if (a === 'blind') return pageBlind();
+  if (a === 'mastery') return pageMastery();
   return pageRoadmap();
 }
 window.addEventListener('hashchange', route);
@@ -995,26 +1034,27 @@ $('#nextBtn').onclick = () => { const p = neighbour(1); if (p) go(`#/p/${cur.top
 // ================================================================ workspace: a problem
 function updateCrumb(){
   const t = cur && topicOf(cur.topic);
-  $('#crumbProg').textContent = t ? `${nSolved(t)} / ${t.problems.length}` : '';
+  $('#crumbProg').textContent = t && !blindK ? `${nSolved(t)} / ${t.problems.length}` : '';
 }
 function leaveProblem(){
   if (!cur) return;
   const t = store.get('timer:' + key(), null);
   if (t && t.since) { t.acc += Date.now() - t.since; t.since = null; t.auto = true; store.set('timer:' + key(), t); }   // the clock stops when you walk away
-  cur = null;
+  cur = null; blindK = null; blindN = null;
 }
 function renderDesc(){
   const p = cur, k = key(), sv = solved(k);
   const banner = reviewing(k) ? '<div class="banner">↻ Review in progress. The notes are locked again until you re-solve it from a blank page.</div>'
     : isDue(k) ? '<div class="banner">↻ Due for review. Re-derive it from a blank page before you look at your old solution.<button class="primary" id="startReview">Start review</button></div>' : '';
   const pill = !sv ? '' : `<span class="pill" style="color:var(--${sv.assisted ? 'yellow' : 'green'})" title="${sv.due ? 'Next review ' + inDays(sv.due - Date.now()) : ''}">✓ Solved${sv.assisted ? ' with help' : ''}</span>`;
+  if (blindK === k) return renderBlindDesc(p, k, sv);
   $('#desc').innerHTML = banner + `<h1>${esc(p.title)}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span><span class="pill lang">${LANG[p.language] || 'Python'}</span><span class="pill tag">~${p.minutes} min</span>${p.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}${pill}</div>` + md(p.description)
     + (p.refs ? `<p class="hint">Read more: ${esc(p.refs)}</p>` : '');
   $('#startReview') && ($('#startReview').onclick = () => startReview(k));
 }
-async function openProblem(topic, slug){
-  const k = topic + '/' + slug;
-  if (cur && key() !== k) leaveProblem();
+async function openProblem(topic, slug, opts){
+  const k = topic + '/' + slug, want = opts?.blind ? '#/blind/' + opts.blind.n : '#/p/' + k;
+  if (cur && (key() !== k || (blindK === k) !== !!opts?.blind)) leaveProblem();
   view = {name:'problem'};
   $('#page').hidden = true; $('#ws').hidden = false; $('#wsbar').hidden = false;
   $$('#nav a').forEach(x => x.classList.remove('on'));
@@ -1023,12 +1063,15 @@ async function openProblem(topic, slug){
   let p;
   try { p = await api(`/api/problem/${topic}/${slug}`); }
   catch(e) { $('#desc').innerHTML = `<pre class="err">${esc(e.message)}</pre><p><a href="#/">Back to the roadmap</a></p>`; $('#crumbTitle').textContent = ''; return; }
-  if (location.hash !== '#/p/' + k) return;
-  cur = p; store.set('last', '#/p/' + k);
+  if (location.hash !== want) return;
+  cur = p; store.set('last', want);
+  blindK = opts?.blind ? k : null; blindN = opts?.blind ? opts.blind.n : null;
   const t = topicOf(topic);
-  document.title = p.title + ' · QRPal';
-  $('#crumbTopic').textContent = t ? t.name : topic; $('#crumbTopic').href = '#/topic/' + topic; $('#crumbTitle').textContent = p.title;
-  $('#prevBtn').disabled = !neighbour(-1); $('#nextBtn').disabled = !neighbour(1); updateCrumb();
+  document.title = (blindK ? 'Blind problem' : p.title) + ' · QRPal';
+  if (blindK) { $('#crumbTopic').textContent = 'Blind mode'; $('#crumbTopic').href = '#/blind'; $('#crumbTitle').textContent = `Problem #${blindN}`; }
+  else { $('#crumbTopic').textContent = t ? t.name : topic; $('#crumbTopic').href = '#/topic/' + topic; $('#crumbTitle').textContent = p.title; }
+  $('#listBtn').hidden = !!blindK;
+  $('#prevBtn').disabled = !!blindK || !neighbour(-1); $('#nextBtn').disabled = !!blindK || !neighbour(1); updateCrumb();
   renderDesc(); renderCases(); renderNotes();
   cm._loading = true;
   cm.setOption('mode', p.language === 'cpp' ? 'text/x-c++src' : 'python');
@@ -1041,8 +1084,128 @@ async function openProblem(topic, slug){
   const stash = store.get('stash:' + k);
   lastRun[k] ? renderResults(lastRun[k]) : ($('#out').innerHTML = `<span class="hint">▶ Run (Cmd+Enter) runs the visible tests. Submit (Cmd+Shift+Enter) also runs the hidden parameter sets.${p.language === 'cpp' ? ' C++ is compiled on the first run of each change, which takes a second or two.' : ''}${stash != null && reviewing(k) ? ' <a href="#" id="unstash">Show my previous solution</a>' : ''}</span>`);
   $('#unstash') && ($('#unstash').onclick = e => { e.preventDefault(); cm.setValue(stash); toast('Previous solution restored. This review now counts as "with help".'); store.set('notes:' + k, true); });
+  $('#asmBtn').hidden = p.language !== 'cpp';
   $('#cxBtn').disabled = !p.has_scale; $('#cxBtn').title = p.has_scale ? 'Measure time and space complexity' : 'No benchmark for this problem (fixed-size input)';
   setFocus(false); applyLayout(); refreshBadges();
+}
+
+// ---- blind mode: no title, topic, tags or references; name the technique first, see the labels after the solve
+function renderBlindDesc(p, k, sv){
+  const done = sv && sv.last && sv.last.blind && sv.at >= (store.get('blind:cur', null)?.at || 0);
+  const guess = store.get('blindguess:' + k, '') || '', rg = store.get('recog:' + k, null);
+  const t = topicOf(p.topic), cs = conceptsOf(p);
+  const reveal = !done ? '' : `<div class="reveal"><div class="k hint">It was</div><h2 style="margin:4px 0">${esc(p.title)}</h2>
+    <div class="meta"><span class="pill tag">${esc(t ? t.name : p.topic)}</span>${p.tags.map(g => `<span class="pill tag">${esc(g)}</span>`).join('')}</div>
+    <div class="hint">Concepts: ${cs.map(c => esc(c.name)).join(' · ') || '(none mapped)'}</div>
+    <div class="lbl" style="margin-top:8px">Your call before you started</div><pre>${esc(guess || '(nothing written)')}</pre>
+    ${rg ? `<div class="hint">You marked this as ${rg.ok ? '<b>named correctly</b>' : '<b>missed</b>'}.</div>` : `<div class="row" style="justify-content:flex-start">Did you name the technique? <button class="go" id="recogYes">Yes, I named it</button><button id="recogNo">No, I missed it</button></div>`}</div>`;
+  $('#desc').innerHTML = `<h1>Problem #${blindN}</h1><div class="meta"><span class="pill ${p.difficulty}">${p.difficulty}</span><span class="pill lang">${LANG[p.language] || 'Python'}</span><span class="pill tag">~${p.minutes} min</span>${p.kind === 'research' ? '<span class="pill tag">research</span>' : ''}${p.perf ? '<span class="pill tag">performance</span>' : ''}</div>`
+    + reveal
+    + (done ? '' : `<div class="blindbox card"><b>Before you start:</b> which ideas does this need? Name the technique, the model, the trick. It is saved and shown next to the real labels once you solve it.<textarea id="blindGuess" placeholder="e.g. first-step analysis on a 3-state chain; condition on the first flip">${esc(guess)}</textarea></div>`)
+    + md(p.description);
+  $('#blindGuess') && ($('#blindGuess').oninput = e => store.set('blindguess:' + k, e.target.value));
+  const mark = ok => { store.set('recog:' + k, {ok, at: Date.now()}); const log = store.get('blindlog', null) || [];
+    log.push({k, at: Date.now(), ok, time: sv.time, ontime: sv.last.ontime, assisted: sv.assisted}); store.set('blindlog', log.slice(-200)); renderDesc(); };
+  $('#recogYes') && ($('#recogYes').onclick = () => mark(true));
+  $('#recogNo') && ($('#recogNo').onclick = () => mark(false));
+}
+function blindPool(o){
+  return allProblems().filter(x => (o.pool === 'all' || x.p.blind || x.t.blind) && (!o.diff || x.p.difficulty === o.diff) && (!o.fresh || !solved(x.k)));
+}
+function startBlind(){
+  const o = store.get('blindopts', null) || {pool:'all', diff:'', fresh:true};
+  let pool = blindPool(o);
+  const recent = (store.get('blindlog', null) || []).slice(-10).map(x => x.k);
+  if (pool.length > recent.length) pool = pool.filter(x => !recent.includes(x.k));
+  if (!pool.length) return toast('Nothing left in this pool. Widen it: every problem, any difficulty, or include solved ones.');
+  const x = pool[Math.floor(Math.random() * pool.length)], n = (store.get('blindn', 0) || 0) + 1;
+  const code = store.get('code:' + x.k);
+  if (code != null) store.set('stash:' + x.k, code);           // your old code would give the problem away
+  ['code:', 'timer:', 'notes:', 'help:', 'blindguess:', 'recog:'].forEach(f => store.set(f + x.k, null));
+  store.set('blindn', n); store.set('blind:cur', {k: x.k, n, at: Date.now()});
+  go('#/blind/' + n);
+}
+function pageBlind(){
+  const o = store.get('blindopts', null) || {pool:'all', diff:'', fresh:true};
+  const ready = allProblems().filter(x => x.p.blind || x.t.blind).length, log = store.get('blindlog', null) || [];
+  const named = log.filter(x => x.ok).length, bc = store.get('blind:cur', null);
+  const opts = (vals, sel) => vals.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  showPage('blind', `
+    <h1>Blind mode</h1><p class="lead">A problem from anywhere in the syllabus, without its title, topic, tags, test names or references. In the topic view you know which chapter you are in; in an interview and on the job you don't. Write down which technique you think it needs, solve it on the clock, then see the labels and grade your call.</p>
+    <div class="kpis">
+      <div class="card kpi"><div class="k">Blind solves</div><div class="v">${log.length}</div><span class="hint">${log.filter(x => x.ontime && !x.assisted).length} clean and on time</span></div>
+      <div class="card kpi"><div class="k">Technique named</div><div class="v">${log.length ? Math.round(100 * named / log.length) + '%' : '–'}</div><span class="hint">${named} of ${log.length} self-graded</span></div>
+      <div class="card kpi"><div class="k">Written for blind mode</div><div class="v">${ready}</div><span class="hint">statements that don't name their technique</span></div>
+    </div>
+    <div class="filters">
+      <select id="bPool">${opts([['all', 'Every problem'], ['ready', 'Written for blind mode only']], o.pool)}</select>
+      <select id="bDiff">${opts([['', 'Any difficulty'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']], o.diff)}</select>
+      <label class="hint" style="display:inline-flex;align-items:center;gap:6px;width:auto"><input type="checkbox" id="bFresh" ${o.fresh ? 'checked' : ''}> unsolved only</label>
+      <button class="go" id="bStart">Start a blind problem</button>
+      ${bc && !solved(bc.k)?.last?.blind ? `<button data-go="#/blind/${bc.n}">Resume #${bc.n}</button>` : ''}
+    </div>
+    <div class="hint" id="bCount"></div>
+    <p class="hint">Many of the older statements still name their method; the ones marked "written for blind mode" don't. A clean, on-time blind solve counts towards mastery level 4, and one outside a concept's home topic towards level 5 (transfer).</p>
+    <h2>Recent</h2>
+    ${log.length ? `<table class="list">${log.slice(-15).reverse().map(x => { const pr = allProblems().find(y => y.k === x.k);
+      return `<tr class="row" data-go="#/p/${x.k}"><td class="ttl">${esc(pr ? pr.p.title : x.k)}</td><td class="num">${esc(pr ? pr.t.name : '')}</td><td class="num">${esc(x.time || '')}${x.ontime ? '' : ' (over time)'}</td><td class="num">${x.ok ? '✓ named it' : '✗ missed it'}</td></tr>`; }).join('')}</table>` : '<div class="empty">No blind problems yet.</div>'}`);
+  const count = () => { $('#bCount').textContent = `${blindPool(o).length} problems in this pool`; store.set('blindopts', o); };
+  $('#bPool').onchange = e => { o.pool = e.target.value; count(); };
+  $('#bDiff').onchange = e => { o.diff = e.target.value; count(); };
+  $('#bFresh').onchange = e => { o.fresh = e.target.checked; count(); };
+  $('#bStart').onclick = startBlind;
+  count();
+}
+
+// ---- mastery: a level from 0 to 5 per concept, from the evidence above
+const LV = ['Unfamiliar', 'Recognise', 'Solve with help', 'Solve independently', 'On the clock, unseen', 'Transfer'];
+const LV_HOW = ['nothing recorded yet', 'a drill card recalled, or the technique named in blind mode', 'a problem solved, with any amount of help',
+  'a problem solved without help', 'a clean solve inside the time limit, in blind mode or in a review', 'a clean blind solve of a problem outside the home topic'];
+function conceptIndex(){
+  const byTag = {}, probs = {}, cards = {};
+  concepts.forEach(c => { c.tags.forEach(g => byTag[g] = c.id); probs[c.id] = []; cards[c.id] = []; });
+  allProblems().forEach(x => new Set([...(x.p.concepts || []), ...x.p.tags.map(g => byTag[g]).filter(Boolean)]).forEach(id => probs[id] && probs[id].push(x)));
+  drills.forEach(d => new Set(d.tags.map(g => byTag[g]).filter(Boolean)).forEach(id => cards[id] && cards[id].push(d)));
+  return {probs, cards, byTag};
+}
+function conceptsOf(p){
+  const byTag = {}; concepts.forEach(c => c.tags.forEach(g => byTag[g] = c));
+  return [...new Set([...(p.concepts || []).map(id => concepts.find(c => c.id === id)), ...p.tags.map(g => byTag[g])].filter(Boolean))];
+}
+function evidence(k){ const s = solved(k); return !s ? null : s.ever || {clean: !s.assisted && !s.manual}; }
+function masteryOf(c, ix){
+  const ps = ix.probs[c.id] || [], cs = ix.cards[c.id] || [];
+  let lv = 0;
+  if (cs.some(d => (dstate(d)?.box || 0) >= 1) || ps.some(x => store.get('recog:' + x.k, null)?.ok)) lv = 1;
+  if (ps.some(x => solved(x.k))) lv = 2;
+  if (ps.some(x => evidence(x.k)?.clean)) lv = 3;
+  if (ps.some(x => evidence(x.k)?.fast)) lv = 4;
+  if (ps.some(x => x.t.slug !== c.home && evidence(x.k)?.blind)) lv = 5;
+  return lv;
+}
+function nextStep(c, lv, ix){
+  const ps = ix.probs[c.id] || [], tier = x => TIERS.findIndex(t => t[0] === x.p.difficulty);
+  const first = list => [...list].sort((a, b) => tier(a) - tier(b))[0];
+  if (lv < 1 && (ix.cards[c.id] || []).length) return `<a href="#/drills/${c.home}">Drill ${esc(topicOf(c.home)?.name || c.home)}</a>`;
+  if (lv < 3) { const x = first(ps.filter(x => !evidence(x.k)?.clean)); return x ? `Solve without help: <a href="#/p/${x.k}">${esc(x.p.title)}</a>` : ''; }
+  if (lv < 4) return '<a href="#/blind">Solve one in blind mode on the clock</a>, or pass a review in time';
+  if (lv < 5) { const away = ps.filter(x => x.t.slug !== c.home).length;
+    return away ? `Keep going in <a href="#/blind">blind mode</a>: ${away} problem${away > 1 ? 's' : ''} outside its home topic need${away > 1 ? '' : 's'} it` : '<span class="hint">No problem outside its home topic uses it yet</span>'; }
+  return '<span class="hint">Top level. Reviews keep it there.</span>';
+}
+function pageMastery(){
+  const ix = conceptIndex(), rows = concepts.map(c => ({c, lv: masteryOf(c, ix)}));
+  const dist = LV.map((_, i) => rows.filter(r => r.lv === i).length);
+  const pips = lv => `<span class="pips" title="Level ${lv}: ${LV[lv]}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lv ? 'on' : ''} ${lv === 5 ? 'l5' : ''}"></i>`).join('')}</span>`;
+  const groups = pathTopics().map(t => ({t, rs: rows.filter(r => r.c.home === t.slug)})).filter(g => g.rs.length);
+  showPage('mastery', `
+    <h1>Mastery</h1><p class="lead">Every concept in the syllabus, at the highest level you have evidence for. Solving a problem proves less than solving an unseen one on the clock, and that proves less than spotting the concept in a problem from another field, with no labels on it.</p>
+    <div class="lvdist">${LV.map((name, i) => `<div class="card" title="${esc(LV_HOW[i])}"><div class="hint">${i} · ${name}</div><div class="v">${dist[i]}</div></div>`).join('')}</div>
+    <details class="crib"><summary>How each level is earned</summary><ol start="0">${LV.map((n, i) => `<li><b>${n}</b>: ${LV_HOW[i]}</li>`).join('')}</ol></details>
+    ${groups.map(g => `<h2>${esc(g.t.name)}</h2><table class="list fixed">${g.rs.sort((a, b) => a.lv - b.lv).map(({c, lv}) => {
+      const ps = ix.probs[c.id], n = ps.filter(x => solved(x.k)).length;
+      return `<tr><td class="ttl">${esc(c.name)}</td><td style="width:110px">${pips(lv)}</td><td class="num" style="width:170px">${lv} · ${LV[lv]}</td><td class="num" style="width:90px">${n}/${ps.length} solved</td><td>${nextStep(c, lv, ix)}</td></tr>`; }).join('')}</table>`).join('')}
+    ${concepts.length ? '' : '<div class="empty">No problems/concepts.json found.</div>'}`);
 }
 
 // Concept notes give the derivation away, so they stay hidden until the problem is solved (or re-solved, in a review) or you ask.
@@ -1060,7 +1223,20 @@ async function renderNotes(){
   catch(e) { if (key() === k) el.innerHTML = `<pre class="err">${esc(e.message)}</pre>`; }
 }
 
-function callStr(call, args){ return `${call}(${(args||[]).map(a => JSON.stringify(a)).join(', ')})`; }
+function callStr(call, args){ return typeof args === 'string' ? `${call}(…${args}…)` : `${call}(${(args||[]).map(a => JSON.stringify(a)).join(', ')})`; }
+const num = v => typeof v === 'number' ? (Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(3) : +v.toPrecision(4)) : v;
+// A research test's score card: the grader's verdict, each check with its value and the bar it had to clear.
+function gradeCard(g, title){
+  if (!g) return '';
+  return `<div class="lbl">${esc(title || 'grader')}</div><div class="gsum ${g.ok ? 'ok' : 'bad'}">${g.ok ? '✓' : '✗'} ${esc(g.summary || '')}</div>`
+    + (g.checks?.length ? `<table class="cx-table gtab">${g.checks.map(c => `<tr class="${c.ok ? '' : 'bad'}"><td style="text-align:left">${c.ok ? '✓' : '✗'} ${esc(c.name)}</td><td>${c.value == null ? '' : esc(J(num(c.value)))}</td><td>${c.need == null ? '' : 'need ' + esc(c.need)}</td></tr>`).join('')}</table>` : '');
+}
+function perfCard(t){
+  const pf = t.perf; if (!pf) return '';
+  return `<table class="cx-table"><tr><th style="text-align:left">case</th><th>yours</th><th>baseline</th><th>speedup</th></tr>${pf.cases.map(c => `<tr><td style="text-align:left">${esc(c.name || '')}</td><td>${c.mine_ms.toFixed(3)} ms</td><td>${c.base_ms.toFixed(3)} ms</td><td>${(c.base_ms / c.mine_ms).toFixed(2)}×</td></tr>`).join('')}
+    <tr><td style="text-align:left"><b>total</b></td><td>${pf.mine_ms.toFixed(3)} ms</td><td>${pf.base_ms.toFixed(3)} ms</td><td><b>${pf.speedup.toFixed(2)}×</b> (need ${pf.target}×)</td></tr></table>
+    <div class="hint">Both builds are plain -O2, measured on this machine, alternating, best of several rounds each.</div>`;
+}
 function opsTable(t, got, offset=0){
   const fl = (a,b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a-b) < 1e-6;
   let h = '<table class="ops"><tr><th>#</th><th>call</th><th>expected</th>' + (got ? '<th>got</th>' : '') + '</tr>';
@@ -1074,9 +1250,11 @@ function opsTable(t, got, offset=0){
 }
 const tolStr = t => t.rtol !== undefined || t.atol !== undefined ? `Numbers match within ${t.rtol ?? 1e-6} relative or ${t.atol ?? 1e-12} absolute.`
   : t.float ? 'Numbers match within 1e-6 (relative or absolute).' : '';
+const tname = t => blindK && blindK === key() && !solved(blindK) ? `Test ${t.i + 1}` : t.name;    // test names can name the technique
 function renderCases(){
-  $('#cases').innerHTML = cur.tests.map(t => `<div class="trow open"><div class="thead"><b>${esc(t.name)}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}</div><div class="tbody">` +
+  $('#cases').innerHTML = cur.tests.map(t => `<div class="trow open"><div class="thead"><b>${esc(tname(t))}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}</div><div class="tbody">` +
     (t.hidden ? '<span class="hint">Hidden test. Runs on Submit.</span>'
+      : t.graded ? `<div class="lbl">input</div><pre>${esc(callStr(t.call, t.args))}</pre>${(t.data || []).map(f => `<a class="dl" href="/api/data/${cur.topic}/${cur.slug}/${t.i}/${encodeURIComponent(f)}">⬇ ${esc(f)}</a>`).join(' ')}<div class="hint">Research test: no single right answer. A grader scores your output on data your code never sees.</div>${gradeCard(t.ref_grade, 'how the reference pipeline scores')}`
       : (t.kind === 'function' ? `<div class="lbl">input</div><pre>${esc(callStr(t.call, t.args))}</pre><div class="lbl">expected</div><pre>${esc(J(t.expected))}</pre>`
       : opsTable(t)) + (tolStr(t) ? `<div class="hint">${tolStr(t)}</div>` : '')) + '</div></div>').join('');
 }
@@ -1088,13 +1266,18 @@ function renderResults(r){
   const n = r.results.length, ok = r.results.filter(x => x.status === 'pass').length;
   let firstOpen = false;
   let h = `<div class="summary ${ok === n ? 'ok' : 'bad'}">${ok === n ? (r.mode === 'submit' ? 'Accepted 🎉' : 'All visible tests pass') : r.timed_out ? 'Time limit exceeded' : 'Wrong answer'} · ${ok}/${n} passed <span class="hint">(${r.mode}, ${r.elapsed}s)</span></div>`;
-  if (ok === n && r.mode === 'run') h += '<div class="hint" style="margin:-6px 0 10px">Hit Submit to run the hidden parameter sets too.</div>';
-  if (ok === n && r.mode === 'submit' && cur) { const nx = neighbour(1); h += `<div class="row" style="justify-content:flex-start;margin:-2px 0 12px">${nx ? `<button class="go" data-go="#/p/${cur.topic}/${nx.slug}">Next problem ›</button>` : ''}<button data-tab="notes">Read the notes</button><button class="ghost" data-go="#/topic/${cur.topic}">Back to the module</button></div>`; }
+  if (ok === n && r.mode === 'run') h += `<div class="hint" style="margin:-6px 0 10px">Hit Submit to run the hidden ${cur && cur.kind === 'research' ? 'worlds' : 'parameter sets'} too.</div>`;
+  if (cur && cur.perf && !r.results.some(x => x.kind === 'perf')) h += `<div class="hint" style="margin:-6px 0 10px">Speed is measured against the baseline (need ${cur.perf}×) once every test passes.</div>`;
+  if (ok === n && r.mode === 'submit' && cur && blindK === key()) h += `<div class="row" style="justify-content:flex-start;margin:-2px 0 12px"><button class="go" id="blindAgain">Another blind problem ›</button><button data-tab="desc">See what it was</button></div>`;
+  else if (ok === n && r.mode === 'submit' && cur) { const nx = neighbour(1); h += `<div class="row" style="justify-content:flex-start;margin:-2px 0 12px">${nx ? `<button class="go" data-go="#/p/${cur.topic}/${nx.slug}">Next problem ›</button>` : ''}<button data-tab="notes">Read the notes</button><button class="ghost" data-go="#/topic/${cur.topic}">Back to the module</button></div>`; }
   r.results.forEach(t => {
     const open = t.status !== 'pass' && !firstOpen; if (open) firstOpen = true;
-    h += `<div class="trow ${t.status}${open ? ' open' : ''}"><div class="thead" onclick="this.parentNode.classList.toggle('open')"><span class="dot"></span><b>${esc(t.name)}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}<span class="ms">${t.status === 'tle' ? 'TLE' : (t.ms ?? '') + ' ms'}</span></div><div class="tbody">`;
+    h += `<div class="trow ${t.status}${open ? ' open' : ''}"><div class="thead" onclick="this.parentNode.classList.toggle('open')"><span class="dot"></span><b>${esc(t.kind === 'perf' ? t.name : tname(t))}</b><span class="tg">${esc(t.tag)}</span>${t.hidden ? '<span class="tg">hidden</span>' : ''}<span class="ms">${t.status === 'tle' ? 'TLE' : (t.ms ?? '') + ' ms'}</span></div><div class="tbody">`;
     if (t.error) h += `<pre class="err">${esc(t.error)}</pre>`;
-    if (t.kind === 'class' && t.ops) {
+    if (t.concealed) h += '<div class="hint">Hidden parameter set, passed. Its input stays hidden, so your next attempt still tests the method and not your memory of the case.</div>';
+    else if (t.graded) { h += gradeCard(t.grade); if (t.ref_grade) h += gradeCard(t.ref_grade, 'the reference pipeline, for comparison'); }
+    else if (t.kind === 'perf') h += perfCard(t);
+    else if (t.kind === 'class' && t.ops) {
       if (t.window) h += `<div class="hint">Showing ops ${t.window[0]}–${t.window[0] + t.ops.length - 1} of ${t.window[1]} (around the first mismatch)</div>`;
       h += opsTable(t, t.got || [], t.window ? t.window[0] : 0);
     } else if (t.kind === 'function') {
@@ -1119,7 +1302,7 @@ async function run(mode){
     if (mode === 'submit') bumpStat(k, passed);
     if (mode === 'submit' && passed) {
       const was = solved(k), rev = reviewing(k) || isDue(k);
-      if (!was || rev) {
+      if (!was || rev || blindK === k) {
         const rec = markSolved(k), when = inDays(rec.due - Date.now());
         toast(rev ? `Review passed${rec.assisted ? ' (with help)' : ''}. It comes back ${when}.`
           : rec.assisted ? `Solved in ${rec.time}, with help. It comes back for a clean attempt ${when}.`
@@ -1205,13 +1388,26 @@ async function complexity(){
 }
 $('#cxBtn').onclick = complexity;
 $('#cxClose').onclick = () => $('#cxModal').classList.remove('on');
+$('#asmClose').onclick = () => $('#asmModal').classList.remove('on');
+async function showAsm(){
+  if (!cur || cur.language !== 'cpp') return;
+  $('#asmModal').classList.add('on'); $('#asmBody').innerHTML = '<span class="spin"></span>Compiling…';
+  let r;
+  try { r = await api('/api/asm', {topic:cur.topic, slug:cur.slug, code:cm.getValue()}); } catch(e) { $('#asmBody').innerHTML = `<pre class="err">${esc(e.message)}</pre>`; return; }
+  if (r.error || r.compile_error) { $('#asmBody').innerHTML = `<pre class="err">${esc(r.error || r.compile_error)}</pre>`; return; }
+  if (!r.functions.length) { $('#asmBody').innerHTML = '<div class="empty">No functions of your own in the output (everything inlined away?).</div>'; return; }
+  $('#asmBody').innerHTML = `<div class="hint">${esc(r.compiler)} · ${esc(r.flags)}</div><select id="asmFn">${r.functions.map((f, i) => `<option value="${i}">${esc(f.name)} · ${f.instructions} instructions</option>`).join('')}</select><pre id="asmText"></pre>`;
+  const show = () => $('#asmText').textContent = r.functions[+$('#asmFn').value].asm;
+  $('#asmFn').onchange = show; show();
+}
+$('#asmBtn').onclick = showAsm;
 
 // ================================================================ probe
 function openProbe(){ if (!cur) return; $('#probeModal').classList.add('on'); setTimeout(() => $('#note').focus(), 0); }
 async function probe(){
   const level = document.querySelector('input[name=lvl]:checked').value, k = key();
   const body = {topic:cur.topic, slug:cur.slug, code:cm.getValue(), note:$('#note').value, level,
-                elapsed: fmt(elapsedMs()), last_run: lastRun[k] || null, complexity: lastCx[k] || null};
+                elapsed: fmt(elapsedMs()), last_run: lastRun[k] || null, complexity: lastCx[k] || null, blind: blindK === k};
   try {
     const r = await api('/api/probe', body);
     $('#probeModal').classList.remove('on'); $('#note').value = '';
@@ -1239,6 +1435,7 @@ $('#resetBtn').onclick = e => {   // two clicks instead of a browser dialog
 document.addEventListener('click', e => {   // checkboxes toggle completion; anything else with data-go navigates
   const box = e.target.closest('[data-check]');
   if (box) { e.preventDefault(); e.stopPropagation(); toggleSolved(box.dataset.check); return; }
+  if (e.target.closest('#blindAgain')) { e.preventDefault(); return startBlind(); }
   const el = e.target.closest('[data-go]');
   if (el && !e.target.closest('[data-review]')) { e.preventDefault(); go(el.dataset.go); }
 });
@@ -1254,7 +1451,8 @@ document.addEventListener('keydown', e => {
 });
 $$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
 
-const fetchContent = () => Promise.all([api('/api/topics'), api('/api/drills').catch(() => [])]).then(([ts, ds]) => { topics = ts; drills = ds; });
+const fetchContent = () => Promise.all([api('/api/topics'), api('/api/drills').catch(() => []), api('/api/concepts').catch(() => [])])
+  .then(([ts, ds, cs]) => { topics = ts; drills = ds; concepts = cs; });
 Promise.all([loadState(), fetchContent()]).then(() => {
   if (!location.hash || location.hash === '#') { const last = store.get('last', ''); if (typeof last === 'string' && last.startsWith('#/p/')) return go(last); }
   route();

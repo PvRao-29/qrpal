@@ -15,6 +15,10 @@ and, when the mixing weight is also estimated, w = mean of r_i.
 The observed-data log-likelihood  sum_i log( w Bin(h_i; n_i, theta_A) + (1 - w) Bin(h_i; n_i, theta_B) )
 never decreases from one iteration to the next. It is evaluated with log-sum-exp.
 
+Numerics. Both coins' responsibilities are kept as logarithms and each coin's weights are rescaled by their own
+largest value before the M-step. Computing 1 - r_i in linear space fails when one coin explains every session
+far better (thousands of flips): r_i rounds to 1, every weight of the other coin becomes 0, and its update is 0/0.
+
 Time O(iterations * sessions), space O(sessions).
 """
 import math
@@ -30,26 +34,41 @@ def _log_lik_terms(h, n, theta):
     return out
 
 
-def _responsibility(h, n, theta_a, theta_b, weight_a):
-    """P(coin A | h heads in n flips), computed from the log-odds so nothing underflows."""
-    d = (math.log(1.0 - weight_a) + _log_lik_terms(h, n, theta_b)) - (math.log(weight_a) + _log_lik_terms(h, n, theta_a))
-    if d > 0:                              # coin B is more likely: avoid exp of a large positive number
-        e = math.exp(-d)
-        return e / (1.0 + e)
-    return 1.0 / (1.0 + math.exp(d))
+def _logaddexp(x, y):
+    hi, lo = max(x, y), min(x, y)
+    return hi + math.log1p(math.exp(lo - hi))
+
+
+def _logsumexp(xs):
+    m = max(xs)
+    return m + math.log(sum(math.exp(x - m) for x in xs))
+
+
+def _weighted_ratio(log_w, heads, flips):
+    """sum w_i h_i / sum w_i n_i for weights given by their logs. The weights are rescaled by their largest one
+    first: when every session is far more likely under the other coin, all of them underflow to zero in linear
+    space, yet their ratios (which are all the estimate depends on) are perfectly well defined."""
+    m = max(log_w)
+    w = [math.exp(x - m) for x in log_w]
+    return sum(wi * h for wi, h in zip(w, heads)) / sum(wi * n for wi, n in zip(w, flips))
 
 
 def _em(heads, flips, theta_a, theta_b, weight_a, iterations, fit_weight):
+    log_wa = math.log(weight_a)
+    log_wb = math.log1p(-weight_a)
     for _ in range(iterations):
-        r = [_responsibility(h, n, theta_a, theta_b, weight_a) for h, n in zip(heads, flips)]
-        heads_a = sum(ri * h for ri, h in zip(r, heads))
-        flips_a = sum(ri * n for ri, n in zip(r, flips))
-        heads_b = sum((1.0 - ri) * h for ri, h in zip(r, heads))
-        flips_b = sum((1.0 - ri) * n for ri, n in zip(r, flips))
-        theta_a, theta_b = heads_a / flips_a, heads_b / flips_b
-        if fit_weight:
-            weight_a = sum(r) / len(r)
-    return theta_a, theta_b, weight_a
+        # E-step in log space: log r_i (coin A) and log(1 - r_i) (coin B), each normalised on its own. Taking
+        # 1 - r_i in linear space would lose coin B's weights entirely once r_i rounds to 1.
+        la = [log_wa + _log_lik_terms(h, n, theta_a) for h, n in zip(heads, flips)]
+        lb = [log_wb + _log_lik_terms(h, n, theta_b) for h, n in zip(heads, flips)]
+        z = [_logaddexp(x, y) for x, y in zip(la, lb)]
+        log_ra = [x - zi for x, zi in zip(la, z)]
+        log_rb = [y - zi for y, zi in zip(lb, z)]
+        theta_a, theta_b = _weighted_ratio(log_ra, heads, flips), _weighted_ratio(log_rb, heads, flips)
+        if fit_weight:      # w = mean of r_i, kept as a log so that a vanishing coin does not become log(0)
+            log_wa = _logsumexp(log_ra) - math.log(len(heads))
+            log_wb = _logsumexp(log_rb) - math.log(len(heads))
+    return theta_a, theta_b, math.exp(log_wa)
 
 
 def em_two_coins(heads, flips, theta_a, theta_b, iterations):

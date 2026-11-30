@@ -1,0 +1,296 @@
+[
+ {
+  "id": "spread-def",
+  "level": 1,
+  "q": "What is a spread in a pairs trade, and what makes it tradable?",
+  "a": "A combination \\(y_t - \\beta x_t\\) chosen to cancel what the legs share. It is tradable if it is stationary: a fixed mean and variance, so deviations fade instead of wandering.",
+  "tags": [
+   "pairs trading",
+   "cointegration"
+  ]
+ },
+ {
+  "id": "cointegration-def",
+  "level": 1,
+  "q": "Define cointegration for two price series.",
+  "a": "Each series is non-stationary (a unit root), but some linear combination \\(y - \\beta x\\) is stationary. The pair shares one stochastic trend.",
+  "tags": [
+   "cointegration"
+  ]
+ },
+ {
+  "id": "ou-def",
+  "level": 1,
+  "q": "Write the Ornstein-Uhlenbeck SDE and name its parameters.",
+  "a": "\\(dX = \\kappa(\\mu - X)\\,dt + \\sigma\\,dW\\): long-run mean \\(\\mu\\), speed of reversion \\(\\kappa\\), volatility \\(\\sigma\\). The expected gap to \\(\\mu\\) decays like \\(e^{-\\kappa t}\\).",
+  "tags": [
+   "ornstein-uhlenbeck"
+  ]
+ },
+ {
+  "id": "half-life-def",
+  "level": 1,
+  "q": "What is the half-life of a mean-reverting spread, for an OU process with speed \\(\\kappa\\)?",
+  "a": "The time for the expected gap to the mean to halve: \\(e^{-\\kappa h} = 1/2\\), so \\(h = \\ln 2/\\kappa\\). For a daily AR(1) with coefficient \\(\\phi\\): \\(\\ln 2/(-\\ln\\phi)\\) days.",
+  "tags": [
+   "half-life",
+   "ornstein-uhlenbeck"
+  ]
+ },
+ {
+  "id": "dollar-vs-beta",
+  "level": 1,
+  "q": "Dollar-neutral versus beta-neutral: what does each constrain?",
+  "a": "Dollar-neutral: \\(\\sum w_i = 0\\) (longs fund shorts). Beta-neutral: \\(\\sum w_i\\beta_i = 0\\) (no market exposure). They coincide only if the legs have equal betas.",
+  "tags": [
+   "market neutral",
+   "beta"
+  ]
+ },
+ {
+  "id": "rank-ties",
+  "level": 1,
+  "q": "What are the average ranks of \\([3, 1, 3, 2]\\)?",
+  "a": "\\([3.5, 1, 3.5, 2]\\): the two 3s occupy ranks 3 and 4, so each gets their average. Ranks always sum to \\(n(n+1)/2\\).",
+  "tags": [
+   "ranks",
+   "cross-sectional"
+  ]
+ },
+ {
+  "id": "ic-def",
+  "level": 1,
+  "q": "What is the information coefficient of a signal, and what is a good value?",
+  "a": "The correlation between the signal and the return that follows it. Cross-sectional ICs of 0.02 to 0.05 are good; the edge comes from applying them to many names.",
+  "tags": [
+   "signal evaluation",
+   "signal combination"
+  ]
+ },
+ {
+  "id": "fundamental-law",
+  "level": 1,
+  "q": "State the fundamental law of active management.",
+  "a": "\\(\\mathrm{IR} \\approx \\mathrm{IC}\\sqrt{\\text{breadth}}\\), breadth being the number of independent bets per period; with constraints, multiply by the transfer coefficient: \\(\\mathrm{IR} = \\mathrm{TC}\\cdot\\mathrm{IC}\\sqrt N\\).",
+  "tags": [
+   "fundamental law",
+   "transfer coefficient"
+  ]
+ },
+ {
+  "id": "square-root-law",
+  "level": 1,
+  "q": "What is the square-root impact law?",
+  "a": "The cost per dollar of a trade of size \\(Q\\) is about \\(Y\\sigma\\sqrt{Q/V}\\) (\\(V\\) daily volume, \\(\\sigma\\) daily volatility, \\(Y\\) of order 1), so total impact grows like \\(Q^{3/2}\\).",
+  "tags": [
+   "capacity",
+   "market impact"
+  ]
+ },
+ {
+  "id": "epps-def",
+  "level": 1,
+  "q": "What is the Epps effect?",
+  "a": "Correlations measured from high-frequency returns are much smaller than from daily ones. Much of it is mechanical: on a fine grid one stock often has not traded yet, so its sampled return is zero.",
+  "tags": [
+   "epps effect",
+   "asynchronous data"
+  ]
+ },
+ {
+  "id": "ou-ar1-map",
+  "level": 2,
+  "q": "An OU process is sampled every \\(\\Delta t\\). What AR(1) do you get?",
+  "a": "\\(X_{t+\\Delta t} = \\mu(1-\\phi) + \\phi X_t + \\eta\\) with \\(\\phi = e^{-\\kappa\\Delta t}\\) and \\(\\mathrm{Var}(\\eta) = \\sigma^2(1 - \\phi^2)/(2\\kappa)\\). Exact, not an Euler approximation.",
+  "tags": [
+   "ornstein-uhlenbeck",
+   "ar(1)"
+  ]
+ },
+ {
+  "id": "ou-stationary-sd",
+  "level": 2,
+  "q": "What is the stationary standard deviation of an OU process?",
+  "a": "\\(\\sigma/\\sqrt{2\\kappa}\\): the one-step variance \\(\\sigma^2(1-\\phi^2)/2\\kappa\\) divided by \\(1 - \\phi^2\\). Faster reversion, narrower spread.",
+  "tags": [
+   "ornstein-uhlenbeck"
+  ]
+ },
+ {
+  "id": "ou-mle",
+  "level": 2,
+  "q": "How do you get the exact maximum likelihood estimates of an evenly sampled OU process?",
+  "a": "OLS of \\(x_t\\) on \\((1, x_{t-1})\\) gives \\(c, \\phi\\); the variance MLE is RSS over the number of pairs. Then \\(\\kappa = -\\ln\\phi/\\Delta t\\), \\(\\mu = c/(1-\\phi)\\), \\(\\sigma^2 = 2\\kappa v/(1-\\phi^2)\\), by invariance of the MLE.",
+  "tags": [
+   "maximum likelihood",
+   "ornstein-uhlenbeck"
+  ]
+ },
+ {
+  "id": "tls-slope",
+  "level": 2,
+  "q": "What is the total least squares hedge ratio, in terms of the centred sums?",
+  "a": "The slope of the leading eigenvector of \\(\\begin{pmatrix}S_{xx} & S_{xy}\\\\ S_{xy} & S_{yy}\\end{pmatrix}\\): \\(b = \\big(D + \\sqrt{D^2 + 4S_{xy}^2}\\big)/(2S_{xy})\\) with \\(D = S_{yy} - S_{xx}\\). It lies between \\(S_{xy}/S_{xx}\\) and \\(S_{yy}/S_{xy}\\).",
+  "tags": [
+   "total least squares",
+   "hedge ratio"
+  ]
+ },
+ {
+  "id": "eg-steps",
+  "level": 2,
+  "q": "What are the two steps of the Engle-Granger test, and the 5% critical value for two series?",
+  "a": "OLS of \\(y\\) on \\((1, x)\\), then the ADF t-statistic of \\(\\gamma\\) in \\(\\Delta e_t = \\gamma e_{t-1} + \\dots\\) on the residuals. About \\(-3.34\\) at 5%, more negative than Dickey-Fuller's \\(-2.86\\) because step 1 picked the most stationary-looking combination.",
+  "tags": [
+   "cointegration",
+   "unit root"
+  ]
+ },
+ {
+  "id": "johansen-eig",
+  "level": 2,
+  "q": "What do the eigenvalues in Johansen's test measure?",
+  "a": "Squared canonical correlations between the changes \\(\\Delta Y_t\\) and the lagged levels \\(Y_{t-1}\\) (after removing the constant). The trace statistic for rank \\(r\\) is \\(-T\\sum_{i>r}\\log(1-\\lambda_i)\\).",
+  "tags": [
+   "johansen",
+   "cointegration"
+  ]
+ },
+ {
+  "id": "neutralise-projection",
+  "level": 2,
+  "q": "How do you make an alpha vector neutral to a set of factor exposures \\(B\\) while changing it as little as possible?",
+  "a": "Take the residual of the OLS regression of the alpha on the columns of \\(B\\): \\(h = (I - B(B^\\top B)^{-1}B^\\top)\\alpha\\), the projection onto the neutral subspace.",
+  "tags": [
+   "factor neutrality",
+   "least squares"
+  ]
+ },
+ {
+  "id": "best-combined-ic",
+  "level": 2,
+  "q": "Signals with ICs \\(\\mathrm{IC}\\) and correlation matrix \\(S\\): what is the best IC of a linear combination?",
+  "a": "\\(\\sqrt{\\mathrm{IC}^\\top S^{-1}\\mathrm{IC}}\\), with weights \\(\\propto S^{-1}\\mathrm{IC}\\) (Cauchy-Schwarz, or the population \\(R^2\\) of the return on the signals). Two uncorrelated signals of 0.03 and 0.04 make 0.05.",
+  "tags": [
+   "signal combination"
+  ]
+ },
+ {
+  "id": "fm-procedure",
+  "level": 2,
+  "q": "Describe Fama-MacBeth in two lines. Why not pooled OLS?",
+  "a": "Regress returns on characteristics each period; average the slopes and t-test the average with the slopes' own standard deviation. Pooled OLS treats same-period observations as independent and overstates significance.",
+  "tags": [
+   "fama-macbeth",
+   "t-statistic"
+  ]
+ },
+ {
+  "id": "capacity-optimum",
+  "level": 2,
+  "q": "Net P&L at AUM \\(A\\) is \\((\\alpha - c)A - KA^{3/2}\\). Where is it maximised?",
+  "a": "Set the derivative to zero: \\(\\sqrt{A^*} = 2(\\alpha - c)/(3K)\\). At \\(A^*\\) you keep a third of the gross edge in dollars, and P&L is zero again at \\(2.25A^*\\).",
+  "tags": [
+   "capacity"
+  ]
+ },
+ {
+  "id": "ols-vs-reverse",
+  "level": 3,
+  "q": "Correlation between two legs is 0.3. How far apart are the hedge ratios from regressing \\(y\\) on \\(x\\) and inverting \\(x\\) on \\(y\\)?",
+  "a": "A factor \\(1/\\rho^2 \\approx 11\\): \\(S_{xy}/S_{xx}\\) versus \\(S_{yy}/S_{xy}\\). With weak correlation the \"hedge ratio\" is mostly a choice of method.",
+  "tags": [
+   "hedge ratio",
+   "ols"
+  ]
+ },
+ {
+  "id": "z-in-window",
+  "level": 3,
+  "q": "You z-score today's spread against a 4-day window that includes today. Can it ever exceed 2?",
+  "a": "No: a point inside its own window of length \\(w\\) has \\(|z| \\le (w-1)/\\sqrt w\\), 1.5 for \\(w = 4\\). It pulls the mean toward itself and inflates the sd.",
+  "tags": [
+   "rolling window",
+   "normalisation"
+  ]
+ },
+ {
+  "id": "euler-half-life",
+  "level": 3,
+  "q": "You regress \\(\\Delta x_t\\) on \\(x_{t-1}\\), get slope \\(\\lambda = -0.5\\), and report a half-life of \\(\\ln 2/0.5\\). What went wrong?",
+  "a": "That is an Euler approximation. The exact AR coefficient is \\(\\phi = 1 + \\lambda = 0.5\\), so the half-life is \\(\\ln 2/(-\\ln 0.5) = 1\\) period, not 1.39. The shortcut always overstates it.",
+  "tags": [
+   "half-life",
+   "ar(1)"
+  ]
+ },
+ {
+  "id": "spurious-pairs",
+  "level": 3,
+  "q": "You test 1,000 pairs for cointegration at 5% and trade the 60 that pass. What do you expect?",
+  "a": "About 50 would pass by chance if none were cointegrated, so most of your 60 may be false discoveries. Correct for multiple testing and check out of sample.",
+  "tags": [
+   "cointegration",
+   "pairs trading"
+  ]
+ },
+ {
+  "id": "zero-ic-helps",
+  "level": 3,
+  "q": "Signal A has IC 0.05; signal B has IC 0 and correlation 0.6 with A. Is B useless?",
+  "a": "No. Combined IC \\(= 0.05/\\sqrt{1 - 0.36} = 0.0625\\), shorting 0.75 units of B per 1.25 of A: B carries A's noise, so subtracting it cleans A.",
+  "tags": [
+   "signal combination"
+  ]
+ },
+ {
+  "id": "neutral-then-scale",
+  "level": 3,
+  "q": "You neutralise an alpha against sector dummies by OLS, then divide each name by its idiosyncratic variance. Is the book still sector-neutral?",
+  "a": "Not unless the variances are equal within each sector. The neutral mean-variance portfolio needs a regression weighted by \\(1/\\sigma_i^2\\) before dividing.",
+  "tags": [
+   "factor neutrality",
+   "market neutral"
+  ]
+ },
+ {
+  "id": "long-only-tc",
+  "level": 3,
+  "q": "Why do long-only funds have low transfer coefficients?",
+  "a": "Active weights are bounded below by minus the benchmark weight, so underweights in small names are nearly impossible: the risk taken cannot point along the alpha. TCs of 0.3 to 0.6 are common.",
+  "tags": [
+   "transfer coefficient",
+   "fundamental law"
+  ]
+ },
+ {
+  "id": "smoothing-persistent",
+  "level": 3,
+  "q": "An EMA with \\(\\lambda = 0.8\\) smooths a signal with daily autocorrelation 0.9. Roughly how much IC and turnover remain?",
+  "a": "About 86% of the IC survives while turnover falls to about a third. A persistent signal changes little from day to day, so averaging recent values loses little information but removes most of the day-to-day noise you would trade.",
+  "tags": [
+   "ema",
+   "turnover"
+  ]
+ },
+ {
+  "id": "band-edge",
+  "level": 3,
+  "q": "With linear costs, a position is outside the no-trade band. Where should you trade to?",
+  "a": "To the nearest edge of the band, not to the target: beyond the edge each extra unit gains less than its cost (the value is concave in the position).",
+  "tags": [
+   "no-trade band",
+   "transaction costs"
+  ]
+ },
+ {
+  "id": "hy-unbiased",
+  "level": 3,
+  "q": "Why is Hayashi-Yoshida unbiased for the covariance of asynchronously traded prices while previous-tick sampling is not?",
+  "a": "HY multiplies each increment by every overlapping increment of the other series, and the overlaps tile the time line, so each piece of shared time counts once. Previous tick drops the co-movement that falls between prints.",
+  "tags": [
+   "hayashi-yoshida",
+   "asynchronous data"
+  ]
+ }
+]

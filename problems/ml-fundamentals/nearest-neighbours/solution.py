@@ -31,8 +31,9 @@ def knn_predict(X: list, y: list, x0: list, k: int) -> float:
 
 
 def kernel_predict(X: list, y: list, x0: list, bandwidth: float):
-    w = [math.exp(-_sq_dist(row, x0) / (2.0 * bandwidth * bandwidth)) for row in X]
-    total = sum(w)
-    if total == 0.0:
-        return None
-    return sum(wi * yi for wi, yi in zip(w, y)) / total
+    # Divide every weight by the largest one (subtract the smallest squared distance in the exponent): the ratio is
+    # unchanged, the largest weight becomes 1, and nothing underflows to 0/0 when x0 is far from every row.
+    d2 = [_sq_dist(row, x0) for row in X]
+    m = min(d2)
+    w = [math.exp(-(d - m) / (2.0 * bandwidth * bandwidth)) for d in d2]
+    return sum(wi * yi for wi, yi in zip(w, y)) / sum(w)

@@ -44,6 +44,16 @@ When the user says they're practicing / starting a session / "watch probes", or 
    technique from an earlier topic), name it in one line and point to where it is taught: the topic's lesson
    (`problems/<topic>/lesson.md`), its drills, or an easier problem. At `approach` and `solution` level the app
    records the problem as "solved with help" and brings it back for review sooner; that is intended.
+7. Three kinds of probe need extra care (the probe file says which):
+   - **Blind mode**: the candidate can't see the title, topic or tags, and is training recognition. Below
+     `approach`, don't name the topic, the technique or the problem; point at features of the situation instead.
+   - **Research problems** (`kind: research`): there is no single right answer; the probe shows the grader's checks
+     (out-of-sample Sharpe after costs, exposures, null-world discipline, false discoveries). Coach the research
+     process: what was tested, how many things were tried, whether the result could be noise or leakage. Never
+     reveal the hidden data or how the grader builds it; `tests.py` is a spoiler like `solution.py`.
+   - **Performance problems** (`perf:`): correctness is already passed; the probe shows the speedup against
+     `baseline.cpp`. Reason from the generated code (the app's Asm view, or compile with `clang++ -O2 -S`): memory
+     layout, branches, dependency chains, vectorisation, allocation.
 
 The candidate may also just type "hint" or "what's wrong" in chat without probing. Their latest code is saved on every
 Run/Submit/Probe at `work/<topic>/<slug>.py`, or `.cpp` for a C++ problem (pick the most recently modified file), and you can reproduce their test
@@ -58,7 +68,14 @@ while the server is running) and recommend from it: problems solved "with help" 
 repeatedly (`stat` with `fails >= 2`), drill cards with misses that are not yet mastered (`box < 3`), and reviews that
 are due (`due` is a millisecond timestamp). Tie the advice to the topic's lesson and its easier problems.
 
-**Spoilers:** `problems/*/*/solution.py` (`solution.cpp` for C++ problems) are reference solutions and `problems/*/*/notes.md` are the concept notes
+**Mastery.** `problems/concepts.json` maps tags to concepts; the Mastery page computes a level 0-5 per concept from
+`progress/state.json` (solve records carry `ever: {clean, fast, blind}`; blind attempts are in `blindlog`, the named-it
+self-grades in `recog:<t>/<p>`). Levels: 1 recognise (drill recalled or named in blind mode), 2 solved with help,
+3 solved clean, 4 clean and on time in blind mode or a review, 5 clean blind solve outside the concept's home topic.
+When recommending work, prefer what moves a concept up a level.
+
+**Spoilers:** `problems/*/*/solution.py` (`solution.cpp` for C++ problems), `verify.py` and, for research problems,
+`tests.py` are reference material, and `problems/*/*/notes.md` are the concept notes
 (derivation, pitfalls, follow-ups; the app keeps them hidden until the problem is solved or the candidate reveals
 them). You may read both to check your reasoning, but never quote or paraphrase them below the `solution` level,
 except that `concept` may teach the general theory behind the problem.
@@ -66,22 +83,28 @@ except that `concept` may teach the general theory behind the problem.
 ## Repo layout
 ```
 server.py               HTTP server: /api/topics, /api/problem/<t>/<p>, /api/notes/<t>/<p>, /api/lesson/<t>, /api/drills,
-                        /api/run, /api/complexity, /api/probe
+                        /api/concepts, /api/data/<t>/<p>/<i>/<file> (research CSVs), /api/run, /api/complexity,
+                        /api/asm (C++ assembly), /api/probe
 app/index.html          the whole UI (CodeMirror + marked + KaTeX from cdnjs, no build step). Learning state is mirrored
                         in localStorage and saved by the server to progress/state.json (see below).
 engine/core.py          problem discovery, expected-output generation + cache, running code, complexity fitting
-engine/harness.py       runs a solution in a low-priority subprocess: modes test | record | bench; numeric tolerances;
-                        memory guard (QRPAL_MEM_MB, default 2048)
+engine/harness.py       runs a solution in a low-priority subprocess and records what it returns (test | record) or
+                        times it (bench); memory guard (QRPAL_MEM_MB, default 2048)
 engine/spec.py          fn()/cls() helpers used by tests.py files
 engine/cpp.py           C++ problems (`language: cpp` in problem.md): compiles solution.cpp with the problem's
                         driver.cpp (binaries cached in .cache/cpp), runs it, grades the output
 engine/cpp/qrpal.hpp    the C++ harness a driver.cpp includes: JSON, argument conversion, crash and memory guards,
                         benchmark timing
-engine/compare.py       the comparison rules of harness.py (tolerances, unordered), used to grade C++ results
-tools/validate.py       validates problems (reference passes, pinned answers agree, starter compiles, benchmark runs)
+engine/compare.py       the one definition of "equal" (tolerances, unordered matching). Grading happens in the server
+                        process for both languages: the learner's process never receives expected values
+tools/validate.py       validates problems (reference passes, pinned answers agree, verify.py oracle agrees on every
+                        test, starter compiles, benchmark runs, research graders pass, perf margin); --verify-report
 tools/readme.py         regenerates the README topic table
 problems/<topic>/       topic.json, lesson.md, drills.json + one folder per problem (problem.md, starter.py,
-                        solution.py, tests.py, notes.md; a C++ problem has starter.cpp, solution.cpp, driver.cpp)
+                        solution.py, tests.py, notes.md, verify.py; a C++ problem has starter.cpp, solution.cpp,
+                        driver.cpp, and baseline.cpp when it is performance-graded)
+problems/concepts.json  concept map (tag -> concept, home topic) behind the mastery levels
+ROADMAP.md              the plan to ~400 problems and what is built so far
 progress/state.json     the learner's saved progress (gitignored): keys solved:<t>/<p> {at, assisted, box, due},
                         stat:<t>/<p> {submits, fails}, drill:<t>/<id> {box, due, misses}, lesson:<t>, code:<t>/<p>
 probes/, work/, .cache/ runtime output (gitignored)
@@ -98,8 +121,9 @@ Follow **CONTRIBUTING.md** exactly. In short:
   are practice problems on standard material.
 - Ask for the **general** answer (a function of the parameters), so hidden parameter sets catch memorised numbers.
 - The reference solution generates the expected outputs, so a wrong derivation silently becomes the "right" answer.
-  Cross-check every reference against an independent method (brute-force enumeration, exact DP, or a seeded
-  simulation) before trusting it, and pin known textbook values with `expected=` in the tests.
+  Every problem ships a `verify.py`: the same functions by an independent method (enumeration, exact arithmetic, a
+  different recursion, a seeded simulation), run by validation over every test including hidden ones. Also pin known
+  textbook values with `expected=`, and test the regimes where references break (huge/tiny parameters, ties).
 - Write `notes.md` for every problem: idea, derivation, usual mistakes, follow-ups.
 - Every topic has a `lesson.md` (the topic from zero, with a reading plan) and a `drills.json` (concept cards), and
   problems at all three tiers: Easy = foundations, Medium = core, Hard = challenge.

@@ -26,7 +26,10 @@ _L = 10.0
 
 
 def prob_any_false_positive(n_tests, alpha):
-    return 1.0 - (1.0 - alpha) ** n_tests
+    # 1 - (1 - alpha)^n via expm1 / log1p: written directly it cancels for a tiny alpha (a Bonferroni level, 1e-10)
+    if alpha >= 1.0:
+        return 1.0
+    return -math.expm1(n_tests * math.log1p(-alpha))
 
 
 def expected_max_normal(n):

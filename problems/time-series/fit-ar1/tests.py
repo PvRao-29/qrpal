@@ -45,6 +45,8 @@ def tests():
         fn("Follow-up: t-statistic, five points", "mean_reversion_t", [0, 1, 0, 1, 1], expected=-3.0, **FU),
         fn("Follow-up: t-statistic of the spread series", "mean_reversion_t", SPREAD, **FU),
         fn("Follow-up: constant series", "mean_reversion_t", [7, 7, 7, 7, 7], expected=None, tag="Follow-up"),
+        fn("Follow-up: a perfect fit has no standard error", "mean_reversion_t", [1, 2, 4, 8, 16], expected=None,
+           tag="Follow-up", hidden=True),
         fn("Follow-up: residual sd of a mean-reverting path", "residual_sd", reverting, hidden=True, **FU),
         fn("Follow-up: t-statistic of a mean-reverting path", "mean_reversion_t", reverting, hidden=True, **FU),
         fn("Follow-up: t-statistic near a unit root", "mean_reversion_t", persistent, hidden=True, **FU),

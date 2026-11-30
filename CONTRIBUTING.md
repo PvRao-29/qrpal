@@ -14,6 +14,8 @@ problems/
       solution.py           # reference solution (used to generate expected outputs)
       tests.py              # test INPUTS, pinned known answers (+ optional scale() for the Complexity view)
       notes.md              # concept notes: idea, derivation, usual mistakes, follow-ups (hidden until solved/revealed)
+      verify.py             # an independent oracle: the same functions, computed by a different method
+  concepts.json             # the concept map behind the mastery levels: every tag belongs to one concept
 ```
 A problem solved in C++ has `starter.cpp`, `solution.cpp` and a `driver.cpp` instead of the two `.py` files: see
 [C++ problems](#c-problems).
@@ -305,6 +307,97 @@ cases tests of their own.
 - Let `n` scale whatever a poor solution pays for. The ring buffer's benchmark grows the *capacity* with `n`: with
   a small fixed buffer, an implementation that shifts its elements on every pop would look as good as the real one.
 
+## verify.py: an independent oracle
+Expected values are recorded from `solution.py`, so a reference that is wrong in a consistent way grades itself as
+right. Pinned values catch that on the cases you can work out by hand, but those are the textbook-sized ones, and
+references tend to break somewhere else: a numerical regime (underflow at thousands of flips, a binomial coefficient
+that overflows), a degenerate case, a parameter range nobody pinned. So every problem gets a `verify.py`:
+
+- It defines the **same functions or classes** the tests call, computed by a **different method**: exhaustive
+  enumeration, exact `fractions.Fraction` or `decimal` arithmetic, a different recursion, numerical integration, a
+  seeded simulation, a plain model of a data structure. Say which in its docstring. Re-typing the reference's
+  formula is not an oracle.
+- Validation runs **every** test, hidden ones included, through it and fails on any disagreement.
+- Optional: `covers(test) -> bool` to skip tests the oracle is too slow for (keep it covering most of them);
+  `TOLERANCE = {"rtol": ...}` when the oracle is a simulation; `check(ref) -> [failure strings]` for property tests
+  on the reference module: invariants such as "the log-likelihood never decreases", "swapping the labels swaps the
+  answer", "the answer is symmetric in p and 1 - p".
+- Standard library only, like everything else. For a C++ problem it is a Python model of the API.
+- **The alternative for C++ problems**: a plain Python model inside `tests.py` that pins `expected=` on **every**
+  test, hidden ones included (the ring buffer and the matching engine work this way). The C++ reference is then
+  graded against the model on every test, which is the same check. Validation counts it as an oracle only if every
+  test is pinned and `tests.py` never loads the reference; don't add a `verify.py` that re-types the same model.
+
+`problems/statistics/em-two-coins/verify.py` (decimal arithmetic with an exponent range that cannot underflow, plus
+property checks) and `problems/statistics/beta-binomial/verify.py` (exact integer arithmetic over a common
+denominator) are the examples to copy. `python3 tools/validate.py --verify-report` lists the problems without one.
+
+## Research problems
+For questions with no single right number: "here are three years of returns and twelve candidate features; find
+what is real, build a market-neutral portfolio, survive costs". The learner's function gets the training data; a
+**grader** in `tests.py` judges what it returns, on hidden data that never reaches the learner's process.
+
+```python
+# problem.md frontmatter: kind: research
+def world(seed): ...                      # the data-generating process: (training data, hidden future)
+
+def oos(got, ctx):                        # a grader: what the learner returned, and the test's ctx
+    train, hidden = world(ctx["seed"])    # rebuild the hidden part from the seed
+    ...
+    return {"ok": all_passed, "score": net_sharpe, "summary": "net Sharpe 1.2 on the hidden two years",
+            "checks": [{"name": "net Sharpe after costs", "ok": sr >= 0.8, "value": sr, "need": ">= 0.8"},
+                       {"name": "beta to the market", "ok": abs(b) <= 0.1, "value": b, "need": "|beta| <= 0.1"}]}
+
+def DATA(args):                           # optional: the visible worlds' training data as downloadable files
+    return {"train.csv": to_csv(args)}
+
+def tests():
+    return [fn("World 1: one real signal", "research", *world(1)[0], grade="oos", ctx={"seed": 1}),
+            fn("World 2: no signal at all", "research", *world(2)[0], grade="oos", ctx={"seed": 2, "null": True}),
+            fn("World 3", "research", *world(3)[0], grade="oos", ctx={"seed": 3}, hidden=True), ...]
+```
+- `grade=` names the grader, `ctx=` is JSON it receives (seed, world type, thresholds). A research test has no
+  `expected=`; the reference's own output is recorded and scored, and shown as "how the reference scores".
+- Grade **validity**, not a number: out-of-sample performance after costs the grader charges, exposures measured on
+  the hidden period, and **null worlds** (the same generator with the signal off), where finding anything fails.
+  Null worlds are what catch overfitting, p-hacking and look-ahead objectively.
+- Thresholds: the reference must pass every grader (validation checks it) with a margin, and a naive pipeline
+  (select the best in-sample feature, no costs, no hedge) should fail at least one world. Try both before you
+  trust a threshold.
+- Visible worlds show the full score card on Run; hidden worlds report only which checks failed, so the holdout
+  cannot be tuned against.
+- Keep the data JSON-sized: a few hundred thousand numbers in all, rounded to 4-6 significant digits.
+
+## Performance problems (C++)
+For "make it fast" problems: `perf: 2.0` in the frontmatter, a `baseline.cpp` (correct, honestly naive, same API),
+and `perf()` in `tests.py` returning the benchmark case(s):
+
+```python
+def perf():
+    return [fn("1e6 orders", "best_bid_scan", make_levels(10**6))]
+```
+Once every correctness test passes, Run and Submit time the learner's build and the baseline's build (plain `-O2`)
+on these cases, alternating, best of three rounds each, and require the speedup. Validation requires the reference
+to beat the target by 15% and the baseline to pass every correctness test.
+
+- **The compiler is the opponent.** Clang turns `for (i = 1..n) s += i` into `n(n+1)/2`, which made a naive loop
+  59,000x "faster" than a deliberately slow one. Benchmark on data the compiler cannot see through (inputs from
+  `tests.py`), and make the baseline slow for the reason the problem is about (layout, branches, allocation),
+  not through `volatile` tricks.
+- Machines differ (ARM/NEON vs x86/AVX): set targets the reference clears on both, and write SIMD problems for
+  auto-vectorisation, not intrinsics.
+- The **Asm** button shows the learner's functions compiled at `-O2`; point the statement at it when the lesson is
+  in the generated code.
+
+## Concepts and blind mode
+- `problems/concepts.json` maps every tag to one concept (`id`, `name`, `home` topic, `tags`). Mastery levels are
+  computed per concept, so a new tag must join a concept (validation lists unmapped tags). A problem can also name
+  concepts directly with `concepts: kalman, mle` in its frontmatter: do that for cross-topic problems, where the
+  concept lives outside the problem's topic (that is what earns level 5, transfer).
+- `blind: yes` in the frontmatter marks a statement that does not name its technique, written as a situation
+  ("quotes on this venue update late...") rather than a method ("implement a Kalman filter"). Blind mode can
+  restrict itself to these. A topic whose `topic.json` has `"blind": true` counts all its problems as blind-ready.
+
 ## Validate
 ```bash
 python3 tools/validate.py <topic>             # or <topic>/<problem>, or nothing for all
@@ -318,6 +411,8 @@ is expected to fail its first test with "not implemented". Validating C++ proble
 
 ## Quality bar
 - Write problems in your own words. Books and notes tell you which ideas matter; don't paste their text.
+- A `verify.py` that reaches the same answers by a different method, run over every test including the hidden
+  ones. Test the regimes where references break: very large and very small parameters, ties, empty input.
 - Don't claim a problem was asked at a particular firm unless you have a report that says so.
 - General parameters, not one constant. 8+ tests: visible examples and edge cases (p = 0 or 1, n = 1, degenerate
   data), at least two pinned values, and seeded hidden parameter sets.

@@ -45,6 +45,11 @@ $$(\widehat{\text{SR}} - \text{SR}^*)\sqrt{T - 1} = z\sqrt{1 - \gamma_3\widehat{
 - Rounding the track record, or forgetting the \(+1\) that comes from \(T - 1\).
 - Reading PSR as "the probability the strategy is good". It only accounts for sampling error in one stationary
   record. It knows nothing about how many strategies were tried before this one.
+- Reading PSR as a posterior probability. It is \(1 - p\) for the one-sided test of "true Sharpe \(\le\)
+  SR\(^*\)": a statement about how surprising the data would be, not about the parameter. Calling it
+  \(P(\text{SR} > \text{SR}^* \mid \text{data})\) is a Bayesian reading with a flat prior.
+- Trusting the standard error with autocorrelated returns. The formula assumes independence over time; positive
+  autocorrelation (smoothed marks, overlapping positions) makes it too small and PSR too high.
 
 ### Follow-ups an interviewer asks next
 - What is the deflated Sharpe ratio? (The same PSR with the benchmark raised from 0 to the Sharpe ratio the

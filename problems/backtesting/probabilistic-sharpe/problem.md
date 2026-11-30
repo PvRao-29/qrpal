@@ -15,11 +15,15 @@ deviation
 $$\sigma_{\widehat{\text{SR}}} \approx \sqrt{\frac{1 - \gamma_3\,\widehat{\text{SR}} + \dfrac{\gamma_4 - 1}{4}\,\widehat{\text{SR}}^2}{T - 1}}.$$
 
 Take this formula as given. The **probabilistic Sharpe ratio** against a benchmark \(\text{SR}^*\) is the
-probability, under that normal approximation, that the true Sharpe ratio is above the benchmark:
+normal distribution function evaluated at the estimate's distance from the benchmark, in standard errors:
 
 $$\text{PSR}(\text{SR}^*) = \Phi\!\left(\frac{\widehat{\text{SR}} - \text{SR}^*}{\sigma_{\widehat{\text{SR}}}}\right),$$
 
-with \(\Phi\) the standard normal distribution function. Write three functions.
+with \(\Phi\) the standard normal distribution function. Read it as a confidence level: one minus the
+one-sided p-value for testing "true Sharpe \(\le \text{SR}^*\)". It is often quoted as "the probability that the
+true Sharpe ratio exceeds the benchmark", but that is a statement about an unknown parameter and needs a prior;
+with a flat prior and the normal approximation the two numbers coincide. The standard error above also assumes
+returns that are independent over time. Write three functions.
 
 ```
 sharpe_std_error(sr: float, skew: float, kurt: float, t: float) -> float

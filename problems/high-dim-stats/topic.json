@@ -1,0 +1,14 @@
+{
+  "name": "High-Dimensional Statistics",
+  "order": 7.5,
+  "tagline": "When the number of parameters is comparable to the number of observations: noise eigenvalues, shrinkage of means and covariances, and the computable price of an estimated risk model.",
+  "notes": "- **The ratio.** Everything scales with \\(y = p/n\\) (assets over days, coefficients over observations). Unbiased estimates one at a time combine into biased answers to nonlinear questions: \\(S^{-1}\\), the smallest eigenvalue, an optimised portfolio's variance.\n- **Marchenko–Pastur.** Noise eigenvalues of a sample covariance fill \\([\\sigma^2(1-\\sqrt y)^2, \\sigma^2(1+\\sqrt y)^2]\\), mean \\(\\sigma^2\\), variance \\(\\sigma^4 y\\); for \\(y > 1\\) a fraction \\(1 - 1/y\\) are exactly zero. An eigenvalue is a factor only if it clears the upper edge.\n- **Clipping.** Keep eigenvalues above \\((1+\\sqrt{N/T})^2\\), replace the rest by their average (trace preserved), rescale to a unit diagonal. The result depends only on the projector onto the signal eigenspace.\n- **James–Stein.** \\(\\big(1 - (p-2)\\sigma^2/\\lVert x\\rVert^2\\big)x\\) beats \\(x\\) for every \\(\\theta\\) when \\(p \\ge 3\\); risk \\(2\\sigma^2\\) at \\(\\theta = 0\\), \\(\\to p\\sigma^2\\) far away. Towards the grand mean the constant is \\(p - 3\\). The positive part is better still.\n- **Ledoit–Wolf.** \\(\\delta mI + (1-\\delta)S\\), \\(m = \\operatorname{tr}S/N\\), \\(\\delta\\) = estimated noise in \\(S\\) over \\(\\lVert S - mI\\rVert^2\\). Same eigenvectors, eigenvalues pulled to \\(m\\), better conditioned.\n- **Estimated portfolios.** Whitening plus rotational invariance of the Wishart distribution make the cost of plug-in optimisation a function of \\(N\\) and \\(T\\) only: out of sample riskier than optimal, in sample safer than it is.\n- **Effective dimension.** Ridge keeps \\(d_j^2/(d_j^2 + \\lambda)\\) of each principal direction; the degrees of freedom never exceed \\(\\min(n, p)\\). A PCA factor model is low rank plus diagonal, inverted by Woodbury and measured by the determinant lemma in \\(O(Nk^2)\\).",
+  "refs": [
+    "Max Dama on Automated Trading, §6.2 (estimating, regularising and cleaning a covariance matrix)",
+    "Kolter & Do, Linear Algebra Review and Reference, §3.12–3.13 (eigenvalues and the spectral decomposition of symmetric matrices)",
+    "MIT Quant Bible, §4.3 (ridge regression and principal components)",
+    "Efron and Morris, \"Stein's paradox in statistics\", Scientific American 236 (1977)",
+    "Ledoit and Wolf, \"A well-conditioned estimator for large-dimensional covariance matrices\", Journal of Multivariate Analysis 88 (2004)",
+    "Laloux, Cizeau, Bouchaud and Potters, \"Noise dressing of financial correlation matrices\", Physical Review Letters 83 (1999)"
+  ]
+}

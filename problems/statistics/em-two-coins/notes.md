@@ -37,6 +37,10 @@ current \(\theta\); the M-step maximises the bound. So \(\ell(\theta_{\text{new}
 
 ### Usual mistakes
 - Multiplying out \(\theta^h(1-\theta)^{n-h}\) with \(n\) in the thousands: \(0/0\).
+- Computing the log-odds carefully and then using \(1 - r_i\) for coin B. When coin A explains every session far
+  better, every \(r_i\) rounds to 1 and coin B's update becomes \(0/0\), although it is a well-defined ratio of
+  tiny weights. Keep \(\log r_i\) and \(\log(1 - r_i)\) separately and rescale each coin's weights by its own
+  largest one before the M-step.
 - Hard assignment (give each session wholly to the likelier coin). That is a different algorithm and gives
   different numbers whenever sessions are short.
 - Updating \(\theta_A\) and then using the new value in the responsibilities for \(\theta_B\). Both updates
